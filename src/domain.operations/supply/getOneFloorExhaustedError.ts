@@ -1,8 +1,9 @@
 import { MalfunctionError } from 'helpful-errors';
 import { asDurationInWords, type IsoDuration } from 'iso-time';
 
-import type { FloorAttempt } from '../../domain.objects/FloorAttempt';
-import type { HostFault } from '../../domain.objects/HostFault';
+import type { FloorAttempt } from '@src/domain.objects/FloorAttempt';
+import type { HostFault } from '@src/domain.objects/HostFault';
+
 import { asHostFault } from './asHostFault';
 import { asHostFaultReason } from './asHostFaultReason';
 import { getOneStallCount } from './getOneStallCount';

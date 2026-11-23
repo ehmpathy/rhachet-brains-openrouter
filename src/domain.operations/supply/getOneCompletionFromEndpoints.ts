@@ -1,7 +1,8 @@
 import type { IsoDuration } from 'iso-time';
 import type OpenAI from 'openai';
 
-import type { OpenRouterEndpoint } from '../../domain.objects/OpenRouterEndpoint';
+import type { OpenRouterEndpoint } from '@src/domain.objects/OpenRouterEndpoint';
+
 import { asEndpointTags } from './asEndpointTags';
 import { asProviderPreference } from './asProviderPreference';
 import type { SupplyFilters } from './asSupplyFilters';
