@@ -7,6 +7,7 @@ import { getSdkCredsFromBrainSupplies } from 'rhachet/brains';
 import { given, then, useBeforeAll, useThen, when } from 'test-fns';
 
 import { asOpenRouterExtras } from './asOpenRouterExtras';
+import { getAllZdrTagsByModel } from './getAllZdrTagsByModel';
 import { sdkOpenRouterEndpoints } from './sdkOpenRouterEndpoints';
 
 const MODEL = 'deepseek/deepseek-v4.1-flash';
@@ -70,6 +71,7 @@ describe('sdkOpenRouterEndpoints.integration', () => {
           model: MODEL,
           apiKey: apiKey.value,
         }),
+        zdrTagsByModel: await getAllZdrTagsByModel({ apiKey: apiKey.value }),
       }));
 
       then('each endpoint reports price, speed, and params', () => {
@@ -83,12 +85,15 @@ describe('sdkOpenRouterEndpoints.integration', () => {
       });
 
       then(
-        'each endpoint carries its zdr membership, and the list holds both kinds',
+        'each endpoint carries its zdr membership, exactly as the zdr list names it',
         () => {
-          // .why = measured 2026-10-01: 27 of 33 on the zdr list for this model
-          const zdrCount = scene.endpoints.filter((e) => e.zdr).length;
-          expect(zdrCount).toBeGreaterThan(0);
-          expect(zdrCount).toBeLessThan(scene.endpoints.length);
+          // .why = the mix drifts live (27 of 33 on 2026-10-01, 32 of 32 on 2026-11-29),
+          //        so the proof is membership per tag, never a fixed mix. at least
+          //        one match proves the two lists share a tag format
+          const zdrTags = scene.zdrTagsByModel[MODEL] ?? [];
+          for (const endpoint of scene.endpoints)
+            expect(endpoint.zdr).toEqual(zdrTags.includes(endpoint.tag));
+          expect(scene.endpoints.some((e) => e.zdr)).toEqual(true);
         },
       );
     });

@@ -95,12 +95,21 @@ describe('readme', () => {
       });
 
       then('it says both modes step past a host fault', () => {
-        expect(README).toContain('### host faults');
-        expect(README).toContain('both modes step past a host that faults');
+        expect(README).toContain('## host faults');
+        expect(README).toContain(
+          '| 429 `throttled` | next host | drop host, re-send |',
+        );
       });
 
-      then("it says openrouter's own 429 rethrows untouched (c9)", () => {
-        expect(README).toContain('rethrows untouched after one send');
+      then("it says openrouter's own 429 rethrows without floor (c9)", () => {
+        expect(README).toContain(
+          "| openrouter's own 429 (account limit) or 404 (withdrawn model) | next host (one host per send) | rethrow |",
+        );
+      });
+
+      then('it names the quarantine and its ttl', () => {
+        expect(README).toContain('**quarantine**, 7 days (floor only)');
+        expect(README).toContain('no fault bans a host forever');
       });
 
       then("it states the client's own retries wait out retry-after", () => {
