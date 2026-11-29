@@ -221,13 +221,13 @@ join words with `&`, in any order, each key once.
 
 | word | the promise | how it holds |
 | --- | --- | --- |
-| `floor` | the cheapest endpoint, by input rate, that keeps every other promise | ranked live; one endpoint per attempt; a throttle, a refusal, a 502/503/504, a bad reply, a cut body, or a host silent for 10 min moves on to the next; the walk stops after two stalled hosts, and names the hosts left untried |
+| `floor` | a walk over the endpoints that keep every other promise, one per attempt, in `sort` order: cheapest input rate first by default, fastest first under `sort=throughput` | ranked live; one endpoint per attempt; a throttle, a refusal, a 502/503/504, a bad reply, a cut body, or a host silent for 10 min moves on to the next; the walk stops after two stalled hosts, and names the hosts left untried |
 | `speed=min50tps` · `speed.min=50tps` | only endpoints with a measured p50 ≥ 50 tok/s over the last 30 min | an unmeasured endpoint is excluded |
 | `precision=fp8` | only that quantization (`int4` `int8` `fp4` `fp6` `fp8` `fp16` `bf16` `fp32`) | filtered, plus openrouter's native `quantizations` |
 | `privacy=full` | only endpoints on openrouter's zero-data-retention list | filtered, plus native `zdr: true` and `data_collection: deny` |
 | `region=usa` | only endpoints whose tag carries a usa region (`{provider}/us`, `{provider}/us-east`) | a company's domicile is not its datacenter, so a base tag never qualifies |
 | `price.max=0.5usd/M` | never billed above this rate, for input **and** output alike | native `max_price`, one bound on both rates; no cap without this word |
-| `sort=throughput` · `sort=price` · `sort=latency` | the order hosts are tried in, among those that keep every promise | native `provider.sort`; under `floor`, the walk itself tries the fastest first for `throughput`. `latency` is refused under `floor` until a per-host latency figure is read. no key is sent without this word |
+| `sort=throughput` · `sort=price` · `sort=latency` | the order hosts are tried in, among those that keep every promise | native `provider.sort`; under `floor`, `sort` sets the walk order (see below). `latency` is refused under `floor` until a per-host latency figure is read. no key is sent without this word |
 
 and always:
 
@@ -240,6 +240,19 @@ and always:
 
 - `sort` orders hosts among those that keep every promise; it never admits a host a promise drops.
   an affinity pin, once one lands, picks first, and `sort` orders what the pin leaves
+- under `floor`, `sort` decides where the walk starts. the promises pick the qualified set;
+  `sort` only orders it:
+
+  | slug | walk order | first host served |
+  | --- | --- | --- |
+  | `floor&speed=min50tps` (no sort) | cheapest first, then fastest | the cheapest host at ≥ 50 tok/s |
+  | `floor&speed=min50tps&sort=price` | same as no sort | same as no sort |
+  | `floor&speed=min50tps&sort=throughput` | fastest first, price only breaks a tie | the fastest host, at any price |
+
+  so `floor&sort=throughput` does not mean "cheapest". measured on `deepseek/flash`, the
+  qualified hosts span `$0.0239/M` to `$0.6/M`, so the fastest may cost ~25× the cheapest.
+  for "fast enough, then cheapest", write the speed as a promise and leave `sort` off. to bound
+  the bill under `sort=throughput`, add `price.max`
 - a segment of `sort` alone keeps the default promises: `openrouter/deepseek/flash/sort=throughput`
   is `floor&speed=min50tps&privacy=full&sort=throughput`. a segment that writes any promise
   replaces the default whole, as for every other word. a lone `sort=latency` meets the default's
