@@ -183,6 +183,7 @@ const genEndpoint = (input: {
   pricePromptUsdPerToken: input.pricePerMillion / 1e6,
   priceCompletionUsdPerToken: input.pricePerMillion / 1e6,
   throughputTps: 90,
+  maxCompletionTokens: null,
   zdr: true,
 });
 
@@ -224,6 +225,7 @@ const runSupply = async (input: { openai: OpenAI }) =>
       filters: asSupplyFilters({ segment: 'privacy=full' }),
       paramsRequired: [],
       expectsJson: false,
+      reasoning: null,
     },
     { openai: input.openai, sdkOpenRouterEndpoints: genSdkFake() },
   );
@@ -317,13 +319,13 @@ describe('getOneSuppliedCompletion, through a real openai client (#21)', () => {
         runSupply({ openai: stub.openai }),
       );
 
+      // .why = the set's one send keeps the client's retries; each walk hop gets one send
+      //        and steps on, since the walk is the retry (F25)
       then('the set is retried by the client, then walked host by host', () => {
         expect(stub.sends).toEqual([
           ['cheap', 'dear'],
           ['cheap', 'dear'],
           ['cheap', 'dear'],
-          ['cheap'],
-          ['cheap'],
           ['cheap'],
           ['dear'],
         ]);

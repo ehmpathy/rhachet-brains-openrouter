@@ -1,4 +1,4 @@
-import { MalfunctionError } from 'helpful-errors';
+import { ConstraintError, MalfunctionError } from 'helpful-errors';
 import type OpenAI from 'openai';
 
 import { getOneReplyDefectError } from './getOneReplyDefectError';
@@ -12,6 +12,9 @@ const genResponse = (input: {
   content: string | null;
   finishReason: string | null;
   toolCalls?: OpenAI.ChatCompletionMessageToolCall[];
+  tokensOutput?: number;
+  tokensThought?: number;
+  costUsd?: number;
 }): OpenAI.ChatCompletion =>
   JSON.parse(
     JSON.stringify({
@@ -34,8 +37,16 @@ const genResponse = (input: {
       ],
       usage: {
         prompt_tokens: 236000,
-        completion_tokens: 0,
+        completion_tokens: input.tokensOutput ?? 0,
         total_tokens: 236000,
+        ...(input.costUsd === undefined ? {} : { cost: input.costUsd }),
+        ...(input.tokensThought === undefined
+          ? {}
+          : {
+              completion_tokens_details: {
+                reasoning_tokens: input.tokensThought,
+              },
+            }),
       },
     }),
   );
@@ -87,8 +98,162 @@ describe('getOneReplyDefectError', () => {
         content: '{"blockers":',
         finishReason: 'length',
         expectsJson: true,
+        tokensOutput: 4000,
+        tokensThought: 400,
+      },
+      expect: { defect: 'ask for a shorter reply' },
+    },
+    // .why = 0.1.3's shape: a cut reply with no output count and no usage detail still
+    //        names the cut in its headline
+    {
+      description:
+        'a reply cut at the output limit, with 0 output tokens and no usage detail, names the cut',
+      given: {
+        content: '{"blockers":',
+        finishReason: 'length',
+        expectsJson: true,
       },
       expect: { defect: 'cut off at the output limit (finish_reason=length)' },
+    },
+    // .why = a cut reply mostly thought is the all-thought case one step short; its fix
+    //        is a thought cap, never a shorter reply
+    {
+      description:
+        'a reply cut at the output limit, mostly thought, names a thought cap as its fix',
+      given: {
+        content: '{"blockers":',
+        finishReason: 'length',
+        expectsJson: true,
+        tokensOutput: 4000,
+        tokensThought: 3800,
+      },
+      expect: {
+        defect: 'fix: cap thought (effort on the ask), since 3800 of 4000',
+      },
+    },
+    {
+      description: 'an all-thought reply names what openrouter billed for it',
+      given: {
+        content: '',
+        finishReason: 'length',
+        expectsJson: true,
+        tokensOutput: 4000,
+        tokensThought: 4000,
+        costUsd: 0.0172,
+      },
+      expect: { defect: 'billed $0.0172', errorClass: ConstraintError },
+    },
+    // 🔴 .why = measured in rhachet-roles-bhrain: a review ask thought to the output
+    //           limit, wrote no verdict, and read "ask for a shorter reply" (case=2)
+    {
+      description:
+        'an all-thought reply with no budget names the thought, and a budget to set (case=2 [t2])',
+      given: {
+        content: '',
+        finishReason: 'length',
+        expectsJson: true,
+        tokensOutput: 8000,
+        tokensThought: 7998,
+      },
+      expect: {
+        defect:
+          'spent the whole reply on thought, and wrote no answer (7998 of 8000 output tokens were thought',
+        errorClass: ConstraintError,
+      },
+    },
+    {
+      description:
+        'an all-thought reply with no usage counts names a placeholder budget, never a guess',
+      given: {
+        content: '',
+        finishReason: 'length',
+        expectsJson: true,
+      },
+      expect: {
+        defect: 'effort: { budget: { tokens: N } }',
+        errorClass: ConstraintError,
+      },
+    },
+    {
+      description:
+        'an all-thought reply with a budget names the budget to lower (case=2 [t1])',
+      given: {
+        content: '',
+        finishReason: 'length',
+        expectsJson: true,
+        tokensOutput: 8000,
+        tokensThought: 7900,
+        tokensThoughtBudget: 7900,
+      },
+      expect: {
+        defect: 'lower effort.budget.tokens (now 7900)',
+        errorClass: ConstraintError,
+      },
+    },
+    {
+      description:
+        'an all-thought reply from a host with a vast output room suggests a capped budget, never the room',
+      given: {
+        content: '',
+        finishReason: 'length',
+        expectsJson: true,
+        tokensOutput: 384000,
+        tokensThought: 383990,
+      },
+      expect: {
+        defect: 'effort: { budget: { tokens: 8000 } }',
+        errorClass: ConstraintError,
+      },
+    },
+    {
+      description:
+        'an all-thought reply that thought far past its budget names the host that ignored the cap',
+      given: {
+        content: '',
+        finishReason: 'length',
+        expectsJson: true,
+        tokensOutput: 384000,
+        tokensThought: 383990,
+        tokensThoughtBudget: 6000,
+      },
+      expect: {
+        defect:
+          'the host did not honor effort.budget.tokens (383990 thought against a budget of 6000)',
+        errorClass: MalfunctionError,
+      },
+    },
+    {
+      description:
+        'an all-thought reply under a level names a lower level, or a budget',
+      given: {
+        content: '',
+        finishReason: 'length',
+        expectsJson: true,
+        tokensOutput: 8000,
+        tokensThought: 7990,
+        thoughtLevel: 'high',
+      },
+      expect: {
+        defect: "lower effort (now 'high'), or set a budget",
+        errorClass: ConstraintError,
+      },
+    },
+    {
+      description:
+        'an all-thought reply under the lowest level names a budget, never a lower level',
+      given: {
+        content: '',
+        finishReason: 'length',
+        expectsJson: true,
+        tokensOutput: 8000,
+        tokensThought: 7990,
+        thoughtLevel: 'minimal',
+      },
+      expect: {
+        defect:
+          "effort is already at its lowest level ('minimal'). set a budget",
+        errorClass: ConstraintError,
+      },
     },
     // .why = measured 2026-10-02: a host answered prose where a json schema was owed
     {
@@ -120,9 +285,23 @@ describe('getOneReplyDefectError', () => {
         response: genResponse(thisCase.given),
         supply: SUPPLY,
         expectsJson: thisCase.given.expectsJson,
+        tokensThoughtBudget:
+          'tokensThoughtBudget' in thisCase.given
+            ? (thisCase.given.tokensThoughtBudget ?? null)
+            : null,
+        thoughtLevel:
+          'thoughtLevel' in thisCase.given
+            ? (thisCase.given.thoughtLevel ?? null)
+            : null,
       });
       if (thisCase.expect.defect === null) return expect(defect).toBeNull();
-      expect(defect).toBeInstanceOf(MalfunctionError);
+      // .why = the class names who fixes it (F06); a row that names none is a host's fault
+      const errorClass =
+        'errorClass' in thisCase.expect
+          ? thisCase.expect.errorClass
+          : MalfunctionError;
+      expect(defect).toBeInstanceOf(errorClass);
+      expect(defect?.constructor).toBe(errorClass);
       expect(defect?.message).toContain(thisCase.expect.defect);
       expect(defect?.message).toContain('generation gen-1, provider DeepInfra');
       expect(defect?.message).toMatchSnapshot();
@@ -142,6 +321,8 @@ describe('getOneReplyDefectError', () => {
       ),
       supply: SUPPLY,
       expectsJson: true,
+      tokensThoughtBudget: null,
+      thoughtLevel: null,
     });
     expect(defect).toBeInstanceOf(MalfunctionError);
     expect(defect?.message).toContain('finish_reason=none, 0 chars');
@@ -149,6 +330,68 @@ describe('getOneReplyDefectError', () => {
       'openrouter said: Provider returned error',
     );
     expect(defect?.message).toMatchSnapshot();
+  });
+
+  test('each defect names its kind in metadata, so a caller can branch on it', () => {
+    const kindOf = (given: {
+      content: string;
+      finishReason: string;
+      expectsJson: boolean;
+    }) =>
+      getOneReplyDefectError({
+        response: genResponse(given),
+        supply: SUPPLY,
+        expectsJson: given.expectsJson,
+        tokensThoughtBudget: null,
+        thoughtLevel: null,
+      })?.metadata?.defect ?? null;
+    expect({
+      allThought: kindOf({
+        content: '',
+        finishReason: 'length',
+        expectsJson: true,
+      }),
+      cutOff: kindOf({
+        content: '{"a":',
+        finishReason: 'length',
+        expectsJson: true,
+      }),
+      failed: kindOf({
+        content: '',
+        finishReason: 'error',
+        expectsJson: false,
+      }),
+      empty: kindOf({ content: '', finishReason: 'stop', expectsJson: true }),
+      prose: kindOf({ content: 'hi', finishReason: 'stop', expectsJson: true }),
+    }).toEqual({
+      allThought: 'all-thought',
+      cutOff: 'cut-off',
+      failed: 'failed',
+      empty: 'empty',
+      prose: 'prose',
+    });
+  });
+
+  // .why = F06: the class names who fixes it. one reply, one budget; only whether the
+  //        host honored the cap differs, and that alone flips the class
+  test('an all-thought class names who fixes it: the caller, unless the host ignored the cap', () => {
+    const classOf = (input: { tokensThought: number }) =>
+      getOneReplyDefectError({
+        response: genResponse({
+          content: '',
+          finishReason: 'length',
+          tokensOutput: 8000,
+          tokensThought: input.tokensThought,
+        }),
+        supply: SUPPLY,
+        expectsJson: true,
+        tokensThoughtBudget: 4000, // ignored past 1.5× = 6000
+        thoughtLevel: null,
+      })?.constructor;
+    expect({
+      honored: classOf({ tokensThought: 5000 }),
+      ignored: classOf({ tokensThought: 7999 }),
+    }).toEqual({ honored: ConstraintError, ignored: MalfunctionError });
   });
 
   test('a tool call request passes, though its content is empty', () => {
@@ -166,6 +409,8 @@ describe('getOneReplyDefectError', () => {
       }),
       supply: SUPPLY,
       expectsJson: true,
+      tokensThoughtBudget: null,
+      thoughtLevel: null,
     });
     expect(defect).toBeNull();
   });
