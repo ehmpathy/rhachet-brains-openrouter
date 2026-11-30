@@ -13,6 +13,8 @@ import { getOneCompletionWithinBound } from './getOneCompletionWithinBound';
  *
  * .note = the request type is the openai sdk's own type name
  * .note = a cut body or a stall raises a `HostFaultError`, which the walk steps past
+ * .note = no sdk retries: a throttled host would wait out `retry-after` twice before
+ *         the walk could try the next host, and could bill three sends (F25)
  */
 export const getOneCompletionFromEndpoint = (
   input: {
@@ -39,6 +41,7 @@ export const getOneCompletionFromEndpoint = (
       },
       tags: [input.endpoint.tag],
       bound: input.bound,
+      retries: 0, // the walk is the retry: a fault steps to the next host at once (F25)
     },
     context,
   );

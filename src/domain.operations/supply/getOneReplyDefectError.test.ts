@@ -1,4 +1,4 @@
-import { MalfunctionError } from 'helpful-errors';
+import { ConstraintError, MalfunctionError } from 'helpful-errors';
 import type OpenAI from 'openai';
 
 import { getOneReplyDefectError } from './getOneReplyDefectError';
@@ -141,7 +141,7 @@ describe('getOneReplyDefectError', () => {
         tokensThought: 4000,
         costUsd: 0.0172,
       },
-      expect: { defect: 'billed $0.0172' },
+      expect: { defect: 'billed $0.0172', errorClass: ConstraintError },
     },
     // 🔴 .why = measured in rhachet-roles-bhrain: a review ask thought to the output
     //           limit, wrote no verdict, and read "ask for a shorter reply" (case=2)
@@ -158,6 +158,7 @@ describe('getOneReplyDefectError', () => {
       expect: {
         defect:
           'spent the whole reply on thought, and wrote no answer (7998 of 8000 output tokens were thought',
+        errorClass: ConstraintError,
       },
     },
     {
@@ -170,6 +171,7 @@ describe('getOneReplyDefectError', () => {
       },
       expect: {
         defect: 'effort: { budget: { tokens: N } }',
+        errorClass: ConstraintError,
       },
     },
     {
@@ -183,7 +185,10 @@ describe('getOneReplyDefectError', () => {
         tokensThought: 7900,
         tokensThoughtBudget: 7900,
       },
-      expect: { defect: 'lower effort.budget.tokens (now 7900)' },
+      expect: {
+        defect: 'lower effort.budget.tokens (now 7900)',
+        errorClass: ConstraintError,
+      },
     },
     {
       description:
@@ -195,7 +200,10 @@ describe('getOneReplyDefectError', () => {
         tokensOutput: 384000,
         tokensThought: 383990,
       },
-      expect: { defect: 'effort: { budget: { tokens: 8000 } }' },
+      expect: {
+        defect: 'effort: { budget: { tokens: 8000 } }',
+        errorClass: ConstraintError,
+      },
     },
     {
       description:
@@ -211,6 +219,7 @@ describe('getOneReplyDefectError', () => {
       expect: {
         defect:
           'the host did not honor effort.budget.tokens (383990 thought against a budget of 6000)',
+        errorClass: MalfunctionError,
       },
     },
     {
@@ -224,7 +233,10 @@ describe('getOneReplyDefectError', () => {
         tokensThought: 7990,
         thoughtLevel: 'high',
       },
-      expect: { defect: "lower effort (now 'high'), or set a budget" },
+      expect: {
+        defect: "lower effort (now 'high'), or set a budget",
+        errorClass: ConstraintError,
+      },
     },
     {
       description:
@@ -240,6 +252,7 @@ describe('getOneReplyDefectError', () => {
       expect: {
         defect:
           "effort is already at its lowest level ('minimal'). set a budget",
+        errorClass: ConstraintError,
       },
     },
     // .why = measured 2026-10-02: a host answered prose where a json schema was owed
@@ -282,7 +295,13 @@ describe('getOneReplyDefectError', () => {
             : null,
       });
       if (thisCase.expect.defect === null) return expect(defect).toBeNull();
-      expect(defect).toBeInstanceOf(MalfunctionError);
+      // .why = the class names who fixes it (F06); a row that names none is a host's fault
+      const errorClass =
+        'errorClass' in thisCase.expect
+          ? thisCase.expect.errorClass
+          : MalfunctionError;
+      expect(defect).toBeInstanceOf(errorClass);
+      expect(defect?.constructor).toBe(errorClass);
       expect(defect?.message).toContain(thisCase.expect.defect);
       expect(defect?.message).toContain('generation gen-1, provider DeepInfra');
       expect(defect?.message).toMatchSnapshot();
@@ -351,6 +370,28 @@ describe('getOneReplyDefectError', () => {
       empty: 'empty',
       prose: 'prose',
     });
+  });
+
+  // .why = F06: the class names who fixes it. one reply, one budget; only whether the
+  //        host honored the cap differs, and that alone flips the class
+  test('an all-thought class names who fixes it: the caller, unless the host ignored the cap', () => {
+    const classOf = (input: { tokensThought: number }) =>
+      getOneReplyDefectError({
+        response: genResponse({
+          content: '',
+          finishReason: 'length',
+          tokensOutput: 8000,
+          tokensThought: input.tokensThought,
+        }),
+        supply: SUPPLY,
+        expectsJson: true,
+        tokensThoughtBudget: 4000, // ignored past 1.5× = 6000
+        thoughtLevel: null,
+      })?.constructor;
+    expect({
+      honored: classOf({ tokensThought: 5000 }),
+      ignored: classOf({ tokensThought: 7999 }),
+    }).toEqual({ honored: ConstraintError, ignored: MalfunctionError });
   });
 
   test('a tool call request passes, though its content is empty', () => {

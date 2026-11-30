@@ -51,7 +51,12 @@ const REQUEST = {
 
 const runCall = (input: { behavior: Behavior }) =>
   getOneCompletionWithinBound(
-    { request: REQUEST, tags: ['alpha', 'beta'], bound: { milliseconds: 50 } },
+    {
+      request: REQUEST,
+      tags: ['alpha', 'beta'],
+      bound: { milliseconds: 50 },
+      retries: 0,
+    },
     { openai: genOpenAiFake(input) },
   );
 

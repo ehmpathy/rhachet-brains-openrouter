@@ -149,7 +149,7 @@ audit: https://openrouter.ai/activity — generation gen-1, provider DeepInfra
 `;
 
 exports[`getOneReplyDefectError an all-thought reply from a host with a vast output room suggests a capped budget, never the room 1`] = `
-"💥 MalfunctionError: openrouter's host spent the whole reply on thought, and wrote no answer (383990 of 384000 output tokens were thought; finish_reason=length; 0 chars of answer).
+"✋ ConstraintError: openrouter's host spent the whole reply on thought, and wrote no answer (383990 of 384000 output tokens were thought; finish_reason=length; 0 chars of answer).
 
 fix: budget thought below the output room, so the answer has space —
   atom.ask({ ...input, effort: { budget: { tokens: 8000 } } })
@@ -171,7 +171,7 @@ audit: https://openrouter.ai/activity — generation gen-1, provider DeepInfra
 `;
 
 exports[`getOneReplyDefectError an all-thought reply names what openrouter billed for it 1`] = `
-"💥 MalfunctionError: openrouter's host spent the whole reply on thought, and wrote no answer (4000 of 4000 output tokens were thought; finish_reason=length; 0 chars of answer), billed $0.0172.
+"✋ ConstraintError: openrouter's host spent the whole reply on thought, and wrote no answer (4000 of 4000 output tokens were thought; finish_reason=length; 0 chars of answer), billed $0.0172.
 
 fix: budget thought below the output room, so the answer has space —
   atom.ask({ ...input, effort: { budget: { tokens: 3000 } } })
@@ -214,7 +214,7 @@ audit: https://openrouter.ai/activity — generation gen-1, provider DeepInfra
 `;
 
 exports[`getOneReplyDefectError an all-thought reply under a level names a lower level, or a budget 1`] = `
-"💥 MalfunctionError: openrouter's host spent the whole reply on thought, and wrote no answer (7990 of 8000 output tokens were thought; finish_reason=length; 0 chars of answer).
+"✋ ConstraintError: openrouter's host spent the whole reply on thought, and wrote no answer (7990 of 8000 output tokens were thought; finish_reason=length; 0 chars of answer).
 
 fix: lower effort (now 'high'), or set a budget so the answer has space —
   atom.ask({ ...input, effort: { budget: { tokens: 6000 } } })
@@ -236,7 +236,7 @@ audit: https://openrouter.ai/activity — generation gen-1, provider DeepInfra
 `;
 
 exports[`getOneReplyDefectError an all-thought reply under the lowest level names a budget, never a lower level 1`] = `
-"💥 MalfunctionError: openrouter's host spent the whole reply on thought, and wrote no answer (7990 of 8000 output tokens were thought; finish_reason=length; 0 chars of answer).
+"✋ ConstraintError: openrouter's host spent the whole reply on thought, and wrote no answer (7990 of 8000 output tokens were thought; finish_reason=length; 0 chars of answer).
 
 fix: effort is already at its lowest level ('minimal'). set a budget so the answer has space —
   atom.ask({ ...input, effort: { budget: { tokens: 6000 } } })
@@ -258,7 +258,7 @@ audit: https://openrouter.ai/activity — generation gen-1, provider DeepInfra
 `;
 
 exports[`getOneReplyDefectError an all-thought reply with a budget names the budget to lower (case=2 [t1]) 1`] = `
-"💥 MalfunctionError: openrouter's host spent the whole reply on thought, and wrote no answer (7900 of 8000 output tokens were thought; finish_reason=length; 0 chars of answer).
+"✋ ConstraintError: openrouter's host spent the whole reply on thought, and wrote no answer (7900 of 8000 output tokens were thought; finish_reason=length; 0 chars of answer).
 
 fix: lower effort.budget.tokens (now 7900), so the answer has space
 audit: https://openrouter.ai/activity — generation gen-1, provider DeepInfra
@@ -279,7 +279,7 @@ audit: https://openrouter.ai/activity — generation gen-1, provider DeepInfra
 `;
 
 exports[`getOneReplyDefectError an all-thought reply with no budget names the thought, and a budget to set (case=2 [t2]) 1`] = `
-"💥 MalfunctionError: openrouter's host spent the whole reply on thought, and wrote no answer (7998 of 8000 output tokens were thought; finish_reason=length; 0 chars of answer).
+"✋ ConstraintError: openrouter's host spent the whole reply on thought, and wrote no answer (7998 of 8000 output tokens were thought; finish_reason=length; 0 chars of answer).
 
 fix: budget thought below the output room, so the answer has space —
   atom.ask({ ...input, effort: { budget: { tokens: 6000 } } })
@@ -301,7 +301,7 @@ audit: https://openrouter.ai/activity — generation gen-1, provider DeepInfra
 `;
 
 exports[`getOneReplyDefectError an all-thought reply with no usage counts names a placeholder budget, never a guess 1`] = `
-"💥 MalfunctionError: openrouter's host spent the whole reply on thought, and wrote no answer (? of 0 output tokens were thought; finish_reason=length; 0 chars of answer).
+"✋ ConstraintError: openrouter's host spent the whole reply on thought, and wrote no answer (? of 0 output tokens were thought; finish_reason=length; 0 chars of answer).
 
 fix: budget thought below the output room, so the answer has space —
   atom.ask({ ...input, effort: { budget: { tokens: N } } })

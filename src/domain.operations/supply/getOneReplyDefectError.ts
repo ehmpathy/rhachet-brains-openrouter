@@ -1,4 +1,4 @@
-import { MalfunctionError } from 'helpful-errors';
+import { ConstraintError, MalfunctionError } from 'helpful-errors';
 import type OpenAI from 'openai';
 
 import { asTokensThought } from '../../infra/cast/asTokensThought';
@@ -98,6 +98,19 @@ type ReplyDefectMetadata = {
 };
 
 /**
+ * .what = the error class of an all-thought reply, by who holds the fix
+ * .why = a host that honored the cap (or had none to honor) filled the room the caller
+ *        sized, so the caller's fix is a budget or a lower level: ConstraintError. a host
+ *        that thought far past the budget ignored the cap, which no budget fixes:
+ *        MalfunctionError (F06)
+ */
+const asAllThoughtErrorClass = (input: {
+  tokensThought: number | null;
+  tokensThoughtBudget: number | null;
+}): typeof ConstraintError | typeof MalfunctionError =>
+  isThoughtCapIgnored(input) ? MalfunctionError : ConstraintError;
+
+/**
  * .what = builds the error that names a reply openrouter returned unfit to read, or null
  * .why = openrouter can answer 200 with no reply: an upstream provider that fails
  *        mid-reply (`finish_reason: 'error'`), or a reply cut at the output limit
@@ -120,7 +133,10 @@ export const getOneReplyDefectError = (input: {
   expectsJson: boolean;
   tokensThoughtBudget: number | null; // the ask's `effort.budget.tokens`, if any
   thoughtLevel: string | null; // the ask's `effort.level`, if any
-}): MalfunctionError<ReplyDefectMetadata> | null => {
+}):
+  | ConstraintError<ReplyDefectMetadata>
+  | MalfunctionError<ReplyDefectMetadata>
+  | null => {
   // a tool call request carries no content by design
   const choice = asReplyChoice({ response: input.response });
   if (choice?.message?.tool_calls?.length) return null;
@@ -147,8 +163,9 @@ export const getOneReplyDefectError = (input: {
   const audit = `audit: https://openrouter.ai/activity — generation ${input.supply.generationId ?? '(none)'}, provider ${input.supply.provider ?? '(unknown)'}`;
 
   // a reply that hit the output limit before it wrote any answer: all thought
+  const AllThoughtError = asAllThoughtErrorClass(evidence);
   if (finishReason === 'length' && content.trim() === '')
-    return new MalfunctionError<ReplyDefectMetadata>(
+    return new AllThoughtError<ReplyDefectMetadata>(
       [
         `openrouter's host spent the whole reply on thought, and wrote no answer (${evidence.tokensThought ?? '?'} of ${evidence.tokensOutput ?? '?'} output tokens were thought; finish_reason=length; 0 chars of answer)${evidence.costUsd !== null ? `, billed $${evidence.costUsd}` : ''}.`,
         '',

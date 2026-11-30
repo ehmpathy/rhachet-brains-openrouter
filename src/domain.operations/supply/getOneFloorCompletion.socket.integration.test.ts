@@ -1,4 +1,4 @@
-import { MalfunctionError } from 'helpful-errors';
+import { ConstraintError, MalfunctionError } from 'helpful-errors';
 import OpenAI from 'openai';
 import { getError, given, then, useBeforeAll, useThen, when } from 'test-fns';
 
@@ -66,11 +66,17 @@ const asRequestBody = async (
  * .why = only a real socket proves that undici's own errors map to the named faults;
  *        a hand-built error proves only the map
  */
-const genFakeOpenRouter = (): Promise<{ server: Server; baseURL: string }> =>
+const genFakeOpenRouter = (): Promise<{
+  server: Server;
+  baseURL: string;
+  sends: string[]; // the admitted tag of each request received, in order
+}> =>
   new Promise((resolveStart) => {
+    const sends: string[] = [];
     const server = createServer(async (req, res) => {
       const body = await asRequestBody(req);
       const behavior = body.provider?.only?.[0]; // the admitted tag names the behavior
+      sends.push(behavior ?? '(none)');
 
       // a body that ends mid-json: headers promise more, then the socket dies
       if (behavior === 'cut') {
@@ -131,7 +137,11 @@ const genFakeOpenRouter = (): Promise<{ server: Server; baseURL: string }> =>
     server.listen(0, '127.0.0.1', () => {
       const address = server.address();
       const port = typeof address === 'object' && address ? address.port : 0;
-      resolveStart({ server, baseURL: `http://127.0.0.1:${port}/api/v1` });
+      resolveStart({
+        server,
+        baseURL: `http://127.0.0.1:${port}/api/v1`,
+        sends,
+      });
     });
   });
 
@@ -212,8 +222,6 @@ describe('getOneFloorCompletion.socket.integration', () => {
               attempts: [],
               retryAfter: null,
               faultLast: null,
-              // .note = past the sdk's own retries of a 5xx (two, with backoff), so the
-              //         5xx host reads as failed, never as a stall
               bound: { seconds: 6 },
             },
             { openai, sdkOpenRouterEndpoints: cache.sdkOpenRouterEndpoints },
@@ -245,6 +253,74 @@ describe('getOneFloorCompletion.socket.integration', () => {
       });
     },
   );
+
+  // .why = F25: under floor the walk is the retry, so a faulted host gets one send and
+  //        the next host is tried at once. without floor one send admits the whole set,
+  //        so the sdk's own retries stay. a real client on a real socket proves both
+  given('[case1b] a host that answers 502, with and without a floor', () => {
+    when('[t0] the floor walk meets it, then a host that serves', () => {
+      const walked = useThen('it settles', async () => {
+        const openai = new OpenAI({ apiKey: 'test', baseURL: fake.baseURL });
+        const cache = genCacheFake({ endpoints: [] });
+        const sendsBefore = fake.sends.length;
+        const result = await getOneFloorCompletion(
+          {
+            model: MODEL,
+            request: REQUEST,
+            filters: FILTERS_FLOOR,
+            expectsJson: true,
+            queue: [
+              genEndpoint({ tag: 'down', promptPerMillion: 0.01 }),
+              genEndpoint({ tag: 'serve', promptPerMillion: 0.02 }),
+            ],
+            attempts: [],
+            retryAfter: null,
+            faultLast: null,
+            bound: { seconds: 6 },
+          },
+          { openai, sdkOpenRouterEndpoints: cache.sdkOpenRouterEndpoints },
+        );
+        return { result, sends: fake.sends.slice(sendsBefore) };
+      });
+
+      then('the 502 host gets one send, and the next host serves', () => {
+        expect(walked.sends).toEqual(['down', 'serve']);
+        expect(walked.result.attempts).toEqual([
+          { tag: 'down', outcome: 'failed' },
+        ]);
+      });
+    });
+
+    when('[t1] the admitted set holds only it, with no floor', () => {
+      const sent = useThen('it rethrows', async () => {
+        const openai = new OpenAI({ apiKey: 'test', baseURL: fake.baseURL });
+        const cache = genCacheFake({ endpoints: [] });
+        const sendsBefore = fake.sends.length;
+        const error = await getError(
+          getOneAdmittedSetCompletion(
+            {
+              model: MODEL,
+              request: REQUEST,
+              filters: { ...FILTERS_FLOOR, floor: false },
+              expectsJson: true,
+              qualified: [genEndpoint({ tag: 'down', promptPerMillion: 0.01 })],
+              attempts: [],
+              retryAfter: null,
+              faultLast: null,
+              bound: { seconds: 6 },
+            },
+            { openai, sdkOpenRouterEndpoints: cache.sdkOpenRouterEndpoints },
+          ),
+        );
+        return { error, sends: fake.sends.slice(sendsBefore) };
+      });
+
+      then('the sdk retries the one send twice before it gives up', () => {
+        expect(sent.sends).toEqual(['down', 'down', 'down']);
+        expect(sent.error).toBeInstanceOf(OpenAI.APIError);
+      });
+    });
+  });
 
   given('[case2] a floor of only stalled hosts', () => {
     when('[t0] the walk runs over real sockets', () => {
@@ -311,9 +387,10 @@ describe('getOneFloorCompletion.socket.integration', () => {
                 },
               ),
             );
-            expect(error).toBeInstanceOf(MalfunctionError);
+            // .why = no cap was set, so the caller holds the fix: a budget (F06)
+            expect(error).toBeInstanceOf(ConstraintError);
             expect(
-              error instanceof MalfunctionError ? error.metadata?.defect : null,
+              error instanceof ConstraintError ? error.metadata?.defect : null,
             ).toEqual('all-thought');
             expect(error.message).toContain('spent the whole reply on thought');
             expect(error.message).toMatchSnapshot();

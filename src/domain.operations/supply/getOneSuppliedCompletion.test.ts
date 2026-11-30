@@ -1,4 +1,4 @@
-import { MalfunctionError } from 'helpful-errors';
+import { ConstraintError, MalfunctionError } from 'helpful-errors';
 import OpenAI from 'openai';
 import { getError, given, then, useThen, when } from 'test-fns';
 
@@ -306,10 +306,11 @@ describe('getOneSuppliedCompletion', () => {
       ),
     );
     expect(requests).toHaveLength(1);
-    expect(error).toBeInstanceOf(MalfunctionError);
+    // .why = no cap was set, so the caller holds the fix: a budget (F06)
+    expect(error).toBeInstanceOf(ConstraintError);
     expect(error.message).toContain('spent the whole reply on thought');
     expect(
-      error instanceof MalfunctionError ? error.metadata?.defect : null,
+      error instanceof ConstraintError ? error.metadata?.defect : null,
     ).toEqual('all-thought');
   });
 

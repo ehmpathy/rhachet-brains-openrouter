@@ -32,7 +32,7 @@ if answers are slow rather than dead, cap thought (effort on the ask), never a l
 `;
 
 exports[`getOneFloorCompletion.socket.integration given: [case3] a supplied ask whose host spends its whole reply on thought when: [t0] the ask runs over a real socket then: it ends in the all-thought error, by name, after one call 1`] = `
-"💥 MalfunctionError: openrouter's host spent the whole reply on thought, and wrote no answer (200 of 200 output tokens were thought; finish_reason=length; 0 chars of answer).
+"✋ ConstraintError: openrouter's host spent the whole reply on thought, and wrote no answer (200 of 200 output tokens were thought; finish_reason=length; 0 chars of answer).
 
 fix: budget thought below the output room, so the answer has space —
   atom.ask({ ...input, effort: { budget: { tokens: N } } })

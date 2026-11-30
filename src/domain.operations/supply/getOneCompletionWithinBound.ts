@@ -24,6 +24,7 @@ export const getOneCompletionWithinBound = async (
     request: OpenAI.ChatCompletionCreateParamsNonStreaming;
     tags: string[]; // the hosts this call admits, named in a fault
     bound: IsoDuration;
+    retries: number; // the sdk's own re-sends of one request, each inside the bound
   },
   context: { openai: OpenAI },
 ): Promise<OpenAI.ChatCompletion> => {
@@ -41,9 +42,9 @@ export const getOneCompletionWithinBound = async (
       ),
     ),
   );
-  // .note = the sdk's default retries stay, so one hop may send up to three
-  //         requests, all inside the one bound
+  // .note = each sdk retry re-sends the same request, inside the one bound
   const call = context.openai.chat.completions.create(input.request, {
+    maxRetries: input.retries,
     signal: abort.signal,
     timeout: toMilliseconds(sumDurations(input.bound, SDK_TIMEOUT_MARGIN)),
   });

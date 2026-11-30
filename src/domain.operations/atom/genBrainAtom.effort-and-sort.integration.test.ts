@@ -198,7 +198,13 @@ describe('genBrainAtom.effort-and-sort.integration', () => {
                       defect: null,
                     }),
                     (error: unknown) => {
-                      if (!(error instanceof MalfunctionError)) throw error;
+                      // .why = all-thought is a ConstraintError where the host honored
+                      //        the cap, a MalfunctionError where it ignored it (F06)
+                      if (
+                        !(error instanceof ConstraintError) &&
+                        !(error instanceof MalfunctionError)
+                      )
+                        throw error;
                       const { tokensThought, defect, provider } =
                         error.metadata ?? {};
                       return {

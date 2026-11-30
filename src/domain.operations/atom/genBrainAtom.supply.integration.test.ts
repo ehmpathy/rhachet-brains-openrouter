@@ -61,10 +61,10 @@ const asStableSupply = (input: { supply: SupplyReport }) => ({
 });
 
 describe('genBrainAtom.supply.integration', () => {
-  // .why = a live ask may meet a throttled host: the openai client retries it twice, each
-  //        wait up to 60s of `retry-after`, before the hop (readme § host faults). the cap
-  //        covers that documented worst case plus the serve, so a throttle under suite load
-  //        reads as the contract, not a timeout
+  // .why = a no-floor ask may meet a throttled host: the openai client retries it twice,
+  //        each wait up to 60s of `retry-after` (readme § host faults). the cap covers that
+  //        documented worst case plus the serve, so a throttle under suite load reads as
+  //        the contract, not a timeout
   jest.setTimeout(180_000);
 
   given(

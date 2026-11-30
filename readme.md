@@ -247,8 +247,8 @@ earlier retry. every other fault is forgotten once the ask ends. no fault bans a
 - each hop is bounded at 10 min, so a stalled host ends in a named error, never a hang
 - no floor: a fault marked as a host's that names no admitted host walks the rest one host per
   send, as `floor` does
-- `retry-after` is reported, not waited on between hops. the openai client retries each 429 twice
-  first, up to 60s each
+- `retry-after` is reported, not waited on. under `floor` a faulted host gets one send, then the
+  next host is tried; without `floor` the openai client retries the send twice, up to 60s each
 - a host stepped past may still bill (an empty reply, an aborted hop). that spend shows in
   openrouter's activity log, not in `cash.total`
 
@@ -274,8 +274,8 @@ result.metrics.size.tokens.thought; // thought spent, or null where the host rep
   limit exceeds it
 - `thought` is part of `output`, never on top of it
 - a host may ignore a budget; `tokens.thought` shows what each ask spent
-- a reply that spent every output token on thought is refused (`defect: 'all-thought'`), with the
-  budget to set
+- a reply that spent every output token on thought is refused (`defect: 'all-thought'`) as a
+  `ConstraintError`, with the budget or level to set
 - the types come from ehmpathy/rhachet#595, patched locally (`patches/rhachet@1.50.0.patch`)
   until it ships
 
@@ -313,7 +313,7 @@ per-token breakdown is a `spec` estimate and may not sum to it.
 | `sort=latency` under `floor` | `ConstraintError`, before any call |
 | every qualified host faults, or two stall | `MalfunctionError` — each attempt, `retry-after`, the last host's reason |
 | no `floor`, and the host cuts its body or stalls | `HostFaultError` (`fault: body-cut` · `stalled`) — add `floor` to step past |
-| a reply all thought, no answer | `MalfunctionError` (`defect: 'all-thought'`) — the budget to set |
+| a reply all thought, no answer | `ConstraintError` (`defect: 'all-thought'`) — the budget or level to set. `MalfunctionError` if the host thought far past the budget, since no budget fixes that |
 | the response names a host the call did not accept | `MalfunctionError` — the answer is withheld |
 | 402 no credits · 401 bad key | `ConstraintError` — the credits page, or the keyrack fill |
 

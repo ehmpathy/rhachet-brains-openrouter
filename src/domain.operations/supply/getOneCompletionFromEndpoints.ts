@@ -44,6 +44,7 @@ export const getOneCompletionFromEndpoints = (
       },
       tags,
       bound: input.bound,
+      retries: 2, // the sdk default: one send admits the set, so a blip retries in place
     },
     context,
   );
