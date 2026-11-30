@@ -10,4 +10,6 @@
   (`getOneFloorCompletion.socket.integration`): a 502 host under a 500ms bound reads as `stalled`,
   since its retries outlast the bound. under the 10-minute bound it reads as `failed`
 - **where:** `getOneCompletionWithinBound.ts`
-- **verdict:** —
+- **verdict:** ruled by the commander, 2026-11-30 — reversed. the floor hop sends `maxRetries: 0`,
+  since the walk is the retry; the no-floor send keeps the sdk's 2. clamped over a real socket in
+  `getOneFloorCompletion.socket.integration.test.ts` [case1b]

@@ -13,4 +13,5 @@
   a second stall precedes a third host that serves
 - **where:** `src/domain.operations/supply/getOneFloorCompletion.ts` (`STALLS_PER_WALK_MAX`),
   `getOneFloorExhaustedError.ts` (`untried`)
-- **verdict:** —
+- **verdict:** ruled by the commander, 2026-11-30 — keep 2. two dead hosts in one ask says the
+  fault is upstream of any one host; each further try costs another 10 min

@@ -11,4 +11,5 @@
   50 tps floor (30k tokens), and the bound would cut it. the measured stalls ran 21 minutes with
   no reply, so the figure is a guess between the two
 - **where:** `1.vision.yield.md` .the walk survives a cut or stalled host; case=9
-- **verdict:** —
+- **verdict:** ruled by the commander, 2026-11-30 — keep 10 min. the bound ends a dead host; a
+  long answer is capped via `effort`

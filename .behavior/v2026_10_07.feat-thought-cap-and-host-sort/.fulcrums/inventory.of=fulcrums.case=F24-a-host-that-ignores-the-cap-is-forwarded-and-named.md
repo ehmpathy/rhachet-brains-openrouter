@@ -13,4 +13,5 @@
   only the metric to tell them. the wisher may want that host dropped or marked
 - **where:** `genBrainAtom.effort-and-sort.integration.test.ts` [case6] pins each tier's measured
   state; `readme.md` names it
-- **verdict:** —
+- **verdict:** ruled by the commander, 2026-11-30 — keep. the overrun is known only after the
+  reply is billed, so a step past it pays twice to save naught

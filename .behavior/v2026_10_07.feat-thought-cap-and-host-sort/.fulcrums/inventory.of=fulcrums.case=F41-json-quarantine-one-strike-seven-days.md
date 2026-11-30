@@ -22,4 +22,4 @@
   no measurement says how often host faults are transient
 - **where:** `setHostFaultNoted.ts`, `sdkOpenRouterEndpoints.ts`, `getAllQualifiedEndpoints.ts`,
   `readme.md` § host faults
-- **verdict:** open — for the commander, with #25
+- **verdict:** ruled by the commander, 2026-11-30 — keep: "7days is fine"

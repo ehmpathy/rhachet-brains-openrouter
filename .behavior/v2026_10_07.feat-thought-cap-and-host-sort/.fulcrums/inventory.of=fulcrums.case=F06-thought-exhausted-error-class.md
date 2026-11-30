@@ -8,4 +8,6 @@
 - **confidence 60%, why low:** bhrain may want to catch it by class to retry with a lower cap.
   a named subclass would serve that better
 - **where:** case=2
-- **verdict:** —
+- **verdict:** ruled by the commander, 2026-11-30 — split by who fixes it. `ConstraintError` where the
+  caller holds the fix (no cap, a level, or a budget the host honored); `MalfunctionError` where the
+  host thought far past the budget (`isThoughtCapIgnored`). clamped in `getOneReplyDefectError.test.ts`

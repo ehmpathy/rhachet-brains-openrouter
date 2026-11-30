@@ -27,4 +27,5 @@
   rethrew it. it is pinned at unit grain (`getOneAdmittedSetCompletion` case16), not live
 - **where:** `asHostFault.ts`, `getOneAdmittedSetCompletion.ts`, `getOneFloorCompletion.ts`,
   `getOneFloorExhaustedError.ts`, `setHostFaultNoted.ts`, `domain.objects/HostFault.ts`
-- **verdict:** open — for the commander, with #25
+- **verdict:** ruled by the commander, 2026-11-30 — keep. the `feat(...)` title sets the version
+  through the release tool; the changelog reads from the pr
