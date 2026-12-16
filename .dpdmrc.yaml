@@ -14,4 +14,10 @@
 #
 # an entry of `node_modules` (or dpdm's own `/node_modules/` default) disables the check across
 # every consumer repo, and the declapract check rejects it.
-exclude: []
+exclude:
+  # rhachet: a peer + devDependency, never shipped by this package — each consumer installs its
+  # own. its dist requires domain-objects@0.31.7 (DomainObject ↔ hydrateNestedDomainObjects), the
+  # aws-sdk sts clients (STSClient ↔ httpAuthSchemeProvider), and declastruct-aws (sdks/index ↔
+  # getDeclastructAwsProvider), each a require cycle inside rhachet's own tree. upstream:
+  # ehmpathy/rhachet (domain-objects bump; the aws-sdk cycles are aws-sdk's own design)
+  - 'node_modules/(\.pnpm/rhachet@[^/]+/node_modules/)?rhachet/'
