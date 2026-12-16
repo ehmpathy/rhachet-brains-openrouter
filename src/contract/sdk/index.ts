@@ -28,12 +28,12 @@ export const getBrainAtomsByOpenRouter = (): BrainAtom[] => [
 ];
 
 // every way one host can fail an ask, as `supply.attempts` names it
-export type { HostFault } from '../../domain.objects/HostFault';
+export type { HostFault } from '@src/domain.objects/HostFault';
 // the error a no-floor ask raises when its host cuts its body or stalls
 export {
   HostFaultError,
   type HostFaultTransport,
-} from '../../domain.objects/HostFaultError';
+} from '@src/domain.objects/HostFaultError';
 // the supply report each ask attaches as `output.supply`
 export type { SupplyReport } from '@src/domain.objects/SupplyReport';
 // re-export types for consumer use
