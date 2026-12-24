@@ -1,0 +1,744 @@
+{
+  "at": "2026-10-07T13:27:28.715Z",
+  "model": "deepseek/deepseek-v4.1-flash",
+  "endpointKeys": [
+    "name",
+    "model_id",
+    "model_name",
+    "context_length",
+    "pricing",
+    "provider_name",
+    "tag",
+    "quantization",
+    "max_completion_tokens",
+    "max_prompt_tokens",
+    "supported_parameters",
+    "supports_tool_choice",
+    "status",
+    "uptime_last_30m",
+    "uptime_last_5m",
+    "uptime_last_1d",
+    "supports_implicit_caching",
+    "native_tools",
+    "supports_voice_cloning",
+    "supports_multiple_audio_references",
+    "supports_image_reference",
+    "latency_last_30m",
+    "throughput_last_30m",
+    "perf_last_30m_by_workload"
+  ],
+  "pricingKeys": [
+    "prompt",
+    "completion",
+    "input_cache_read",
+    "discount",
+    "overrides"
+  ],
+  "pinned": [
+    {
+      "tag": "relace",
+      "pricing": {
+        "prompt": "0.00000005",
+        "completion": "0.0000012",
+        "input_cache_read": "0.00000002",
+        "discount": 0
+      },
+      "asks": [
+        {
+          "status": 200,
+          "ms": 9526,
+          "provider": "Relace",
+          "error": null,
+          "prompt": 13652,
+          "cached": 0,
+          "cacheWrite": 0,
+          "cost": 0.0007018,
+          "usageRaw": {
+            "prompt_tokens": 13652,
+            "completion_tokens": 16,
+            "total_tokens": 13668,
+            "cost": 0.0007018,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0007018,
+              "upstream_inference_prompt_cost": 0.0006826,
+              "upstream_inference_completions_cost": 0.0000192
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 16,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        },
+        {
+          "status": 200,
+          "ms": 2033,
+          "provider": "Relace",
+          "error": null,
+          "prompt": 13652,
+          "cached": 0,
+          "cacheWrite": 0,
+          "cost": 0.0007018,
+          "usageRaw": {
+            "prompt_tokens": 13652,
+            "completion_tokens": 16,
+            "total_tokens": 13668,
+            "cost": 0.0007018,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0007018,
+              "upstream_inference_prompt_cost": 0.0006826,
+              "upstream_inference_completions_cost": 0.0000192
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 16,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        },
+        {
+          "status": 200,
+          "ms": 5870,
+          "provider": "Relace",
+          "error": null,
+          "prompt": 13652,
+          "cached": 0,
+          "cacheWrite": 0,
+          "cost": 0.0007018,
+          "usageRaw": {
+            "prompt_tokens": 13652,
+            "completion_tokens": 16,
+            "total_tokens": 13668,
+            "cost": 0.0007018,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0007018,
+              "upstream_inference_prompt_cost": 0.0006826,
+              "upstream_inference_completions_cost": 0.0000192
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 17,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tag": "decart/fp4",
+      "pricing": {
+        "prompt": "0.00000009",
+        "completion": "0.00000018",
+        "input_cache_read": "0.000000018",
+        "discount": 0
+      },
+      "asks": [
+        {
+          "status": 200,
+          "ms": 1066,
+          "provider": "Decart",
+          "error": null,
+          "prompt": 13655,
+          "cached": 0,
+          "cacheWrite": 0,
+          "cost": 0.00123183,
+          "usageRaw": {
+            "prompt_tokens": 13655,
+            "completion_tokens": 16,
+            "total_tokens": 13671,
+            "cost": 0.00123183,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.00123183,
+              "upstream_inference_prompt_cost": 0.00122895,
+              "upstream_inference_completions_cost": 0.00000288
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 17,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        },
+        {
+          "status": 200,
+          "ms": 3197,
+          "provider": "Decart",
+          "error": null,
+          "prompt": 13655,
+          "cached": 0,
+          "cacheWrite": 0,
+          "cost": 0.00123183,
+          "usageRaw": {
+            "prompt_tokens": 13655,
+            "completion_tokens": 16,
+            "total_tokens": 13671,
+            "cost": 0.00123183,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.00123183,
+              "upstream_inference_prompt_cost": 0.00122895,
+              "upstream_inference_completions_cost": 0.00000288
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 21,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        },
+        {
+          "status": 200,
+          "ms": 3354,
+          "provider": "Decart",
+          "error": null,
+          "prompt": 13655,
+          "cached": 13568,
+          "cacheWrite": 0,
+          "cost": 0.000254934,
+          "usageRaw": {
+            "prompt_tokens": 13655,
+            "completion_tokens": 16,
+            "total_tokens": 13671,
+            "cost": 0.000254934,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 13568,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.000254934,
+              "upstream_inference_prompt_cost": 0.000252054,
+              "upstream_inference_completions_cost": 0.00000288
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 16,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tag": "streamlake/fp8",
+      "pricing": {
+        "prompt": "0.000000141",
+        "completion": "0.000000564",
+        "input_cache_read": "0.00000000282",
+        "discount": 0.53
+      },
+      "asks": [
+        {
+          "status": 200,
+          "ms": 1598,
+          "provider": "StreamLake",
+          "error": null,
+          "prompt": 13655,
+          "cached": 0,
+          "cacheWrite": 0,
+          "cost": 0.001934379,
+          "usageRaw": {
+            "prompt_tokens": 13655,
+            "completion_tokens": 16,
+            "total_tokens": 13671,
+            "cost": 0.001934379,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.001934379,
+              "upstream_inference_prompt_cost": 0.001925355,
+              "upstream_inference_completions_cost": 0.000009024
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 16,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        },
+        {
+          "status": 200,
+          "ms": 1543,
+          "provider": "StreamLake",
+          "error": null,
+          "prompt": 13655,
+          "cached": 13568,
+          "cacheWrite": 0,
+          "cost": 0.00005955276,
+          "usageRaw": {
+            "prompt_tokens": 13655,
+            "completion_tokens": 16,
+            "total_tokens": 13671,
+            "cost": 0.00005955276,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 13568,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.00005955276,
+              "upstream_inference_prompt_cost": 0.00005052876,
+              "upstream_inference_completions_cost": 0.000009024
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 16,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        },
+        {
+          "status": 200,
+          "ms": 1674,
+          "provider": "StreamLake",
+          "error": null,
+          "prompt": 13655,
+          "cached": 13568,
+          "cacheWrite": 0,
+          "cost": 0.00005955276,
+          "usageRaw": {
+            "prompt_tokens": 13655,
+            "completion_tokens": 16,
+            "total_tokens": 13671,
+            "cost": 0.00005955276,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 13568,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.00005955276,
+              "upstream_inference_prompt_cost": 0.00005052876,
+              "upstream_inference_completions_cost": 0.000009024
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 16,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tag": "atlas-cloud/fp8",
+      "pricing": {
+        "prompt": "0.000000141",
+        "completion": "0.000000564",
+        "input_cache_read": "0.0000000141",
+        "discount": 0
+      },
+      "asks": [
+        {
+          "status": 200,
+          "ms": 1354,
+          "provider": "AtlasCloud",
+          "error": null,
+          "prompt": 13656,
+          "cached": 0,
+          "cacheWrite": 0,
+          "cost": 0.00193452,
+          "usageRaw": {
+            "prompt_tokens": 13656,
+            "completion_tokens": 16,
+            "total_tokens": 13672,
+            "cost": 0.00193452,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.00193452,
+              "upstream_inference_prompt_cost": 0.001925496,
+              "upstream_inference_completions_cost": 0.000009024
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 16,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        },
+        {
+          "status": 200,
+          "ms": 1314,
+          "provider": "AtlasCloud",
+          "error": null,
+          "prompt": 13656,
+          "cached": 13568,
+          "cacheWrite": 0,
+          "cost": 0.0002127408,
+          "usageRaw": {
+            "prompt_tokens": 13656,
+            "completion_tokens": 16,
+            "total_tokens": 13672,
+            "cost": 0.0002127408,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 13568,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0002127408,
+              "upstream_inference_prompt_cost": 0.0002037168,
+              "upstream_inference_completions_cost": 0.000009024
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 16,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        },
+        {
+          "status": 200,
+          "ms": 1192,
+          "provider": "AtlasCloud",
+          "error": null,
+          "prompt": 13656,
+          "cached": 13568,
+          "cacheWrite": 0,
+          "cost": 0.0002127408,
+          "usageRaw": {
+            "prompt_tokens": 13656,
+            "completion_tokens": 16,
+            "total_tokens": 13672,
+            "cost": 0.0002127408,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 13568,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0002127408,
+              "upstream_inference_prompt_cost": 0.0002037168,
+              "upstream_inference_completions_cost": 0.000009024
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 16,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tag": "inference-net/fp8",
+      "pricing": {
+        "prompt": "0.000000145",
+        "completion": "0.0000003",
+        "input_cache_read": "0.000000035",
+        "discount": 0
+      },
+      "asks": [
+        {
+          "status": 200,
+          "ms": 709,
+          "provider": "InferenceNet",
+          "error": null,
+          "prompt": 13656,
+          "cached": 0,
+          "cacheWrite": 0,
+          "cost": 0.00198492,
+          "usageRaw": {
+            "prompt_tokens": 13656,
+            "completion_tokens": 16,
+            "total_tokens": 13672,
+            "cost": 0.00198492,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.00198492,
+              "upstream_inference_prompt_cost": 0.00198012,
+              "upstream_inference_completions_cost": 0.0000048
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 16,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        },
+        {
+          "status": 200,
+          "ms": 1309,
+          "provider": "InferenceNet",
+          "error": null,
+          "prompt": 13656,
+          "cached": 13568,
+          "cacheWrite": 0,
+          "cost": 0.00049244,
+          "usageRaw": {
+            "prompt_tokens": 13656,
+            "completion_tokens": 16,
+            "total_tokens": 13672,
+            "cost": 0.00049244,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 13568,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.00049244,
+              "upstream_inference_prompt_cost": 0.00048764,
+              "upstream_inference_completions_cost": 0.0000048
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 16,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        },
+        {
+          "status": 200,
+          "ms": 302,
+          "provider": "InferenceNet",
+          "error": null,
+          "prompt": 13656,
+          "cached": 13568,
+          "cacheWrite": 0,
+          "cost": 0.00049244,
+          "usageRaw": {
+            "prompt_tokens": 13656,
+            "completion_tokens": 16,
+            "total_tokens": 13672,
+            "cost": 0.00049244,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 13568,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.00049244,
+              "upstream_inference_prompt_cost": 0.00048764,
+              "upstream_inference_completions_cost": 0.0000048
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 16,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tag": "deepseek",
+      "pricing": {
+        "prompt": "0.00000015",
+        "completion": "0.0000006",
+        "input_cache_read": "0.000000003",
+        "discount": 0,
+        "overrides": [
+          {
+            "utc_days": [
+              "saturday",
+              "sunday"
+            ],
+            "prompt": "0.00000015",
+            "completion": "0.0000006",
+            "input_cache_read": "0.000000003"
+          },
+          {
+            "utc_start": 0,
+            "utc_end": 100,
+            "utc_days": [
+              "monday",
+              "tuesday",
+              "wednesday",
+              "thursday",
+              "friday"
+            ],
+            "prompt": "0.00000015",
+            "completion": "0.0000006",
+            "input_cache_read": "0.000000003"
+          },
+          {
+            "utc_start": 100,
+            "utc_end": 400,
+            "utc_days": [
+              "monday",
+              "tuesday",
+              "wednesday",
+              "thursday",
+              "friday"
+            ],
+            "prompt": "0.0000003",
+            "completion": "0.0000012",
+            "input_cache_read": "0.000000006"
+          },
+          {
+            "utc_start": 400,
+            "utc_end": 600,
+            "utc_days": [
+              "monday",
+              "tuesday",
+              "wednesday",
+              "thursday",
+              "friday"
+            ],
+            "prompt": "0.00000015",
+            "completion": "0.0000006",
+            "input_cache_read": "0.000000003"
+          },
+          {
+            "utc_start": 600,
+            "utc_end": 1000,
+            "utc_days": [
+              "monday",
+              "tuesday",
+              "wednesday",
+              "thursday",
+              "friday"
+            ],
+            "prompt": "0.0000003",
+            "completion": "0.0000012",
+            "input_cache_read": "0.000000006"
+          },
+          {
+            "utc_start": 1000,
+            "utc_end": 0,
+            "utc_days": [
+              "monday",
+              "tuesday",
+              "wednesday",
+              "thursday",
+              "friday"
+            ],
+            "prompt": "0.00000015",
+            "completion": "0.0000006",
+            "input_cache_read": "0.000000003"
+          }
+        ]
+      },
+      "asks": [
+        {
+          "status": 404,
+          "ms": 33,
+          "provider": null,
+          "error": "0 endpoints out of 1 requested are available matching your guardrail restrictions and data policy. We removed them for the following reasons (an endpoint may have matched multiple reasons):\nPaid model training violation (account settings): 1 endpoint excluded; configurable at https://openrouter.ai/settings/privacy",
+          "prompt": null,
+          "cached": null,
+          "cacheWrite": null,
+          "cost": null,
+          "usageRaw": null
+        },
+        {
+          "status": 404,
+          "ms": 33,
+          "provider": null,
+          "error": "0 endpoints out of 1 requested are available matching your guardrail restrictions and data policy. We removed them for the following reasons (an endpoint may have matched multiple reasons):\nPaid model training violation (account settings): 1 endpoint excluded; configurable at https://openrouter.ai/settings/privacy",
+          "prompt": null,
+          "cached": null,
+          "cacheWrite": null,
+          "cost": null,
+          "usageRaw": null
+        },
+        {
+          "status": 404,
+          "ms": 42,
+          "provider": null,
+          "error": "0 endpoints out of 1 requested are available matching your guardrail restrictions and data policy. We removed them for the following reasons (an endpoint may have matched multiple reasons):\nPaid model training violation (account settings): 1 endpoint excluded; configurable at https://openrouter.ai/settings/privacy",
+          "prompt": null,
+          "cached": null,
+          "cacheWrite": null,
+          "cost": null,
+          "usageRaw": null
+        }
+      ]
+    }
+  ],
+  "unpinned": [
+    {
+      "status": 200,
+      "provider": "AtlasCloud",
+      "prompt": 13651,
+      "cached": 0,
+      "cost": 0.001933815
+    },
+    {
+      "status": 200,
+      "provider": "Together",
+      "prompt": 13651,
+      "cached": 0,
+      "cost": 0.0041145
+    },
+    {
+      "status": 200,
+      "provider": "AtlasCloud",
+      "prompt": 13651,
+      "cached": 13568,
+      "cost": 0.0002120358
+    },
+    {
+      "status": 200,
+      "provider": "Together",
+      "prompt": 13651,
+      "cached": 13568,
+      "cost": 0.000125508
+    }
+  ]
+}

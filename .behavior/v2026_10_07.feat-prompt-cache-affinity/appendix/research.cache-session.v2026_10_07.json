@@ -1,0 +1,212 @@
+{
+  "at": "2026-10-07T13:29:33.266Z",
+  "relace": [
+    {
+      "model": "moonshotai/kimi-k3",
+      "asks": [
+        {
+          "status": 200,
+          "provider": "Relace",
+          "error": null,
+          "prompt": 13725,
+          "cached": 0,
+          "cost": 0.00858025
+        },
+        {
+          "status": 200,
+          "provider": "Relace",
+          "error": null,
+          "prompt": 13725,
+          "cached": 0,
+          "cost": 0.00858025
+        },
+        {
+          "status": 200,
+          "provider": "Relace",
+          "error": null,
+          "prompt": 13725,
+          "cached": 13312,
+          "cost": 0.00645033
+        }
+      ]
+    },
+    {
+      "model": "z-ai/glm-5.3",
+      "asks": [
+        {
+          "status": 429,
+          "provider": null,
+          "error": "Provider returned error",
+          "prompt": null,
+          "cached": null,
+          "cost": null
+        },
+        {
+          "status": 200,
+          "provider": "Relace",
+          "error": null,
+          "prompt": 13946,
+          "cached": 0,
+          "cost": 0.000897498
+        },
+        {
+          "status": 200,
+          "provider": "Relace",
+          "error": null,
+          "prompt": 13946,
+          "cached": 13888,
+          "cost": 0.000916902
+        }
+      ]
+    },
+    {
+      "model": "z-ai/glm-5.3-flash",
+      "asks": [
+        {
+          "status": 429,
+          "provider": null,
+          "error": "Provider returned error",
+          "prompt": null,
+          "cached": null,
+          "cost": null
+        },
+        {
+          "status": 200,
+          "provider": "Relace",
+          "error": null,
+          "prompt": 13947,
+          "cached": 0,
+          "cost": 0.0003957266
+        },
+        {
+          "status": 429,
+          "provider": null,
+          "error": "Provider returned error",
+          "prompt": null,
+          "cached": null,
+          "cost": null
+        }
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "withSession": true,
+      "admitted": [
+        "inference-net/fp8",
+        "ionstream",
+        "digitalocean",
+        "novita/fp8"
+      ],
+      "asks": [
+        {
+          "status": 200,
+          "provider": "InferenceNet",
+          "error": null,
+          "prompt": 13651,
+          "cached": 0,
+          "cost": 0.001984195
+        },
+        {
+          "status": 200,
+          "provider": "InferenceNet",
+          "error": null,
+          "prompt": 13651,
+          "cached": 13568,
+          "cost": 0.000491715
+        },
+        {
+          "status": 200,
+          "provider": "InferenceNet",
+          "error": null,
+          "prompt": 13651,
+          "cached": 13568,
+          "cost": 0.000491715
+        },
+        {
+          "status": 200,
+          "provider": "InferenceNet",
+          "error": null,
+          "prompt": 13651,
+          "cached": 13568,
+          "cost": 0.000491715
+        },
+        {
+          "status": 200,
+          "provider": "InferenceNet",
+          "error": null,
+          "prompt": 13651,
+          "cached": 13568,
+          "cost": 0.000491715
+        },
+        {
+          "status": 200,
+          "provider": "InferenceNet",
+          "error": null,
+          "prompt": 13651,
+          "cached": 13568,
+          "cost": 0.000491715
+        }
+      ]
+    },
+    {
+      "withSession": false,
+      "admitted": [
+        "inference-net/fp8",
+        "ionstream",
+        "digitalocean",
+        "novita/fp8"
+      ],
+      "asks": [
+        {
+          "status": 200,
+          "provider": "InferenceNet",
+          "error": null,
+          "prompt": 13653,
+          "cached": 0,
+          "cost": 0.001984485
+        },
+        {
+          "status": 200,
+          "provider": "InferenceNet",
+          "error": null,
+          "prompt": 13653,
+          "cached": 13568,
+          "cost": 0.000492005
+        },
+        {
+          "status": 200,
+          "provider": "InferenceNet",
+          "error": null,
+          "prompt": 13653,
+          "cached": 13568,
+          "cost": 0.000492005
+        },
+        {
+          "status": 200,
+          "provider": "InferenceNet",
+          "error": null,
+          "prompt": 13653,
+          "cached": 13568,
+          "cost": 0.000492005
+        },
+        {
+          "status": 200,
+          "provider": "InferenceNet",
+          "error": null,
+          "prompt": 13653,
+          "cached": 13568,
+          "cost": 0.000492005
+        },
+        {
+          "status": 200,
+          "provider": "InferenceNet",
+          "error": null,
+          "prompt": 13653,
+          "cached": 13568,
+          "cost": 0.000492005
+        }
+      ]
+    }
+  ]
+}

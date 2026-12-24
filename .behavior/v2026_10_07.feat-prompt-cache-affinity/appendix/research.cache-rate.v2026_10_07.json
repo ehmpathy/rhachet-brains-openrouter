@@ -1,0 +1,258 @@
+{
+  "at": "2026-10-07T13:32:33.215Z",
+  "model": "deepseek/deepseek-v4.1-flash",
+  "hosts": [
+    {
+      "tag": "decart/fp4",
+      "asks": [
+        {
+          "status": 429,
+          "provider": null,
+          "prompt": null,
+          "cached": null,
+          "cost": null
+        },
+        {
+          "status": 429,
+          "provider": null,
+          "prompt": null,
+          "cached": null,
+          "cost": null
+        },
+        {
+          "status": 429,
+          "provider": null,
+          "prompt": null,
+          "cached": null,
+          "cost": null
+        },
+        {
+          "status": 200,
+          "provider": "Decart",
+          "prompt": 13656,
+          "cached": 0,
+          "cost": 0.00123192
+        },
+        {
+          "status": 200,
+          "provider": "Decart",
+          "prompt": 13656,
+          "cached": 13568,
+          "cost": 0.000255024
+        },
+        {
+          "status": 200,
+          "provider": "Decart",
+          "prompt": 13656,
+          "cached": 13568,
+          "cost": 0.000255024
+        },
+        {
+          "status": 200,
+          "provider": "Decart",
+          "prompt": 13656,
+          "cached": 13568,
+          "cost": 0.000255024
+        },
+        {
+          "status": 429,
+          "provider": null,
+          "prompt": null,
+          "cached": null,
+          "cost": null
+        }
+      ],
+      "warmHits": 3,
+      "warmAsks": 4
+    },
+    {
+      "tag": "inference-net/fp8",
+      "asks": [
+        {
+          "status": 200,
+          "provider": "InferenceNet",
+          "prompt": 13657,
+          "cached": 0,
+          "cost": 0.001985065
+        },
+        {
+          "status": 200,
+          "provider": "InferenceNet",
+          "prompt": 13657,
+          "cached": 13568,
+          "cost": 0.000492585
+        },
+        {
+          "status": 200,
+          "provider": "InferenceNet",
+          "prompt": 13657,
+          "cached": 13568,
+          "cost": 0.000492585
+        },
+        {
+          "status": 200,
+          "provider": "InferenceNet",
+          "prompt": 13657,
+          "cached": 13568,
+          "cost": 0.000492585
+        },
+        {
+          "status": 200,
+          "provider": "InferenceNet",
+          "prompt": 13657,
+          "cached": 13568,
+          "cost": 0.000492585
+        },
+        {
+          "status": 200,
+          "provider": "InferenceNet",
+          "prompt": 13657,
+          "cached": 13568,
+          "cost": 0.000492585
+        },
+        {
+          "status": 200,
+          "provider": "InferenceNet",
+          "prompt": 13657,
+          "cached": 13568,
+          "cost": 0.000492585
+        },
+        {
+          "status": 200,
+          "provider": "InferenceNet",
+          "prompt": 13657,
+          "cached": 13568,
+          "cost": 0.000492585
+        }
+      ],
+      "warmHits": 7,
+      "warmAsks": 7
+    },
+    {
+      "tag": "ionstream",
+      "asks": [
+        {
+          "status": 200,
+          "provider": "Ionstream",
+          "prompt": 13653,
+          "cached": 0,
+          "cost": 0.0024513646
+        },
+        {
+          "status": 200,
+          "provider": "Ionstream",
+          "prompt": 13653,
+          "cached": 13568,
+          "cost": 0.000108171
+        },
+        {
+          "status": 200,
+          "provider": "Ionstream",
+          "prompt": 13653,
+          "cached": 13568,
+          "cost": 0.000108171
+        },
+        {
+          "status": 200,
+          "provider": "Ionstream",
+          "prompt": 13653,
+          "cached": 13568,
+          "cost": 0.000108171
+        },
+        {
+          "status": 200,
+          "provider": "Ionstream",
+          "prompt": 13653,
+          "cached": 13568,
+          "cost": 0.000108171
+        },
+        {
+          "status": 200,
+          "provider": "Ionstream",
+          "prompt": 13653,
+          "cached": 13568,
+          "cost": 0.000108171
+        },
+        {
+          "status": 200,
+          "provider": "Ionstream",
+          "prompt": 13653,
+          "cached": 13568,
+          "cost": 0.000108171
+        },
+        {
+          "status": 200,
+          "provider": "Ionstream",
+          "prompt": 13653,
+          "cached": 13568,
+          "cost": 0.000108171
+        }
+      ],
+      "warmHits": 7,
+      "warmAsks": 7
+    },
+    {
+      "tag": "digitalocean",
+      "asks": [
+        {
+          "status": 200,
+          "provider": "DigitalOcean",
+          "prompt": 13655,
+          "cached": 0,
+          "cost": 0.00246942
+        },
+        {
+          "status": 200,
+          "provider": "DigitalOcean",
+          "prompt": 13655,
+          "cached": 13568,
+          "cost": 0.000108588
+        },
+        {
+          "status": 200,
+          "provider": "DigitalOcean",
+          "prompt": 13655,
+          "cached": 13568,
+          "cost": 0.000108588
+        },
+        {
+          "status": 200,
+          "provider": "DigitalOcean",
+          "prompt": 13655,
+          "cached": 13568,
+          "cost": 0.000108588
+        },
+        {
+          "status": 200,
+          "provider": "DigitalOcean",
+          "prompt": 13655,
+          "cached": 13568,
+          "cost": 0.000108588
+        },
+        {
+          "status": 200,
+          "provider": "DigitalOcean",
+          "prompt": 13655,
+          "cached": 13568,
+          "cost": 0.000108588
+        },
+        {
+          "status": 200,
+          "provider": "DigitalOcean",
+          "prompt": 13655,
+          "cached": 13568,
+          "cost": 0.000108588
+        },
+        {
+          "status": 200,
+          "provider": "DigitalOcean",
+          "prompt": 13655,
+          "cached": 13568,
+          "cost": 0.000108588
+        }
+      ],
+      "warmHits": 7,
+      "warmAsks": 7
+    }
+  ]
+}
