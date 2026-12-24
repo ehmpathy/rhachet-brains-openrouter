@@ -1,5 +1,6 @@
-import type { OpenRouterEndpoint } from '../../domain.objects/OpenRouterEndpoint';
-import type { SupplySort } from '../../domain.objects/SupplySort';
+import type { OpenRouterEndpoint } from '@src/domain.objects/OpenRouterEndpoint';
+import type { SupplySort } from '@src/domain.objects/SupplySort';
+
 import type { SupplyFilters } from './asSupplyFilters';
 import { getOneNoQualifiedEndpointError } from './getOneNoQualifiedEndpointError';
 

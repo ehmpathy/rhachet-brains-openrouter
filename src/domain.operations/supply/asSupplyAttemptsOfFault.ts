@@ -1,6 +1,6 @@
-import type { FloorAttempt } from '../../domain.objects/FloorAttempt';
-import type { HostFault } from '../../domain.objects/HostFault';
-import type { OpenRouterEndpoint } from '../../domain.objects/OpenRouterEndpoint';
+import type { FloorAttempt } from '@src/domain.objects/FloorAttempt';
+import type { HostFault } from '@src/domain.objects/HostFault';
+import type { OpenRouterEndpoint } from '@src/domain.objects/OpenRouterEndpoint';
 
 /**
  * .what = one attempt per endpoint a host fault removed

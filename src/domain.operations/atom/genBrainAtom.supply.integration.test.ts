@@ -3,7 +3,8 @@ import { genContextBrainSupplier } from 'rhachet';
 import { given, then, useThen, when } from 'test-fns';
 import { z } from 'zod';
 
-import type { SupplyReport } from '../../domain.objects/SupplyReport';
+import type { SupplyReport } from '@src/domain.objects/SupplyReport';
+
 import type { BrainSuppliesOpenRouter } from './BrainAtom.config';
 import { genBrainAtom } from './genBrainAtom';
 

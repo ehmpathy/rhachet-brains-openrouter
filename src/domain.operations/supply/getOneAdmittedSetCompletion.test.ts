@@ -2,8 +2,9 @@ import { MalfunctionError } from 'helpful-errors';
 import OpenAI from 'openai';
 import { getError, given, then, useThen, when } from 'test-fns';
 
-import { HostFaultError } from '../../domain.objects/HostFaultError';
-import type { OpenRouterEndpoint } from '../../domain.objects/OpenRouterEndpoint';
+import { HostFaultError } from '@src/domain.objects/HostFaultError';
+import type { OpenRouterEndpoint } from '@src/domain.objects/OpenRouterEndpoint';
+
 import type { SupplyFilters } from './asSupplyFilters';
 import { getOneAdmittedSetCompletion } from './getOneAdmittedSetCompletion';
 

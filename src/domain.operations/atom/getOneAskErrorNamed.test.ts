@@ -3,8 +3,9 @@ import { asIsoDateStamp, asIsoTimeStamp } from 'iso-time';
 import OpenAI from 'openai';
 import { given, then, useThen, when } from 'test-fns';
 
-import { HostFaultError } from '../../domain.objects/HostFaultError';
-import type { OpenRouterCatalogModel } from '../../domain.objects/OpenRouterCatalogModel';
+import { HostFaultError } from '@src/domain.objects/HostFaultError';
+import type { OpenRouterCatalogModel } from '@src/domain.objects/OpenRouterCatalogModel';
+
 import { getOneAskErrorNamed } from './getOneAskErrorNamed';
 
 /**
