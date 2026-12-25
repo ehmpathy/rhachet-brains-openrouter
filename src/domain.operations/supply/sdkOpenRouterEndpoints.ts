@@ -30,11 +30,11 @@ const TIER_PICK_READ = 'tier-pick';
  * .what = the cache read name of a model's endpoints
  * .why = one name, shared by the read and the drop (case=21), so a drop never misses
  *
- * .note = 'endpoints.with-figures', never 'endpoints' nor 'endpoints.v2': an entry from
- *         a prior release, with no `latencyMs` or `uptimePct`, must never deserialize
- *         as this shape
+ * .note = 'endpoints.v3', never 'endpoints' nor 'endpoints.v2': an entry from a prior
+ *         release, with no reported latency or uptime, must never deserialize as this shape.
+ *         a release that changes the shape bumps the version
  */
-const ENDPOINTS_READ = 'endpoints.with-figures';
+const ENDPOINTS_READ = 'endpoints.v3';
 const SCHEMA_TIER_PICK = z.object({ model: z.string() });
 
 /**

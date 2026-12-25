@@ -202,8 +202,12 @@ const SCHEMA_OUTPUT_SUPPLY = z.object({
       attempts: z.array(z.object({ outcome: z.string() })),
       time: z
         .object({
-          estimated: z.object({ expectedMs: z.number().nullable() }),
-          observed: z.object({ totalMs: z.number() }),
+          estimated: z.object({
+            expected: z.object({ milliseconds: z.number() }).nullable(),
+          }),
+          observed: z.object({
+            total: z.object({ milliseconds: z.number() }),
+          }),
           cause: z.enum([
             'within',
             'walk',

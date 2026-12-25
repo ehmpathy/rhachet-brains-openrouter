@@ -1,3 +1,4 @@
+import type { IsoDuration } from 'iso-time';
 import { z } from 'zod';
 
 import type { OpenRouterEndpoint } from '../../domain.objects/OpenRouterEndpoint';
@@ -63,17 +64,26 @@ const asThroughputTps = (input: {
 };
 
 /**
- * .what = an endpoint's time to first token, per percentile, in ms
+ * .what = one percentile of time to first token, cast from openrouter's ms
+ * .why = openrouter sends a bare ms number; the endpoint holds a duration
+ */
+const asLatencyDuration = (input: {
+  ms: number | null | undefined;
+}): IsoDuration | null =>
+  typeof input.ms === 'number' ? { milliseconds: input.ms } : null;
+
+/**
+ * .what = an endpoint's time to first token, per percentile
  * .why = the latency words read a named percentile; an absent one reads null,
  *        and a null fails its step (F9)
  */
-const asLatencyMs = (input: {
+const asLatency = (input: {
   latency: RawEndpoint['latency_last_30m'];
-}): OpenRouterEndpoint['latencyMs'] => ({
-  p50: input.latency?.p50 ?? null,
-  p75: input.latency?.p75 ?? null,
-  p90: input.latency?.p90 ?? null,
-  p99: input.latency?.p99 ?? null,
+}): OpenRouterEndpoint['latency'] => ({
+  p50: asLatencyDuration({ ms: input.latency?.p50 }),
+  p75: asLatencyDuration({ ms: input.latency?.p75 }),
+  p90: asLatencyDuration({ ms: input.latency?.p90 }),
+  p99: asLatencyDuration({ ms: input.latency?.p99 }),
 });
 
 /**
@@ -100,7 +110,7 @@ export const asOpenRouterEndpoints = (input: {
     priceCompletionUsdPerToken: Number(raw.pricing.completion),
     throughputTps: asThroughputTps({ throughput: raw.throughput_last_30m }),
     maxCompletionTokens: raw.max_completion_tokens ?? null,
-    latencyMs: asLatencyMs({ latency: raw.latency_last_30m }),
+    latency: asLatency({ latency: raw.latency_last_30m }),
     uptimePct: {
       last5m: raw.uptime_last_5m ?? null,
       last30m: raw.uptime_last_30m ?? null,

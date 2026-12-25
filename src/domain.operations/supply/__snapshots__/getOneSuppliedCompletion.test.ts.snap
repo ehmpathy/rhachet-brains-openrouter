@@ -50,11 +50,11 @@ exports[`getOneSuppliedCompletion a floor ask admits the cheapest qualified endp
   "attempts": [
     {
       "observed": {
-        "firstTokenMs": "<measured>",
+        "firstToken": "<measured>",
         "outputTokensEst": "<measured>",
         "speedTps": null,
-        "totalMs": "<measured>",
-        "widestGapMs": "<measured>",
+        "total": "<measured>",
+        "widestGap": "<measured>",
       },
       "outcome": "served",
       "tag": "cheap",
@@ -91,24 +91,30 @@ exports[`getOneSuppliedCompletion a floor ask admits the cheapest qualified endp
   "time": {
     "cause": "within",
     "estimated": {
-      "expectedMs": "<measured>",
+      "expected": "<measured>",
     },
     "observed": {
-      "firstTokenMs": "<measured>",
+      "badCallShareAtPick": 0,
+      "firstToken": "<measured>",
+      "linkVerdict": null,
       "speedTps": null,
       "tokens": {
         "input": null,
         "output": null,
         "reason": null,
       },
-      "totalMs": "<measured>",
-      "walkMs": "<measured>",
-      "widestGapMs": "<measured>",
+      "total": "<measured>",
+      "walk": "<measured>",
+      "widestGap": "<measured>",
     },
     "reported": {
-      "latencyMs": {
-        "p50": 800,
-        "p99": 5000,
+      "latency": {
+        "p50": {
+          "milliseconds": 800,
+        },
+        "p99": {
+          "milliseconds": 5000,
+        },
       },
       "throughputTps": 90,
       "uptimePct": {
@@ -347,11 +353,11 @@ exports[`getOneSuppliedCompletion, a host fault on the admitted set (#21) given:
     },
     {
       "observed": {
-        "firstTokenMs": "<measured>",
+        "firstToken": "<measured>",
         "outputTokensEst": "<measured>",
         "speedTps": null,
-        "totalMs": "<measured>",
-        "widestGapMs": "<measured>",
+        "total": "<measured>",
+        "widestGap": "<measured>",
       },
       "outcome": "served",
       "tag": "dear",
@@ -388,24 +394,30 @@ exports[`getOneSuppliedCompletion, a host fault on the admitted set (#21) given:
   "time": {
     "cause": "within",
     "estimated": {
-      "expectedMs": "<measured>",
+      "expected": "<measured>",
     },
     "observed": {
-      "firstTokenMs": "<measured>",
+      "badCallShareAtPick": 0,
+      "firstToken": "<measured>",
+      "linkVerdict": null,
       "speedTps": null,
       "tokens": {
         "input": null,
         "output": null,
         "reason": null,
       },
-      "totalMs": "<measured>",
-      "walkMs": "<measured>",
-      "widestGapMs": "<measured>",
+      "total": "<measured>",
+      "walk": "<measured>",
+      "widestGap": "<measured>",
     },
     "reported": {
-      "latencyMs": {
-        "p50": 800,
-        "p99": 5000,
+      "latency": {
+        "p50": {
+          "milliseconds": 800,
+        },
+        "p99": {
+          "milliseconds": 5000,
+        },
       },
       "throughputTps": 90,
       "uptimePct": {

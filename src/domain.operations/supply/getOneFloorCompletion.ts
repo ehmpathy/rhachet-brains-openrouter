@@ -9,6 +9,7 @@ import type { ObservedCall } from '../../domain.objects/ObservedCall';
 import type { OpenRouterEndpoint } from '../../domain.objects/OpenRouterEndpoint';
 import { asCallMarkGrade } from './asCallMarkGrade';
 import { asHostFault } from './asHostFault';
+import { asObservedPhrase } from './asObservedPhrase';
 import { asRetryAfter } from './asRetryAfter';
 import type { asStreamClocks } from './asStreamClocks';
 import { asSpeedFloorTps, type SupplyFilters } from './asSupplyFilters';
@@ -86,9 +87,8 @@ const getOneHopVerdict = async (input: {
  */
 const asAttemptLine = (input: { attempt: FloorAttempt }): string => {
   const { attempt } = input;
-  const observed = attempt.observed;
-  const figures = observed
-    ? ` · observed first token ${observed.firstTokenMs === null ? 'none' : `${(observed.firstTokenMs / 1000).toFixed(1)}s`}, ${observed.speedTps ?? '—'} tok/s, widest gap ${(observed.widestGapMs / 1000).toFixed(1)}s, ${(observed.totalMs / 1000).toFixed(1)}s total`
+  const figures = attempt.observed
+    ? ` · ${asObservedPhrase({ observed: attempt.observed })}`
     : '';
   return `  ${attempt.outcome.padEnd(9)} ${attempt.tag}${figures}`;
 };

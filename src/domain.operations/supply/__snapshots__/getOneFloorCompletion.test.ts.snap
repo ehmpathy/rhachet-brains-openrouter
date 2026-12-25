@@ -78,10 +78,10 @@ fix: retry after 7s (openrouter's retry-after), or loosen a promise so more endp
       "tag": "dear",
       "outcome": "failed",
       "observed": {
-        "totalMs": "<measured>",
-        "firstTokenMs": null,
+        "total": "<measured>",
+        "firstToken": null,
         "speedTps": null,
-        "widestGapMs": "<measured>",
+        "widestGap": "<measured>",
         "outputTokensEst": "<measured>"
       }
     }
@@ -160,10 +160,10 @@ fix: retry later, or loosen a promise so more endpoints qualify.
       "tag": "mid",
       "outcome": "failed",
       "observed": {
-        "totalMs": "<measured>",
-        "firstTokenMs": null,
+        "total": "<measured>",
+        "firstToken": null,
         "speedTps": null,
-        "widestGapMs": "<measured>",
+        "widestGap": "<measured>",
         "outputTokensEst": "<measured>"
       }
     },
@@ -171,10 +171,10 @@ fix: retry later, or loosen a promise so more endpoints qualify.
       "tag": "dear",
       "outcome": "failed",
       "observed": {
-        "totalMs": "<measured>",
-        "firstTokenMs": null,
+        "total": "<measured>",
+        "firstToken": null,
         "speedTps": null,
-        "widestGapMs": "<measured>",
+        "widestGap": "<measured>",
         "outputTokensEst": "<measured>"
       }
     }
@@ -189,7 +189,7 @@ fix: retry later, or loosen a promise so more endpoints qualify.
 `;
 
 exports[`getOneFloorCompletion given: [case13] the cheapest endpoint cuts its body or stalls (case=9) when: [t3] every qualified host stalls then: the message a caller reads matches snapshot 1`] = `
-"💥 MalfunctionError: openrouter served no qualified endpoint of deepseek/deepseek-v4.1-flash: the walk stopped after 2 cancelled hosts, with 1 untried. no answer was returned.
+"💥 MalfunctionError: openrouter served no qualified endpoint of deepseek/deepseek-v4.1-flash: two hosts misbehaved with a healthy link, so the model's supply is degraded. the walk stopped after 2 cancelled hosts, with 1 untried. no answer was returned.
 
   stalled   cheap · observed first token none, — tok/s, widest gap <measured>, <measured> total
   stalled   mid · observed first token none, — tok/s, widest gap <measured>, <measured> total
@@ -205,10 +205,10 @@ if answers are slow rather than dead, cap thought (effort on the ask), never a l
       "tag": "cheap",
       "outcome": "stalled",
       "observed": {
-        "totalMs": "<measured>",
-        "firstTokenMs": null,
+        "total": "<measured>",
+        "firstToken": null,
         "speedTps": null,
-        "widestGapMs": "<measured>",
+        "widestGap": "<measured>",
         "outputTokensEst": "<measured>"
       }
     },
@@ -216,10 +216,10 @@ if answers are slow rather than dead, cap thought (effort on the ask), never a l
       "tag": "mid",
       "outcome": "stalled",
       "observed": {
-        "totalMs": "<measured>",
-        "firstTokenMs": null,
+        "total": "<measured>",
+        "firstToken": null,
         "speedTps": null,
-        "widestGapMs": "<measured>",
+        "widestGap": "<measured>",
         "outputTokensEst": "<measured>"
       }
     }

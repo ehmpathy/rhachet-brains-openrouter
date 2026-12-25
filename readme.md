@@ -230,9 +230,9 @@ filters pick the qualified hosts. `sort` only orders them; it never admits a hos
 
 each process keeps a record of its own calls to each host; what one call learns steers the next.
 
-- **bad call** — a cancel, a reply under the speed floor, a pause over 3s, a failed reply, or a
-  throttle. one mark only nudges the rank. **two marks within 15 min skip the host** until the older
-  mark ages out
+- **bad call** — a cancel, a throttle, a reply under the speed floor, or a pause over 3s; other
+  faults step on and leave no mark. one mark only nudges the rank. **two marks within 15 min skip
+  the host** until the older mark ages out
 - **slide** — openrouter recomputes its figures about every 5 min; the endpoint list is cached 5 min.
   a host whose reported p50 sits ≥ 10% under its 30-min high on this process's reads skips the ask
 - neither skip empties the set: when every qualified host would sit out, all return, ranked
@@ -350,7 +350,7 @@ per-token breakdown is a `spec` estimate and may not sum to it.
 | when | error |
 | --- | --- |
 | a filter word is unknown or malformed | `ConstraintError`, before any call — the valid set |
-| no host keeps every filter | `ConstraintError`, before any call — the filter that emptied the set, each host's reported figures |
+| no host keeps every filter | `ConstraintError`, before any call — the filter that emptied the set, each host's reported figures, the fastest first token seen |
 | an id openrouter does not list, or has withdrawn | `ConstraintError` — the nearest live ids |
 | a tier line with no live model | `ConstraintError`, before any call |
 | a pattern, e.g. `openrouter/*/*` | `ConstraintError` |

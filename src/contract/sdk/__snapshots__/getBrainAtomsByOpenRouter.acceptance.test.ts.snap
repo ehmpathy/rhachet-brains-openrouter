@@ -294,6 +294,8 @@ exports[`getBrainAtomsByOpenRouter.acceptance given: [case6] a price bound no en
 each endpoint, cheapest input rate first, its reported figures, and the promise it fails:
   (a live endpoint row)
 
+fastest first token seen: inferact-vllm/fast, p50 0.1s (reported)
+
 fix: drop or loosen the promise where the count reaches 0"
 `;
 
@@ -347,6 +349,8 @@ exports[`getBrainAtomsByOpenRouter.acceptance given: [case9] a model that cannot
 
 each endpoint, cheapest input rate first, its reported figures, and the promise it fails:
   (a live endpoint row)
+
+fastest first token seen: amazon-bedrock, p50 0.3s (reported)
 
 fix: no endpoint honors a json schema. ask for a z.string() reply, or choose another model"
 `;
@@ -486,6 +490,8 @@ exports[`getBrainAtomsByOpenRouter.acceptance given: [case18] a thought budget p
 each endpoint, cheapest input rate first, its reported figures, and the promise it fails:
   (a live endpoint row)
 
+fastest first token seen: inferact-vllm/fast, p90 0.3s (reported)
+
 fix: lower effort.budget.tokens below (live limit), the largest output limit a host lists, so the answer has room"
 `;
 
@@ -501,6 +507,8 @@ exports[`getBrainAtomsByOpenRouter.acceptance given: [case19] an effort on a mod
 
 each endpoint, cheapest input rate first, its reported figures, and the promise it fails:
   (a live endpoint row)
+
+fastest first token seen: coreweave/bf16, p90 0.3s (reported)
 
 fix: no endpoint supports(reasoning). drop the effort from the ask, or choose a model whose hosts list reasoning"
 `;

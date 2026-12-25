@@ -10,7 +10,9 @@ exports[`getAllQualifiedEndpoints a json ask with an effort, on hosts with json 
     0 ← speed>=50tps (reported)
 
 each endpoint, cheapest input rate first, its reported figures, and the promise it fails:
-  $0.2/M     dekallm                      p50 60tps · p99 5.0s · up5m 99.5%    ✗ supports(reasoning)
+  $0.2/M     dekallm                      p50 60tps · ttft p90 2.0s p99 5.0s · up5m 99.5%  ✗ supports(reasoning)
+
+fastest first token seen: dekallm, p50 0.8s (reported)
 
 fix: no endpoint supports(reasoning). drop the effort from the ask, or choose a model whose hosts list reasoning
 
@@ -49,7 +51,9 @@ exports[`getAllQualifiedEndpoints a json-memory step that empties the set names 
     0 ← speed>=50tps (reported)
 
 each endpoint, cheapest input rate first, its reported figures, and the promise it fails:
-  $0.2/M     dekallm                      p50 60tps · p99 5.0s · up5m 99.5%    ✗ honors(json) — no prose or 0-char reply seen, 7d
+  $0.2/M     dekallm                      p50 60tps · ttft p90 2.0s p99 5.0s · up5m 99.5%  ✗ honors(json) — no prose or 0-char reply seen, 7d
+
+fastest first token seen: dekallm, p50 0.8s (reported)
 
 fix: every json-capable endpoint answered prose or 0 chars on this machine within 7 days. ask for a z.string() reply, or choose another model
 
@@ -88,7 +92,9 @@ exports[`getAllQualifiedEndpoints a reasoning step that empties the set names th
     0 ← speed>=50tps (reported)
 
 each endpoint, cheapest input rate first, its reported figures, and the promise it fails:
-  $0.2/M     dekallm                      p50 60tps · p99 5.0s · up5m 99.5%    ✗ supports(reasoning)
+  $0.2/M     dekallm                      p50 60tps · ttft p90 2.0s p99 5.0s · up5m 99.5%  ✗ supports(reasoning)
+
+fastest first token seen: dekallm, p50 0.8s (reported)
 
 fix: no endpoint supports(reasoning). drop the effort from the ask, or choose a model whose hosts list reasoning
 
@@ -125,9 +131,11 @@ exports[`getAllQualifiedEndpoints a refusal names each endpoint, its input rate,
     0 ← speed>=500tps (reported)
 
 each endpoint, cheapest input rate first, its reported figures, and the promise it fails:
-  $0.01/M    crawl                        p50 12tps · p99 5.0s · up5m 99.5%    ✗ speed>=500tps (reported)
-  $0.03/M    relace                       p50 71tps · p99 5.0s · up5m 99.5%    ✗ speed>=500tps (reported)
-  $0.2/M     dekallm                      p50 60tps · p99 5.0s · up5m 99.5%    ✗ speed>=500tps (reported)
+  $0.01/M    crawl                        p50 12tps · ttft p90 2.0s p99 5.0s · up5m 99.5%  ✗ speed>=500tps (reported)
+  $0.03/M    relace                       p50 71tps · ttft p90 2.0s p99 5.0s · up5m 99.5%  ✗ speed>=500tps (reported)
+  $0.2/M     dekallm                      p50 60tps · ttft p90 2.0s p99 5.0s · up5m 99.5%  ✗ speed>=500tps (reported)
+
+fastest first token seen: crawl, p50 0.8s (reported)
 
 fix: lower the bound where the count reaches 0, or drop it
 
@@ -164,9 +172,11 @@ exports[`getAllQualifiedEndpoints a refusal under sort=throughput names its rows
     0 ← speed>=500tps (reported)
 
 each endpoint, fastest first, its reported figures, and the promise it fails:
-  $0.03/M    relace                       p50 71tps · p99 5.0s · up5m 99.5%    ✗ speed>=500tps (reported)
-  $0.2/M     dekallm                      p50 60tps · p99 5.0s · up5m 99.5%    ✗ speed>=500tps (reported)
-  $0.01/M    crawl                        p50 12tps · p99 5.0s · up5m 99.5%    ✗ speed>=500tps (reported)
+  $0.03/M    relace                       p50 71tps · ttft p90 2.0s p99 5.0s · up5m 99.5%  ✗ speed>=500tps (reported)
+  $0.2/M     dekallm                      p50 60tps · ttft p90 2.0s p99 5.0s · up5m 99.5%  ✗ speed>=500tps (reported)
+  $0.01/M    crawl                        p50 12tps · ttft p90 2.0s p99 5.0s · up5m 99.5%  ✗ speed>=500tps (reported)
+
+fastest first token seen: relace, p50 0.8s (reported)
 
 fix: lower the bound where the count reaches 0, or drop it
 
@@ -204,7 +214,9 @@ exports[`getAllQualifiedEndpoints a schema step that empties the set names the z
     0 ← speed>=50tps (reported)
 
 each endpoint, cheapest input rate first, its reported figures, and the promise it fails:
-  $0.03/M    relace                       p50 71tps · p99 5.0s · up5m 99.5%    ✗ supports(response_format)
+  $0.03/M    relace                       p50 71tps · ttft p90 2.0s p99 5.0s · up5m 99.5%  ✗ supports(response_format)
+
+fastest first token seen: relace, p50 0.8s (reported)
 
 fix: no endpoint honors a json schema. ask for a z.string() reply, or choose another model
 
@@ -242,7 +254,9 @@ exports[`getAllQualifiedEndpoints a thought-limit step that empties the set name
     0 ← speed>=50tps (reported)
 
 each endpoint, cheapest input rate first, its reported figures, and the promise it fails:
-  $0.02/M    tight                        p50 90tps · p99 5.0s · up5m 99.5%    ✗ thought<output.max (budget 9,000 tokens)
+  $0.02/M    tight                        p50 90tps · ttft p90 2.0s p99 5.0s · up5m 99.5%  ✗ thought<output.max (budget 9,000 tokens)
+
+fastest first token seen: tight, p50 0.8s (reported)
 
 fix: lower effort.budget.tokens below 8,000, the largest output limit a host lists, so the answer has room
 
@@ -280,7 +294,9 @@ exports[`getAllQualifiedEndpoints a tools step that empties the set names the dr
     0 ← speed>=50tps (reported)
 
 each endpoint, cheapest input rate first, its reported figures, and the promise it fails:
-  $0.1/M     toolless                     p50 90tps · p99 5.0s · up5m 99.5%    ✗ supports(tools)
+  $0.1/M     toolless                     p50 90tps · ttft p90 2.0s p99 5.0s · up5m 99.5%  ✗ supports(tools)
+
+fastest first token seen: toolless, p50 0.8s (reported)
 
 fix: no endpoint supports(tools). drop that param from the ask, or choose another model
 

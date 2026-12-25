@@ -6,10 +6,10 @@ import { asCallMarkGrade } from './asCallMarkGrade';
  * .why = each case varies one figure off this baseline
  */
 const OBSERVED_HEALTHY: ObservedCall = {
-  totalMs: 5_000,
-  firstTokenMs: 500,
+  total: { milliseconds: 5_000 },
+  firstToken: { milliseconds: 500 },
   speedTps: 80,
-  widestGapMs: 400,
+  widestGap: { milliseconds: 400 },
   outputTokensEst: 300,
 };
 
@@ -43,12 +43,46 @@ const TEST_CASES: {
     expect: { output: 'bad' },
   },
   {
-    description: 'a prose reply grades bad',
+    description: 'a latent cancel grades bad',
+    given: {
+      attempt: { tag: 'a', outcome: 'latent', observed: OBSERVED_HEALTHY },
+      speedFloorTps: null,
+    },
+    expect: { output: 'bad' },
+  },
+  {
+    description: 'a stalled cancel grades bad',
+    given: {
+      attempt: { tag: 'a', outcome: 'stalled', observed: null },
+      speedFloorTps: null,
+    },
+    expect: { output: 'bad' },
+  },
+  // .why = F25 rules the bad-call set; a fault outside it leaves no mark
+  {
+    description:
+      'a prose reply leaves no mark; its own 7-day quarantine holds it',
     given: {
       attempt: { tag: 'a', outcome: 'prose', observed: OBSERVED_HEALTHY },
       speedFloorTps: null,
     },
-    expect: { output: 'bad' },
+    expect: { output: 'none' },
+  },
+  {
+    description: 'a failed reply leaves no mark',
+    given: {
+      attempt: { tag: 'a', outcome: 'failed', observed: null },
+      speedFloorTps: null,
+    },
+    expect: { output: 'none' },
+  },
+  {
+    description: 'a cut body leaves no mark',
+    given: {
+      attempt: { tag: 'a', outcome: 'body-cut', observed: null },
+      speedFloorTps: null,
+    },
+    expect: { output: 'none' },
   },
   {
     description: 'a served call with no observed figures grades good',
@@ -64,7 +98,7 @@ const TEST_CASES: {
       attempt: {
         tag: 'a',
         outcome: 'served',
-        observed: { ...OBSERVED_HEALTHY, widestGapMs: 3_001 },
+        observed: { ...OBSERVED_HEALTHY, widestGap: { milliseconds: 3_001 } },
       },
       speedFloorTps: null,
     },
@@ -76,7 +110,7 @@ const TEST_CASES: {
       attempt: {
         tag: 'a',
         outcome: 'served',
-        observed: { ...OBSERVED_HEALTHY, widestGapMs: 3_000 },
+        observed: { ...OBSERVED_HEALTHY, widestGap: { milliseconds: 3_000 } },
       },
       speedFloorTps: null,
     },

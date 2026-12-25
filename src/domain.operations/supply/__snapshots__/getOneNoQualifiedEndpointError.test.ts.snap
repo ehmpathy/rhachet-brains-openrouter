@@ -1,5 +1,46 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`getOneNoQualifiedEndpointError a latency refusal names the fastest first token seen, at the percentile the slug bounds 1`] = `
+"✋ ConstraintError: no endpoint of deepseek/deepseek-v4.1-flash keeps every promise. no call was sent.
+
+    3 ← all endpoints
+    0 ← latency.p90<=5s (reported)
+
+each endpoint, cheapest input rate first, its reported figures, and the promise it fails:
+  $0.1/M     slow                         p50 90tps · ttft p90 9.0s p99 12.0s · up5m 99.5% ✗ latency.p90<=5s (reported)
+  $0.1/M     quick                        p50 90tps · ttft p90 6.2s p99 12.0s · up5m 99.5% ✗ latency.p90<=5s (reported)
+  $0.1/M     unmeasured                   p50 90tps · ttft p90 — p99 12.0s · up5m 99.5%    ✗ latency.p90<=5s (reported)
+
+fastest first token seen: quick, p90 6.2s (reported)
+
+fix: raise the latency bound where the count reaches 0, or drop it
+
+{
+  "model": "deepseek/deepseek-v4.1-flash",
+  "filters": {
+    "floor": true,
+    "speedMinTps": null,
+    "speedTailMinTps": {
+      "p75": null,
+      "p90": null,
+      "p99": null
+    },
+    "latencyMaxSec": {
+      "p50": null,
+      "p75": null,
+      "p90": 5,
+      "p99": null
+    },
+    "uptimeMinPct": null,
+    "region": null,
+    "precision": null,
+    "privacy": null,
+    "priceMaxUsdPerMillion": null,
+    "sort": null
+  }
+}"
+`;
+
 exports[`getOneNoQualifiedEndpointError under sort=throughput, the table heading reads fastest first 1`] = `
 "✋ ConstraintError: no endpoint of deepseek/deepseek-v4.1-flash keeps every promise. no call was sent.
 
@@ -7,8 +48,10 @@ exports[`getOneNoQualifiedEndpointError under sort=throughput, the table heading
     0 ← privacy=full (zdr list)
 
 each endpoint, fastest first, its reported figures, and the promise it fails:
-  $0.1/M     cheap                        p50 90tps · p99 5.0s · up5m 99.5%    ✗ privacy=full (zdr list)
-  no rate    dear                         p50 90tps · p99 5.0s · up5m 99.5%    ✗ privacy=full (zdr list)
+  $0.1/M     cheap                        p50 90tps · ttft p90 2.0s p99 5.0s · up5m 99.5%  ✗ privacy=full (zdr list)
+  no rate    dear                         p50 90tps · ttft p90 2.0s p99 5.0s · up5m 99.5%  ✗ privacy=full (zdr list)
+
+fastest first token seen: cheap, p50 0.8s (reported)
 
 fix: drop or loosen the promise where the count reaches 0
 
@@ -45,8 +88,10 @@ exports[`getOneNoQualifiedEndpointError with no sort, the table heading reads ch
     0 ← privacy=full (zdr list)
 
 each endpoint, cheapest input rate first, its reported figures, and the promise it fails:
-  $0.1/M     cheap                        p50 90tps · p99 5.0s · up5m 99.5%    ✗ privacy=full (zdr list)
-  no rate    dear                         p50 90tps · p99 5.0s · up5m 99.5%    ✗ privacy=full (zdr list)
+  $0.1/M     cheap                        p50 90tps · ttft p90 2.0s p99 5.0s · up5m 99.5%  ✗ privacy=full (zdr list)
+  no rate    dear                         p50 90tps · ttft p90 2.0s p99 5.0s · up5m 99.5%  ✗ privacy=full (zdr list)
+
+fastest first token seen: cheap, p50 0.8s (reported)
 
 fix: drop or loosen the promise where the count reaches 0
 

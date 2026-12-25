@@ -2,9 +2,9 @@
 
 exports[`asSupplyLogLines given: [case2] a walk with each cancel kind, a throttle, and a slow served ask when: [t0] the lines are built then: the lines match the snapshot 1`] = `
 [
-  "hop cancelled: wafer · latent — observed first token —, — tok/s, widest gap — · link: healthy (observed) → next",
-  "hop cancelled: relace · crawl — observed first token 0.9s, 11 tok/s, widest gap 1.2s · link: healthy (observed) → next",
-  "hop cancelled: morph · stalled — observed first token 1.5s, — tok/s, widest gap 15.0s · link: healthy (observed) → next",
+  "hop cancelled: wafer · latent — observed first token —, — tok/s, widest gap —, — total · reported first token p90 2.1s p99 9.3s, p50 62 tok/s · link: healthy (observed) → next",
+  "hop cancelled: relace · crawl — observed first token 0.9s, 11 tok/s, widest gap 1.2s, 3.0s total · reported first token p90 2.1s p99 9.3s, p50 62 tok/s · link: healthy (observed) → next",
+  "hop cancelled: morph · stalled — observed first token 1.5s, — tok/s, widest gap 15.0s, 16.5s total · reported — · link: healthy (observed) → next",
   "slow ask: observed 25.2s vs expected 3.3s (estimated) · first token 0.4s · 210 tok/s · widest gap 0.3s · cause: walk",
 ]
 `;

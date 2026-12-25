@@ -21,6 +21,10 @@ const READS_KEPT = { minutes: 30 } as const;
  */
 const readsByHost = new Map<string, HostFigureRead[]>();
 
+/**
+ * .what = the store's key for one host of one model
+ * .why = a host's reads on one model say naught of its reads on another
+ */
 const asHostKey = (input: { model: string; tag: string }): string =>
   `${input.model} ${input.tag}`;
 

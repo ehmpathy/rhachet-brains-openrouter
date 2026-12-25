@@ -11,6 +11,7 @@ import { HostFaultError } from '../../domain.objects/HostFaultError';
 import type { OpenRouterEndpoint } from '../../domain.objects/OpenRouterEndpoint';
 import type { SupplyFilters } from './asSupplyFilters';
 import { getOneAdmittedSetCompletion } from './getOneAdmittedSetCompletion';
+import { getOneCompletionFromEndpoint } from './getOneCompletionFromEndpoint';
 import { getOneFloorCompletion } from './getOneFloorCompletion';
 import { getOneSuppliedCompletion } from './getOneSuppliedCompletion';
 
@@ -19,7 +20,15 @@ import { getOneSuppliedCompletion } from './getOneSuppliedCompletion';
  * .why = each tag is one real socket behavior: a body cut mid-json, a body that never
  *        comes, a 5xx, a whole reply, a reply spent on thought, and a 0-char `stop` reply
  */
-type HostBehavior = 'cut' | 'stall' | 'down' | 'serve' | 'allthought' | 'empty';
+type HostBehavior =
+  | 'cut'
+  | 'stall'
+  | 'down'
+  | 'serve'
+  | 'allthought'
+  | 'empty'
+  | 'trickle' // a stream that sends one short chunk every 400ms: a crawl
+  | 'pause'; // a stream that sends one chunk, then goes silent: a stall mid-reply
 
 const MODEL = 'deepseek/deepseek-v4.1-flash';
 
@@ -101,6 +110,18 @@ const genFakeOpenRouter = (): Promise<{
         return;
       }
 
+      // a stream that trickles: one 8-char chunk every 400ms, ~5 tok/s
+      if (behavior === 'trickle' || behavior === 'pause') {
+        res.writeHead(200, { 'content-type': 'text/event-stream' });
+        const asEvent = (content: string): string =>
+          `data: ${JSON.stringify({ id: 'gen-socket-test', object: 'chat.completion.chunk', created: 1_760_000_000, model: MODEL, provider: behavior, choices: [{ index: 0, delta: { content }, finish_reason: null }] })}\n\n`;
+        res.write(asEvent('trickles'));
+        if (behavior === 'pause') return; // silence after the first chunk
+        const timer = setInterval(() => res.write(asEvent('trickles')), 400);
+        res.on('close', () => clearInterval(timer));
+        return;
+      }
+
       // a body that never comes: headers sent, then silence
       if (behavior === 'stall') {
         res.writeHead(200, {
@@ -176,7 +197,12 @@ const genEndpoint = (input: {
   priceCompletionUsdPerToken: 0.2 / 1e6,
   throughputTps: 90,
   maxCompletionTokens: null,
-  latencyMs: { p50: 800, p75: 1200, p90: 2000, p99: 5000 },
+  latency: {
+    p50: { milliseconds: 800 },
+    p75: { milliseconds: 1200 },
+    p90: { milliseconds: 2000 },
+    p99: { milliseconds: 5000 },
+  },
   uptimePct: { last5m: 99.5, last30m: 99.8 },
   zdr: true,
 });
@@ -567,5 +593,81 @@ describe('getOneFloorCompletion.socket.integration', () => {
         );
       });
     }),
+  );
+
+  // .why = the live clocks must read a real stream off a real socket, never only a fake iterator
+  given(
+    '[case7] one streamed hop, held to the live clocks over a real socket',
+    () => {
+      const askOneHop = (input: {
+        tag: HostBehavior;
+        clocks: typeof STREAM_CLOCKS_OFF;
+      }) =>
+        // .note = wrapped in an object: a bare value read through `useThen`'s proxy fails `instanceof`
+        getError(
+          getOneCompletionFromEndpoint(
+            {
+              request: REQUEST,
+              filters: FILTERS_FLOOR,
+              endpoint: genEndpoint({ tag: input.tag, promptPerMillion: 0.01 }),
+              clocks: input.clocks,
+              bound: { seconds: 20 },
+            },
+            { openai: new OpenAI({ apiKey: 'test', baseURL: fake.baseURL }) },
+          ),
+        ).then((error) => ({ error }));
+
+      when('[t0] the host trickles under half the speed floor', () => {
+        const scene = useThen('the hop is cancelled', async () =>
+          askOneHop({
+            tag: 'trickle',
+            clocks: {
+              ...STREAM_CLOCKS_OFF,
+              crawlFloorTps: 25,
+              crawlProbeMs: 800,
+            },
+          }),
+        );
+
+        then('it ends as a crawl HostFaultError', () => {
+          expect(scene.error).toBeInstanceOf(HostFaultError);
+          expect(
+            scene.error instanceof HostFaultError && scene.error.fault,
+          ).toEqual('crawl');
+        });
+
+        then(
+          'the fault carries what the stream showed: a first token, a slow speed',
+          () => {
+            const observed =
+              scene.error instanceof HostFaultError
+                ? scene.error.observed
+                : null;
+            expect(observed?.firstToken).not.toEqual(null);
+            expect(observed?.speedTps ?? 0).toBeLessThan(25);
+          },
+        );
+      });
+
+      when('[t1] the host sends one chunk, then goes silent', () => {
+        const scene = useThen('the hop is cancelled', async () =>
+          askOneHop({
+            tag: 'pause',
+            clocks: { ...STREAM_CLOCKS_OFF, stallMs: 400 },
+          }),
+        );
+
+        then(
+          'it ends as a stalled HostFaultError, named as silence mid-reply',
+          () => {
+            expect(scene.error).toBeInstanceOf(HostFaultError);
+            expect(
+              scene.error instanceof HostFaultError && scene.error.fault,
+            ).toEqual('stalled');
+            expect(scene.error.message).toContain('went silent mid-reply');
+          },
+        );
+      });
+    },
   );
 });

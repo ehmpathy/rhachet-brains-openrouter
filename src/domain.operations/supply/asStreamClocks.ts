@@ -5,13 +5,7 @@ import {
   SUPPLY_PERCENTILES,
   type SupplyFilters,
 } from './asSupplyFilters';
-
-/**
- * .what = the read rate a long prompt is allowed before its first token
- * .why = measured at 228k tokens: 2.5s · 4.8s · 10s on three hosts, ~23k to
- *        ~90k tok/s; 10k is a 2× margin under the slowest (F18)
- */
-const READ_TOKENS_PER_SEC = 10_000;
+import { READ_TOKENS_PER_SEC } from './READ_TOKENS_PER_SEC';
 
 /**
  * .what = the silence after a first token that ends a call

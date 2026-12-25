@@ -8,8 +8,9 @@ import {
   type ChatReplyFake,
 } from '../../.test/assets/asChatStreamFake';
 import { asTimingsMasked } from '../../.test/assets/asTimingsMasked';
+import { genSupplyRecordFake } from '../../.test/assets/genSupplyRecordFake';
+import { STREAM_CLOCKS_OFF } from '../../.test/assets/STREAM_CLOCKS_OFF';
 import type { OpenRouterEndpoint } from '../../domain.objects/OpenRouterEndpoint';
-import type { asStreamClocks } from './asStreamClocks';
 import type { SupplyFilters } from './asSupplyFilters';
 import { getOneFloorCompletion } from './getOneFloorCompletion';
 
@@ -221,7 +222,12 @@ const genEndpoint = (input: { tag: string }): OpenRouterEndpoint => ({
   priceCompletionUsdPerToken: 0.0000005,
   throughputTps: 80,
   maxCompletionTokens: null,
-  latencyMs: { p50: 800, p75: 1200, p90: 2000, p99: 5000 },
+  latency: {
+    p50: { milliseconds: 800 },
+    p75: { milliseconds: 1200 },
+    p90: { milliseconds: 2000 },
+    p99: { milliseconds: 5000 },
+  },
   uptimePct: { last5m: 99.5, last30m: 99.8 },
   zdr: true,
 });
@@ -237,27 +243,6 @@ const FILTERS: SupplyFilters = {
   privacy: null,
   priceMaxUsdPerMillion: null,
   sort: null,
-};
-
-/**
- * .what = the clocks a hop is held to in these cases: none past the bound
- * .why = each case here is about how the walk reads a host's answer
- */
-const CLOCKS_OFF: ReturnType<typeof asStreamClocks> = {
-  latentMs: null,
-  crawlFloorTps: null,
-  crawlProbeMs: 2_000,
-  crawlMarkTokens: 300,
-  stallMs: 15_000,
-};
-
-/**
- * .what = the per-process context the walk writes to, faked
- * .why = the host record and the link check are read by their own cases
- */
-const CONTEXT_RECORD = {
-  daoHostRecord: { set: () => undefined },
-  getOneLinkVerdict: async () => 'host' as const,
 };
 
 const BOUND: IsoDuration = { milliseconds: 50 }; // each hop's bound; short, so a stall case settles fast
@@ -284,7 +269,7 @@ const runWalk = async (input: {
       request: REQUEST,
       filters: FILTERS,
       expectsJson: input.expectsJson,
-      clocks: CLOCKS_OFF,
+      clocks: STREAM_CLOCKS_OFF,
       queue: QUEUE,
       qualified: QUEUE,
       attempts: [],
@@ -292,7 +277,7 @@ const runWalk = async (input: {
       faultLast: null,
       bound: BOUND,
     },
-    { openai, sdkOpenRouterEndpoints, ...CONTEXT_RECORD },
+    { openai, sdkOpenRouterEndpoints, ...genSupplyRecordFake() },
   );
   return {
     servedTag: result.admitted.map((endpoint) => endpoint.tag).join(','),
@@ -583,7 +568,7 @@ describe('getOneFloorCompletion', () => {
                 request: REQUEST,
                 filters: FILTERS,
                 expectsJson: false,
-                clocks: CLOCKS_OFF,
+                clocks: STREAM_CLOCKS_OFF,
                 queue: QUEUE,
                 qualified: QUEUE,
                 attempts: [],
@@ -591,7 +576,7 @@ describe('getOneFloorCompletion', () => {
                 faultLast: null,
                 bound: BOUND,
               },
-              { openai, sdkOpenRouterEndpoints, ...CONTEXT_RECORD },
+              { openai, sdkOpenRouterEndpoints, ...genSupplyRecordFake() },
             ),
           );
           expect(error).toBeInstanceOf(OpenAI.APIError);
@@ -897,7 +882,7 @@ describe('getOneFloorCompletion', () => {
                 request: REQUEST,
                 filters: FILTERS,
                 expectsJson: false,
-                clocks: CLOCKS_OFF,
+                clocks: STREAM_CLOCKS_OFF,
                 queue: QUEUE,
                 qualified: QUEUE,
                 attempts: [],
@@ -905,7 +890,7 @@ describe('getOneFloorCompletion', () => {
                 faultLast: null,
                 bound: BOUND,
               },
-              { openai, sdkOpenRouterEndpoints, ...CONTEXT_RECORD },
+              { openai, sdkOpenRouterEndpoints, ...genSupplyRecordFake() },
             ),
           );
           expect(error).toBeInstanceOf(OpenAI.APIError);
@@ -936,7 +921,7 @@ describe('getOneFloorCompletion', () => {
         request: REQUEST,
         filters: FILTERS,
         expectsJson: false,
-        clocks: { ...CLOCKS_OFF, latentMs: 20 }, // a host silent past 20ms is latent
+        clocks: { ...STREAM_CLOCKS_OFF, latentMs: 20 }, // a host silent past 20ms is latent
         queue: input.queue,
         qualified: input.queue,
         attempts: [],
@@ -988,7 +973,7 @@ describe('getOneFloorCompletion', () => {
       });
 
       then('the cancel carries what was observed: no first token', () => {
-        expect(scene.result?.attempts[0]?.observed?.firstTokenMs).toEqual(null);
+        expect(scene.result?.attempts[0]?.observed?.firstToken).toEqual(null);
       });
 
       then('the link check runs once, for the cancel', () => {
@@ -1069,6 +1054,7 @@ describe('getOneFloorCompletion', () => {
         );
         expect(message).toContain('latent');
         expect(message).toContain('observed first token none');
+        expect(message).toContain("the model's supply is degraded");
       });
     });
   });

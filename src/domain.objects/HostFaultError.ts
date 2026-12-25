@@ -1,5 +1,5 @@
 import { MalfunctionError } from 'helpful-errors';
-import { asDurationInWords, type IsoDuration } from 'iso-time';
+import { asDurationInWords, type IsoDuration, toMilliseconds } from 'iso-time';
 
 import type { ObservedCall } from './ObservedCall';
 
@@ -24,14 +24,14 @@ export type HostFaultTransport = 'body-cut' | 'stalled' | 'latent' | 'crawl';
 const asHeadline = (input: {
   fault: HostFaultTransport;
   bound: IsoDuration;
-  silentForMs: number | null;
+  silentFor: IsoDuration | null;
 }): string => {
   const byFault: Record<HostFaultTransport, string> = {
     'body-cut': `openrouter's host ended its reply body mid-json; no reply could be read`,
     stalled:
-      input.silentForMs === null
+      input.silentFor === null
         ? `openrouter's host sent no whole reply inside ${asDurationInWords(input.bound)}`
-        : `openrouter's host went silent mid-reply, ${(input.silentForMs / 1000).toFixed(0)}s with no chunk; the call was cancelled`,
+        : `openrouter's host went silent mid-reply, ${(toMilliseconds(input.silentFor) / 1000).toFixed(0)}s with no chunk; the call was cancelled`,
     latent: `openrouter's host sent no first token inside the latency bound; the call was cancelled`,
     crawl: `openrouter's host streamed under half the speed floor; the call was cancelled`,
   };
@@ -55,7 +55,7 @@ export class HostFaultError extends MalfunctionError {
     tags: string[];
     bound: IsoDuration;
     observed?: ObservedCall | null;
-    silentForMs?: number | null; // a stall's gap mid-stream; null = the bound ran out
+    silentFor?: IsoDuration | null; // a stall's gap mid-stream; null = the bound ran out
   }) {
     const isSlow = input.fault !== 'body-cut';
     super(
@@ -63,7 +63,7 @@ export class HostFaultError extends MalfunctionError {
         asHeadline({
           fault: input.fault,
           bound: input.bound,
-          silentForMs: input.silentForMs ?? null,
+          silentFor: input.silentFor ?? null,
         }),
         '',
         isSlow

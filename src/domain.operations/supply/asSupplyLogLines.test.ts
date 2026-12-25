@@ -1,6 +1,7 @@
 import { given, then, useThen, when } from 'test-fns';
 
 import type { FloorAttempt } from '../../domain.objects/FloorAttempt';
+import type { OpenRouterEndpoint } from '../../domain.objects/OpenRouterEndpoint';
 import type { SupplyTime } from '../../domain.objects/SupplyTime';
 import { asSupplyLogLines } from './asSupplyLogLines';
 
@@ -8,37 +9,66 @@ const ATTEMPT_SERVED: FloorAttempt = {
   tag: 'together',
   outcome: 'served',
   observed: {
-    totalMs: 4_200,
-    firstTokenMs: 400,
+    total: { milliseconds: 4_200 },
+    firstToken: { milliseconds: 400 },
     speedTps: 210,
-    widestGapMs: 300,
+    widestGap: { milliseconds: 300 },
     outputTokensEst: 600,
   },
 };
 
 const TIME_WITHIN: SupplyTime = {
   reported: {
-    latencyMs: { p50: 300, p99: 2_000 },
+    latency: { p50: { milliseconds: 300 }, p99: { milliseconds: 2_000 } },
     throughputTps: 200,
     uptimePct: { last5m: 100, last30m: 100 },
   },
-  estimated: { expectedMs: 3_300 },
+  estimated: { expected: { milliseconds: 3_300 } },
   observed: {
-    totalMs: 4_200,
-    firstTokenMs: 400,
+    total: { milliseconds: 4_200 },
+    firstToken: { milliseconds: 400 },
     speedTps: 210,
-    widestGapMs: 300,
-    walkMs: 0,
+    widestGap: { milliseconds: 300 },
+    walk: { milliseconds: 0 },
     tokens: { input: 1_000, output: 600, reason: null },
+    linkVerdict: null,
+    badCallShareAtPick: 0,
   },
   cause: 'within',
 };
+
+/**
+ * .what = the reported figures of the hosts the cases cancel
+ * .why = a cancel line sets each host's reported figures beside what was observed
+ */
+const genEndpointReported = (input: { tag: string }): OpenRouterEndpoint => ({
+  providerName: input.tag,
+  tag: input.tag,
+  quantization: null,
+  supportedParameters: [],
+  pricePromptUsdPerToken: 0.0000001,
+  priceCompletionUsdPerToken: 0.0000005,
+  throughputTps: 62,
+  maxCompletionTokens: null,
+  latency: {
+    p50: { milliseconds: 800 },
+    p75: { milliseconds: 1_200 },
+    p90: { milliseconds: 2_100 },
+    p99: { milliseconds: 9_300 },
+  },
+  uptimePct: { last5m: 99.5, last30m: 99.8 },
+  zdr: true,
+});
+const ENDPOINTS_REPORTED = ['wafer', 'relace'].map((tag) =>
+  genEndpointReported({ tag }),
+);
 
 describe('asSupplyLogLines', () => {
   given('[case1] a clean within ask: no cancel, no skip', () => {
     when('[t0] the lines are built', () => {
       const result = useThen('it builds', async () => ({
         lines: asSupplyLogLines({
+          endpoints: ENDPOINTS_REPORTED,
           attempts: [ATTEMPT_SERVED],
           skipped: [],
           skipsLifted: false,
@@ -57,6 +87,7 @@ describe('asSupplyLogLines', () => {
       when('[t0] the lines are built', () => {
         const result = useThen('it builds', async () => ({
           lines: asSupplyLogLines({
+            endpoints: ENDPOINTS_REPORTED,
             attempts: [
               { tag: 'phala', outcome: 'throttled', observed: null },
               { tag: 'wafer', outcome: 'latent', observed: null },
@@ -64,10 +95,10 @@ describe('asSupplyLogLines', () => {
                 tag: 'relace',
                 outcome: 'crawl',
                 observed: {
-                  totalMs: 3_000,
-                  firstTokenMs: 900,
+                  total: { milliseconds: 3_000 },
+                  firstToken: { milliseconds: 900 },
                   speedTps: 11,
-                  widestGapMs: 1_200,
+                  widestGap: { milliseconds: 1_200 },
                   outputTokensEst: 20,
                 },
               },
@@ -75,10 +106,10 @@ describe('asSupplyLogLines', () => {
                 tag: 'morph',
                 outcome: 'stalled',
                 observed: {
-                  totalMs: 16_500,
-                  firstTokenMs: 1_500,
+                  total: { milliseconds: 16_500 },
+                  firstToken: { milliseconds: 1_500 },
                   speedTps: null,
-                  widestGapMs: 15_000,
+                  widestGap: { milliseconds: 15_000 },
                   outputTokensEst: 5,
                 },
               },
@@ -90,8 +121,8 @@ describe('asSupplyLogLines', () => {
               ...TIME_WITHIN,
               observed: {
                 ...TIME_WITHIN.observed,
-                totalMs: 25_200,
-                walkMs: 21_000,
+                total: { milliseconds: 25_200 },
+                walk: { milliseconds: 21_000 },
               },
               cause: 'walk',
             },
@@ -137,6 +168,7 @@ describe('asSupplyLogLines', () => {
     when('[t0] the skips held', () => {
       const result = useThen('it builds', async () => ({
         lines: asSupplyLogLines({
+          endpoints: ENDPOINTS_REPORTED,
           attempts: [ATTEMPT_SERVED],
           skipped: [
             { tag: 'wafer', why: '2 bad calls in 15 min (observed)' },
@@ -163,6 +195,7 @@ describe('asSupplyLogLines', () => {
     when('[t1] the skips were lifted since every host would sit out', () => {
       const result = useThen('it builds', async () => ({
         lines: asSupplyLogLines({
+          endpoints: ENDPOINTS_REPORTED,
           attempts: [ATTEMPT_SERVED],
           skipped: [{ tag: 'wafer', why: '2 bad calls in 15 min (observed)' }],
           skipsLifted: true,
@@ -183,12 +216,13 @@ describe('asSupplyLogLines', () => {
       when('[t0] the lines are built', () => {
         const result = useThen('it builds', async () => ({
           lines: asSupplyLogLines({
+            endpoints: ENDPOINTS_REPORTED,
             attempts: [ATTEMPT_SERVED],
             skipped: [],
             skipsLifted: false,
             time: {
               ...TIME_WITHIN,
-              estimated: { expectedMs: null },
+              estimated: { expected: null },
               observed: { ...TIME_WITHIN.observed, speedTps: 18 },
               cause: 'crawl',
             },
@@ -207,6 +241,7 @@ describe('asSupplyLogLines', () => {
     when('[t0] the lines are built', () => {
       const result = useThen('it builds', async () => ({
         lines: asSupplyLogLines({
+          endpoints: ENDPOINTS_REPORTED,
           attempts: [],
           skipped: [],
           skipsLifted: false,

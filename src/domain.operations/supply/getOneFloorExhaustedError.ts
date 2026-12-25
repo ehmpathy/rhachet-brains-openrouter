@@ -8,6 +8,7 @@ import {
 } from '../../domain.objects/HostFault';
 import { asHostFault } from './asHostFault';
 import { asHostFaultReason } from './asHostFaultReason';
+import { asObservedPhrase } from './asObservedPhrase';
 import { getOneCancelCount } from './getOneCancelCount';
 
 /**
@@ -36,19 +37,14 @@ const OUTCOME_COLUMN = Math.max(
 );
 
 /**
- * .what = what a streamed hop showed before it ended, as a line suffix
- * .why = a cancel names the figures that ended it, each labeled observed (F16);
- *        any other fault is named by its outcome alone
+ * .what = what a cancelled hop showed before it ended, as a line suffix
+ * .why = a cancel names the figures that ended it (F16); any other fault is named by
+ *        its outcome alone
  */
-const asObservedSuffix = (input: { attempt: FloorAttempt }): string => {
-  const observed = input.attempt.observed;
-  if (!observed || !isHostFaultCancel(input.attempt)) return '';
-  const firstToken =
-    observed.firstTokenMs === null
-      ? 'none'
-      : `${(observed.firstTokenMs / 1000).toFixed(1)}s`;
-  return ` · observed first token ${firstToken}, ${observed.speedTps ?? '—'} tok/s, widest gap ${(observed.widestGapMs / 1000).toFixed(1)}s, ${(observed.totalMs / 1000).toFixed(1)}s total`;
-};
+const asObservedSuffix = (input: { attempt: FloorAttempt }): string =>
+  input.attempt.observed && isHostFaultCancel(input.attempt)
+    ? ` · ${asObservedPhrase({ observed: input.attempt.observed })}`
+    : '';
 
 /**
  * .what = every fault phrase, once each, as one english list
@@ -136,9 +132,10 @@ export const getOneFloorExhaustedError = (input: {
           'if answers are slow rather than dead, cap thought (effort on the ask), never a longer bound.',
         ]
       : [];
+  // two cancels past a healthy link name the model's supply, not one host (F22)
   const headline =
-    input.untried > 0
-      ? `openrouter served no qualified endpoint of ${input.model}: the walk stopped after ${cancels} cancelled hosts, with ${input.untried} untried. no answer was returned.`
+    cancels >= 2
+      ? `openrouter served no qualified endpoint of ${input.model}: two hosts misbehaved with a healthy link, so the model's supply is degraded. the walk stopped after ${cancels} cancelled hosts, with ${input.untried} untried. no answer was returned.`
       : `openrouter served no qualified endpoint of ${input.model}: each was ${asFaultPhraseList()}. no answer was returned.`;
 
   return new MalfunctionError(

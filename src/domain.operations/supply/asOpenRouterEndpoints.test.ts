@@ -63,7 +63,7 @@ describe('asOpenRouterEndpoints', () => {
       priceCompletionUsdPerToken: 0.0000011,
       throughputTps: 88,
       maxCompletionTokens: null,
-      latencyMs: { p50: null, p75: null, p90: null, p99: null },
+      latency: { p50: null, p75: null, p90: null, p99: null },
       uptimePct: { last5m: null, last30m: null },
     });
   });
@@ -89,11 +89,11 @@ describe('asOpenRouterEndpoints', () => {
       },
       model: 'deepseek/deepseek-v4.1-flash',
     });
-    expect(endpoint?.latencyMs).toEqual({
-      p50: 1114.5,
-      p75: 1934,
-      p90: 3040.9,
-      p99: 7341,
+    expect(endpoint?.latency).toEqual({
+      p50: { milliseconds: 1114.5 },
+      p75: { milliseconds: 1934 },
+      p90: { milliseconds: 3040.9 },
+      p99: { milliseconds: 7341 },
     });
     expect(endpoint?.uptimePct).toEqual({ last5m: 99.9, last30m: 98.2 });
   });

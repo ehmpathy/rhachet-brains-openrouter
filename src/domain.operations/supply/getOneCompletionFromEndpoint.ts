@@ -21,6 +21,7 @@ import {
   type StreamProgress,
 } from './getOneStreamClockVerdict';
 import { isBodyCutError } from './isBodyCutError';
+import { SDK_TIMEOUT_MARGIN } from './SDK_TIMEOUT_MARGIN';
 
 type ChatStream = AsyncIterable<OpenAI.ChatCompletionChunk> & {
   controller: AbortController;
@@ -31,12 +32,6 @@ type ChatStream = AsyncIterable<OpenAI.ChatCompletionChunk> & {
  * .why = the clocks count output by characters; a chunk is no token (R3)
  */
 const CHARS_PER_TOKEN = 4;
-
-/**
- * .what = how far the sdk's own timer sits past the bound
- * .why = the bound must always fire first, so a stall is named by this race
- */
-const SDK_TIMEOUT_MARGIN: IsoDuration = { minutes: 1 };
 
 /**
  * .what = a promise that resolves after a wait
@@ -75,14 +70,16 @@ const asObservedCall = (input: {
       ? progress.lastChunkMs - progress.firstTokenMs
       : 0;
   return {
-    totalMs: Math.round(input.totalMs),
-    firstTokenMs:
-      progress.firstTokenMs === null ? null : Math.round(progress.firstTokenMs),
+    total: { milliseconds: Math.round(input.totalMs) },
+    firstToken:
+      progress.firstTokenMs === null
+        ? null
+        : { milliseconds: Math.round(progress.firstTokenMs) },
     speedTps:
       streamMs > 0
         ? Math.round((progress.outputTokensEst / (streamMs / 1000)) * 10) / 10
         : null,
-    widestGapMs: Math.round(input.widestGapMs),
+    widestGap: { milliseconds: Math.round(input.widestGapMs) },
     outputTokensEst: Math.round(progress.outputTokensEst),
   };
 };
@@ -176,7 +173,7 @@ export const getOneCompletionFromEndpoint = async (
     );
 
   // read until the stream ends, or a clock or the bound fires
-  // .note = deliberate mutation: `state` is the stream's own scratch, local here
+  // .note = deliberate mutation: `state` and `chunks` are the stream's own scratch, local here
   const chunks: OpenAI.ChatCompletionChunk[] = [];
   const state: {
     iterator: AsyncIterator<OpenAI.ChatCompletionChunk> | null;
@@ -215,11 +212,12 @@ export const getOneCompletionFromEndpoint = async (
       tags: [input.endpoint.tag],
       bound: input.bound,
       observed: asObservedNow(),
-      silentForMs,
+      silentFor:
+        silentForMs === null ? null : { milliseconds: Math.round(silentForMs) },
     });
 
   for (;;) {
-    // a clock that fires, or the bound, cancels the call
+    // read the clocks and the bound as of now
     const nowMs = asNowMs();
     const verdict = getOneStreamClockVerdict({
       clocks: input.clocks,
@@ -227,7 +225,25 @@ export const getOneCompletionFromEndpoint = async (
       nowMs,
     });
     const isBoundHit = nowMs >= boundMs;
-    if (verdict.fire || isBoundHit) {
+    const isFired = verdict.fire !== null || isBoundHit;
+
+    // race the read in flight against the next deadline; a read is kept across a
+    // deadline, since a generator queues each `next` it is asked for
+    // .note = a fired clock waits 0ms: a read that already settled still wins the
+    //         race, so a reply that landed is never misread as a cancel
+    state.pending = state.pending ?? asNextRead();
+    const deadline = asDeadline({
+      waitMs: isFired
+        ? 0
+        : Math.min(verdict.waitMs ?? boundMs - nowMs, boundMs - nowMs),
+    });
+    const settled = await Promise.race([
+      state.pending,
+      deadline.promise,
+    ]).finally(deadline.clear);
+
+    // no read landed: a fired clock, or the bound, cancels the call
+    if (settled === 'deadline' && isFired) {
       abort.abort();
       const silentForMs =
         verdict.fire === 'stalled' && !isBoundHit
@@ -238,17 +254,6 @@ export const getOneCompletionFromEndpoint = async (
         silentForMs,
       );
     }
-
-    // race the read in flight against the next deadline; a read is kept across a
-    // deadline, since a generator queues each `next` it is asked for
-    state.pending = state.pending ?? asNextRead();
-    const deadline = asDeadline({
-      waitMs: Math.min(verdict.waitMs ?? boundMs - nowMs, boundMs - nowMs),
-    });
-    const settled = await Promise.race([
-      state.pending,
-      deadline.promise,
-    ]).finally(deadline.clear);
     if (settled === 'deadline') continue;
     state.pending = null;
 

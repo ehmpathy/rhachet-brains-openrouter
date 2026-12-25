@@ -1,5 +1,8 @@
+import { toMilliseconds } from 'iso-time';
+
 import type { OpenRouterEndpoint } from '../../domain.objects/OpenRouterEndpoint';
 import type { SupplySort } from '../../domain.objects/SupplySort';
+import { asBadCallShare } from './asBadCallShare';
 import {
   SUPPLY_PERCENTILES,
   type SupplyFilters,
@@ -27,12 +30,6 @@ const OBSERVED_CALLS_MIN = 10;
  * .why = one bad call is a blip; a second inside 15 min is a pattern (F25)
  */
 const RECORD_SKIP_BAD_MIN = 2;
-
-/**
- * .what = the prior of good calls the rank's bad-call share holds
- * .why = a fixed prior lets the share fall toward 0 as a host's counts decay (F25)
- */
-const RANK_PRIOR_GOOD = 2;
 
 /**
  * .what = an empty host view
@@ -224,8 +221,8 @@ const getAllPromiseChecks = (input: {
       return {
         promise: `latency.${percentile}<=${maxSec}s (reported)`,
         keep: (e: OpenRouterEndpoint) => {
-          const latencyMs = e.latencyMs[percentile];
-          return latencyMs !== null && latencyMs <= maxSec * 1000;
+          const latency = e.latency[percentile];
+          return latency !== null && toMilliseconds(latency) <= maxSec * 1000;
         },
         fix: FIX_BOUND_LATENCY,
       };
@@ -299,16 +296,6 @@ const asSkipReason = (input: {
 };
 
 /**
- * .what = the rank's multiplier: one plus the host's observed bad-call share
- * .why = a host that fails us costs a re-sent prompt; the share prices that in,
- *        and its fixed prior lets it fall toward 0 as the record decays (F25)
- */
-const asBadShareFactor = (input: { view: HostView }): number =>
-  1 +
-  input.view.badDecayed /
-    (input.view.badDecayed + input.view.goodDecayed + RANK_PRIOR_GOOD);
-
-/**
  * .what = each endpoint graded and ranked: its input estimate, the first promise
  *         it fails, and why it sits this ask out
  * .why = the floor walks this list by expected cost; among equal cost, fastest
@@ -340,7 +327,7 @@ const getAllRankedVerdicts = (input: {
       return {
         endpoint,
         estUsd,
-        expectedUsd: estUsd * asBadShareFactor({ view }),
+        expectedUsd: estUsd * (1 + asBadCallShare({ view })), // a host that fails us costs a re-sent prompt (F25)
         failed,
         skipped:
           failed === null

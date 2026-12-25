@@ -1,12 +1,11 @@
+import { type IsoDuration, toMilliseconds } from 'iso-time';
+
 import type { FloorAttempt } from '../../domain.objects/FloorAttempt';
+import { isHostFaultCancel } from '../../domain.objects/HostFault';
 import type { OpenRouterEndpoint } from '../../domain.objects/OpenRouterEndpoint';
 import type { SupplyTime } from '../../domain.objects/SupplyTime';
-
-/**
- * .what = the read rate the expected time allows a prompt
- * .why = the same rate the latent clock allows (F18)
- */
-const READ_TOKENS_PER_SEC = 10_000;
+import { READ_TOKENS_PER_SEC } from './READ_TOKENS_PER_SEC';
+import { SPEED_JUDGED_MIN_TOKENS } from './SPEED_JUDGED_MIN_TOKENS';
 
 /**
  * .what = the slow threshold's ratio and floor
@@ -28,6 +27,13 @@ const STALL_GAP_MS = 2_000;
 const LENGTH_MS = 10_000;
 
 /**
+ * .what = a duration's ms, or null where absent
+ * .why = the classifier computes in ms; the record holds durations
+ */
+const asMsOrNull = (input: { duration: IsoDuration | null }): number | null =>
+  input.duration === null ? null : toMilliseconds(input.duration);
+
+/**
  * .what = an ask's time record and its cause, from the walk and the served host
  * .why = one pure classifier names why an ask took the time it did (F12)
  *
@@ -44,6 +50,7 @@ export const asSupplyTime = (input: {
     reason: number | null;
   };
   speedFloorTps: number | null;
+  badCallShareAtPick: number; // the served host's share in this process's record (F25)
 }): SupplyTime | null => {
   const servedAttempt = [...input.attempts]
     .reverse()
@@ -52,10 +59,16 @@ export const asSupplyTime = (input: {
   if (!observedServed) return null;
   const walkMs = input.attempts
     .filter((attempt) => attempt !== servedAttempt)
-    .reduce((sum, attempt) => sum + (attempt.observed?.totalMs ?? 0), 0);
+    .reduce(
+      (sum, attempt) =>
+        sum + (attempt.observed ? toMilliseconds(attempt.observed.total) : 0),
+      0,
+    );
 
   // the expected time: reported p50 latency, the prompt's read, the stream
-  const reportedP50Ms = input.served?.latencyMs.p50 ?? null;
+  const reportedP50Ms = asMsOrNull({
+    duration: input.served?.latency.p50 ?? null,
+  });
   const reportedTps = input.served?.throughputTps ?? null;
   const readMs = ((input.tokens.input ?? 0) / READ_TOKENS_PER_SEC) * 1000;
   const lengthMs =
@@ -70,17 +83,17 @@ export const asSupplyTime = (input: {
       : null;
 
   // the cause, from observed figures against the expected
-  const totalMs = walkMs + observedServed.totalMs;
+  const servedTotalMs = toMilliseconds(observedServed.total);
+  const servedWidestGapMs = toMilliseconds(observedServed.widestGap);
+  const totalMs = walkMs + servedTotalMs;
   const cause = ((): SupplyTime['cause'] => {
     const isSlow =
       expectedMs !== null &&
       totalMs > Math.max(SLOW_RATIO * expectedMs, expectedMs + SLOW_FLOOR_MS);
     if (isSlow) {
-      const firstTokenMs = observedServed.firstTokenMs ?? 0;
-      const gapMs =
-        observedServed.widestGapMs > STALL_GAP_MS
-          ? observedServed.widestGapMs
-          : 0;
+      const firstTokenMs =
+        asMsOrNull({ duration: observedServed.firstToken }) ?? 0;
+      const gapMs = servedWidestGapMs > STALL_GAP_MS ? servedWidestGapMs : 0;
       const terms: { cause: SupplyTime['cause']; ms: number }[] = [
         { cause: 'walk', ms: walkMs },
         {
@@ -92,7 +105,7 @@ export const asSupplyTime = (input: {
           cause: 'crawl',
           ms: Math.max(
             0,
-            observedServed.totalMs - firstTokenMs - gapMs - (lengthMs ?? 0),
+            servedTotalMs - firstTokenMs - gapMs - (lengthMs ?? 0),
           ),
         },
       ];
@@ -102,7 +115,7 @@ export const asSupplyTime = (input: {
     const isUnderFloor =
       input.speedFloorTps !== null &&
       observedServed.speedTps !== null &&
-      observedServed.outputTokensEst >= 50 &&
+      observedServed.outputTokensEst >= SPEED_JUDGED_MIN_TOKENS &&
       observedServed.speedTps < input.speedFloorTps;
     if (isUnderFloor) return 'crawl';
     if (lengthMs !== null && lengthMs >= LENGTH_MS) return 'length';
@@ -112,22 +125,29 @@ export const asSupplyTime = (input: {
   return {
     reported: input.served
       ? {
-          latencyMs: {
-            p50: input.served.latencyMs.p50,
-            p99: input.served.latencyMs.p99,
+          latency: {
+            p50: input.served.latency.p50,
+            p99: input.served.latency.p99,
           },
           throughputTps: input.served.throughputTps,
           uptimePct: input.served.uptimePct,
         }
       : null,
-    estimated: { expectedMs },
+    estimated: {
+      expected: expectedMs === null ? null : { milliseconds: expectedMs },
+    },
     observed: {
-      totalMs,
-      firstTokenMs: observedServed.firstTokenMs,
+      total: { milliseconds: Math.round(totalMs) },
+      firstToken: observedServed.firstToken,
       speedTps: observedServed.speedTps,
-      widestGapMs: observedServed.widestGapMs,
-      walkMs,
+      widestGap: observedServed.widestGap,
+      walk: { milliseconds: Math.round(walkMs) },
       tokens: input.tokens,
+      // a walk passes a cancel only when the link check blamed the host (F23)
+      linkVerdict: input.attempts.some((attempt) => isHostFaultCancel(attempt))
+        ? 'host'
+        : null,
+      badCallShareAtPick: input.badCallShareAtPick,
     },
     cause,
   };

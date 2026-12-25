@@ -31,7 +31,7 @@ export type HostFault =
  *         stalled = the host went silent: no chunk for 15s, or no whole reply
  *         inside the per-hop bound
  */
-export const HOST_FAULTS_CANCEL = ['latent', 'crawl', 'stalled'] as const;
+const HOST_FAULTS_CANCEL = ['latent', 'crawl', 'stalled'] as const;
 export type HostFaultCancel = (typeof HOST_FAULTS_CANCEL)[number];
 
 /**

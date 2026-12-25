@@ -1,7 +1,7 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`getOneFloorExhaustedError a walk stopped on cancels names the cancels and the hosts left untried 1`] = `
-"💥 MalfunctionError: openrouter served no qualified endpoint of deepseek/deepseek-v4.1-flash: the walk stopped after 2 cancelled hosts, with 3 untried. no answer was returned.
+"💥 MalfunctionError: openrouter served no qualified endpoint of deepseek/deepseek-v4.1-flash: two hosts misbehaved with a healthy link, so the model's supply is degraded. the walk stopped after 2 cancelled hosts, with 3 untried. no answer was returned.
 
   stalled   cheap/fp8
   stalled   mid/fp8

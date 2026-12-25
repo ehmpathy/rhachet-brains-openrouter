@@ -1,16 +1,28 @@
 /**
  * .what = the fields that hold a timing or a figure measured on this run
  * .why = a streamed call's observed figures vary per run; a snapshot masks them
+ *
+ * .note = reported `latency` is absent here: a fixture's reported figures are fixed
  */
 const FIELDS_TIMED = [
-  'totalMs',
-  'firstTokenMs',
-  'widestGapMs',
+  'total',
+  'firstToken',
+  'widestGap',
   'outputTokensEst',
   'speedTps',
-  'walkMs',
-  'expectedMs',
+  'walk',
+  'expected',
 ];
+
+/**
+ * .what = whether a value is a measured figure: a number, or a duration object
+ * .why = a count reads as a number; a time reads as an iso duration shape
+ */
+const isTimedValue = (input: { value: unknown }): boolean =>
+  typeof input.value === 'number' ||
+  (typeof input.value === 'object' &&
+    input.value !== null &&
+    'milliseconds' in input.value);
 
 /**
  * .what = a message with each measured timing replaced by a fixed mark
@@ -20,7 +32,10 @@ const FIELDS_TIMED = [
 const asMessageMasked = (input: { message: string }): string =>
   input.message
     .replace(
-      new RegExp(`("(?:${FIELDS_TIMED.join('|')})": )[\\d.]+`, 'g'),
+      new RegExp(
+        `("(?:${FIELDS_TIMED.join('|')})": )(?:[\\d.]+|\\{\\s*"milliseconds": [\\d.]+\\s*\\})`,
+        'g',
+      ),
       '$1"<measured>"',
     )
     .replace(/\d+\.\ds total/g, '<measured> total')
@@ -40,7 +55,7 @@ export const asTimingsMasked = <T>(input: { value: T }): unknown => {
     return asMessageMasked({ message: input.value });
   return JSON.parse(
     JSON.stringify(input.value, (key, value: unknown) =>
-      FIELDS_TIMED.includes(key) && typeof value === 'number'
+      FIELDS_TIMED.includes(key) && isTimedValue({ value })
         ? '<measured>'
         : value,
     ),

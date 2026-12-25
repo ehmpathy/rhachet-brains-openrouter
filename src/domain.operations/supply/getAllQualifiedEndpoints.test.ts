@@ -20,7 +20,7 @@ const genEndpoint = (input: {
   params: string[];
   zdr?: boolean;
   maxCompletionTokens?: number | null;
-  latencyMs?: OpenRouterEndpoint['latencyMs'];
+  latency?: OpenRouterEndpoint['latency'];
   uptimePct?: OpenRouterEndpoint['uptimePct'];
 }): OpenRouterEndpoint => ({
   providerName: input.tag,
@@ -31,7 +31,12 @@ const genEndpoint = (input: {
   priceCompletionUsdPerToken: input.completionPerMillion / 1e6,
   throughputTps: input.tps,
   maxCompletionTokens: input.maxCompletionTokens ?? null,
-  latencyMs: input.latencyMs ?? { p50: 800, p75: 1200, p90: 2000, p99: 5000 },
+  latency: input.latency ?? {
+    p50: { milliseconds: 800 },
+    p75: { milliseconds: 1200 },
+    p90: { milliseconds: 2000 },
+    p99: { milliseconds: 5000 },
+  },
   uptimePct: input.uptimePct ?? { last5m: 99.5, last30m: 99.8 },
   zdr: input.zdr ?? true,
 });
@@ -704,7 +709,12 @@ describe('getAllQualifiedEndpoints', () => {
         completionPerMillion: 0.2,
         tps: 80,
         params: [],
-        latencyMs: { p50: 500, p75: 900, p90: 2000, p99: 5000 },
+        latency: {
+          p50: { milliseconds: 500 },
+          p75: { milliseconds: 900 },
+          p90: { milliseconds: 2000 },
+          p99: { milliseconds: 5000 },
+        },
       }),
       genEndpoint({
         tag: 'tail',
@@ -712,7 +722,12 @@ describe('getAllQualifiedEndpoints', () => {
         completionPerMillion: 0.01,
         tps: 80,
         params: [],
-        latencyMs: { p50: 800, p75: 2000, p90: 9000, p99: 30000 },
+        latency: {
+          p50: { milliseconds: 800 },
+          p75: { milliseconds: 2000 },
+          p90: { milliseconds: 9000 },
+          p99: { milliseconds: 30000 },
+        },
       }),
       genEndpoint({
         tag: 'unmeasured',
@@ -720,7 +735,7 @@ describe('getAllQualifiedEndpoints', () => {
         completionPerMillion: 0.01,
         tps: 80,
         params: [],
-        latencyMs: { p50: null, p75: null, p90: null, p99: null },
+        latency: { p50: null, p75: null, p90: null, p99: null },
       }),
     ];
     when('[t0] the slug writes latency=max21s', () => {

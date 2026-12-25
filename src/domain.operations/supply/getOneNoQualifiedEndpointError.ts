@@ -1,8 +1,13 @@
 import { ConstraintError } from 'helpful-errors';
+import { type IsoDuration, toMilliseconds } from 'iso-time';
 
 import type { OpenRouterEndpoint } from '../../domain.objects/OpenRouterEndpoint';
 import type { SupplySort } from '../../domain.objects/SupplySort';
-import type { SupplyFilters } from './asSupplyFilters';
+import {
+  SUPPLY_PERCENTILES,
+  type SupplyFilters,
+  type SupplyPercentile,
+} from './asSupplyFilters';
 
 /**
  * .what = the heading of the refusal table, in the order its rows rank
@@ -20,14 +25,59 @@ const asVerdictTableHeading = (input: { sort: SupplySort | null }): string =>
  */
 const asFiguresCell = (input: { endpoint: OpenRouterEndpoint }): string => {
   const { endpoint } = input;
-  const p99 = endpoint.latencyMs.p99;
+  const asSec = (duration: IsoDuration | null): string =>
+    duration === null
+      ? '—'
+      : `${(toMilliseconds(duration) / 1000).toFixed(1)}s`;
   const tps = endpoint.throughputTps;
   const up5m = endpoint.uptimePct.last5m;
   return [
     `p50 ${tps === null ? '—' : `${tps}tps`}`,
-    `p99 ${p99 === null ? '—' : `${(p99 / 1000).toFixed(1)}s`}`,
+    `ttft p90 ${asSec(endpoint.latency.p90)} p99 ${asSec(endpoint.latency.p99)}`,
     `up5m ${up5m === null ? '—' : `${up5m.toFixed(1)}%`}`,
   ].join(' · ');
+};
+
+/**
+ * .what = the percentile a refusal judges "fastest" by: the highest the slug bounds, else p50
+ * .why = the fastest host is the one nearest the caller's own latency word
+ */
+const asLatencyPercentileJudged = (input: {
+  filters: SupplyFilters;
+}): SupplyPercentile =>
+  [...SUPPLY_PERCENTILES]
+    .reverse()
+    .find((percentile) => input.filters.latencyMaxSec[percentile] !== null) ??
+  'p50';
+
+/**
+ * .what = the line that names the fastest endpoint seen, by reported time to first token
+ * .why = a refusal names how near the best host came to the bound (issue #11), so the
+ *        caller can see what a looser word would admit
+ *
+ * .note = an endpoint with no reported figure is never the fastest; none at all → no line
+ */
+const asFastestSeenLine = (input: {
+  filters: SupplyFilters;
+  verdicts: { endpoint: OpenRouterEndpoint }[];
+}): string[] => {
+  const percentile = asLatencyPercentileJudged(input);
+  const [fastest] = input.verdicts
+    .map((v) => ({
+      endpoint: v.endpoint,
+      latency: v.endpoint.latency[percentile],
+    }))
+    .flatMap((v) =>
+      v.latency === null
+        ? []
+        : [{ endpoint: v.endpoint, ms: toMilliseconds(v.latency) }],
+    )
+    .sort((a, b) => a.ms - b.ms);
+  if (!fastest) return [];
+  return [
+    `fastest first token seen: ${fastest.endpoint.tag}, ${percentile} ${(fastest.ms / 1000).toFixed(1)}s (reported)`,
+    '',
+  ];
 };
 
 /**
@@ -42,7 +92,7 @@ const asVerdictRow = (input: {
   const rate = Number.isFinite(ratePerMillion)
     ? `$${Number(ratePerMillion.toPrecision(3))}/M`
     : 'no rate';
-  return `  ${rate.padEnd(10)} ${input.endpoint.tag.padEnd(28)} ${asFiguresCell(input).padEnd(36)} ✗ ${input.failed}`;
+  return `  ${rate.padEnd(10)} ${input.endpoint.tag.padEnd(28)} ${asFiguresCell(input).padEnd(48)} ✗ ${input.failed}`;
 };
 
 /**
@@ -68,6 +118,7 @@ export const getOneNoQualifiedEndpointError = (input: {
       asVerdictTableHeading({ sort: input.filters.sort }),
       ...input.verdicts.map(asVerdictRow),
       '',
+      ...asFastestSeenLine(input),
       input.fix,
     ].join('\n'),
     { model: input.model, filters: input.filters },

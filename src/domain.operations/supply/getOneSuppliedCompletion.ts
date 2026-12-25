@@ -3,6 +3,7 @@ import type OpenAI from 'openai';
 
 import type { OpenRouterReasoning } from '../../domain.objects/OpenRouterReasoning';
 import type { SupplyReport } from '../../domain.objects/SupplyReport';
+import { asBadCallShare } from './asBadCallShare';
 import { asRankedReport } from './asRankedReport';
 import { asStreamClocks } from './asStreamClocks';
 import { asSupplyFactsFromReply } from './asSupplyFactsFromReply';
@@ -205,9 +206,13 @@ export const getOneSuppliedCompletion = async (
         response.usage?.completion_tokens_details?.reasoning_tokens ?? null,
     },
     speedFloorTps: asSpeedFloorTps({ filters: input.filters }),
+    badCallShareAtPick: asBadCallShare({
+      view: hostViews[served.tag] ?? getOneHostView({ marks: [], asOf }),
+    }),
   });
   asSupplyLogLines({
     attempts: attemptsAll,
+    endpoints,
     skipped: verdicts.flatMap((v) =>
       v.skipped === null ? [] : [{ tag: v.endpoint.tag, why: v.skipped }],
     ),

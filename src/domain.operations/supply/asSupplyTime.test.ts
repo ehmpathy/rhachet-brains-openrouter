@@ -18,7 +18,12 @@ const ENDPOINT_WAFER: OpenRouterEndpoint = {
   priceCompletionUsdPerToken: 0.000_001_2,
   throughputTps: 50,
   maxCompletionTokens: null,
-  latencyMs: { p50: 1_000, p75: 1_500, p90: 2_000, p99: 9_000 },
+  latency: {
+    p50: { milliseconds: 1_000 },
+    p75: { milliseconds: 1_500 },
+    p90: { milliseconds: 2_000 },
+    p99: { milliseconds: 9_000 },
+  },
   uptimePct: { last5m: 100, last30m: 99.5 },
   zdr: false,
 };
@@ -26,10 +31,10 @@ const ENDPOINT_WAFER: OpenRouterEndpoint = {
 const TOKENS = { input: 20_000, output: 100, reason: null };
 
 const OBSERVED_WITHIN: ObservedCall = {
-  totalMs: 5_000,
-  firstTokenMs: 1_000,
+  total: { milliseconds: 5_000 },
+  firstToken: { milliseconds: 1_000 },
   speedTps: 50,
-  widestGapMs: 300,
+  widestGap: { milliseconds: 300 },
   outputTokensEst: 100,
 };
 
@@ -51,6 +56,7 @@ const TEST_CASES: {
       attempts: [{ tag: 'wafer', outcome: 'throttled', observed: null }],
       tokens: TOKENS,
       speedFloorTps: null,
+      badCallShareAtPick: 0,
     },
     expect: { cause: null },
   },
@@ -61,6 +67,7 @@ const TEST_CASES: {
       attempts: [{ tag: 'wafer', outcome: 'served', observed: null }],
       tokens: TOKENS,
       speedFloorTps: null,
+      badCallShareAtPick: 0,
     },
     expect: { cause: null },
   },
@@ -71,6 +78,7 @@ const TEST_CASES: {
       attempts: [asServed(OBSERVED_WITHIN)],
       tokens: TOKENS,
       speedFloorTps: null,
+      badCallShareAtPick: 0,
     },
     expect: { cause: 'within' },
   },
@@ -78,9 +86,12 @@ const TEST_CASES: {
     description: 'an ask at exactly the slow mark: within',
     given: {
       served: ENDPOINT_WAFER,
-      attempts: [asServed({ ...OBSERVED_WITHIN, totalMs: 15_000 })],
+      attempts: [
+        asServed({ ...OBSERVED_WITHIN, total: { milliseconds: 15_000 } }),
+      ],
       tokens: TOKENS,
       speedFloorTps: null,
+      badCallShareAtPick: 0,
     },
     expect: { cause: 'within' },
   },
@@ -92,12 +103,17 @@ const TEST_CASES: {
         {
           tag: 'phala',
           outcome: 'latent',
-          observed: { ...OBSERVED_WITHIN, totalMs: 14_000, firstTokenMs: null },
+          observed: {
+            ...OBSERVED_WITHIN,
+            total: { milliseconds: 14_000 },
+            firstToken: null,
+          },
         },
-        asServed({ ...OBSERVED_WITHIN, totalMs: 3_000 }),
+        asServed({ ...OBSERVED_WITHIN, total: { milliseconds: 3_000 } }),
       ],
       tokens: TOKENS,
       speedFloorTps: null,
+      badCallShareAtPick: 0,
     },
     expect: { cause: 'walk' },
   },
@@ -106,10 +122,15 @@ const TEST_CASES: {
     given: {
       served: ENDPOINT_WAFER,
       attempts: [
-        asServed({ ...OBSERVED_WITHIN, totalMs: 16_000, firstTokenMs: 14_000 }),
+        asServed({
+          ...OBSERVED_WITHIN,
+          total: { milliseconds: 16_000 },
+          firstToken: { milliseconds: 14_000 },
+        }),
       ],
       tokens: TOKENS,
       speedFloorTps: null,
+      badCallShareAtPick: 0,
     },
     expect: { cause: 'latent' },
   },
@@ -118,10 +139,15 @@ const TEST_CASES: {
     given: {
       served: ENDPOINT_WAFER,
       attempts: [
-        asServed({ ...OBSERVED_WITHIN, totalMs: 16_000, widestGapMs: 12_000 }),
+        asServed({
+          ...OBSERVED_WITHIN,
+          total: { milliseconds: 16_000 },
+          widestGap: { milliseconds: 12_000 },
+        }),
       ],
       tokens: TOKENS,
       speedFloorTps: null,
+      badCallShareAtPick: 0,
     },
     expect: { cause: 'stalled' },
   },
@@ -130,10 +156,15 @@ const TEST_CASES: {
     given: {
       served: ENDPOINT_WAFER,
       attempts: [
-        asServed({ ...OBSERVED_WITHIN, totalMs: 16_000, widestGapMs: 500 }),
+        asServed({
+          ...OBSERVED_WITHIN,
+          total: { milliseconds: 16_000 },
+          widestGap: { milliseconds: 500 },
+        }),
       ],
       tokens: TOKENS,
       speedFloorTps: null,
+      badCallShareAtPick: 0,
     },
     expect: { cause: 'crawl' },
   },
@@ -144,6 +175,7 @@ const TEST_CASES: {
       attempts: [asServed({ ...OBSERVED_WITHIN, speedTps: 20 })],
       tokens: TOKENS,
       speedFloorTps: 40,
+      badCallShareAtPick: 0,
     },
     expect: { cause: 'crawl' },
   },
@@ -156,6 +188,7 @@ const TEST_CASES: {
       ],
       tokens: { ...TOKENS, output: 49 },
       speedFloorTps: 40,
+      badCallShareAtPick: 0,
     },
     expect: { cause: 'within' },
   },
@@ -164,9 +197,12 @@ const TEST_CASES: {
       'not slow, with a long answer of 10s+ at the reported rate: length',
     given: {
       served: ENDPOINT_WAFER,
-      attempts: [asServed({ ...OBSERVED_WITHIN, totalMs: 22_000 })],
+      attempts: [
+        asServed({ ...OBSERVED_WITHIN, total: { milliseconds: 22_000 } }),
+      ],
       tokens: { ...TOKENS, output: 1_000 },
       speedFloorTps: null,
+      badCallShareAtPick: 0,
     },
     expect: { cause: 'length' },
   },
@@ -174,9 +210,12 @@ const TEST_CASES: {
     description: 'no served endpoint known: no expected time, so never slow',
     given: {
       served: null,
-      attempts: [asServed({ ...OBSERVED_WITHIN, totalMs: 60_000 })],
+      attempts: [
+        asServed({ ...OBSERVED_WITHIN, total: { milliseconds: 60_000 } }),
+      ],
       tokens: TOKENS,
       speedFloorTps: null,
+      badCallShareAtPick: 0,
     },
     expect: { cause: 'within' },
   },
@@ -197,8 +236,11 @@ describe('asSupplyTime', () => {
       attempts: [asServed(OBSERVED_WITHIN)],
       tokens: TOKENS,
       speedFloorTps: null,
+      badCallShareAtPick: 0,
     });
-    expect(time?.estimated.expectedMs).toEqual(1_000 + 2_000 + 2_000);
+    expect(time?.estimated.expected).toEqual({
+      milliseconds: 1_000 + 2_000 + 2_000,
+    });
   });
 
   test('with no output tokens reported, the length reads the observed estimate', () => {
@@ -207,8 +249,11 @@ describe('asSupplyTime', () => {
       attempts: [asServed({ ...OBSERVED_WITHIN, outputTokensEst: 200 })],
       tokens: { input: 20_000, output: null, reason: null },
       speedFloorTps: null,
+      badCallShareAtPick: 0,
     });
-    expect(time?.estimated.expectedMs).toEqual(1_000 + 2_000 + 4_000);
+    expect(time?.estimated.expected).toEqual({
+      milliseconds: 1_000 + 2_000 + 4_000,
+    });
   });
 
   test('the record groups reported, estimated, and observed figures', () => {
@@ -219,29 +264,47 @@ describe('asSupplyTime', () => {
         {
           tag: 'relace',
           outcome: 'crawl',
-          observed: { ...OBSERVED_WITHIN, totalMs: 2_500 },
+          observed: { ...OBSERVED_WITHIN, total: { milliseconds: 2_500 } },
         },
         asServed(OBSERVED_WITHIN),
       ],
       tokens: TOKENS,
       speedFloorTps: null,
+      badCallShareAtPick: 0,
     });
     expect(time).toEqual({
       reported: {
-        latencyMs: { p50: 1_000, p99: 9_000 },
+        latency: { p50: { milliseconds: 1_000 }, p99: { milliseconds: 9_000 } },
         throughputTps: 50,
         uptimePct: { last5m: 100, last30m: 99.5 },
       },
-      estimated: { expectedMs: 5_000 },
+      estimated: { expected: { milliseconds: 5_000 } },
       observed: {
-        totalMs: 7_500,
-        firstTokenMs: 1_000,
+        total: { milliseconds: 7_500 },
+        firstToken: { milliseconds: 1_000 },
         speedTps: 50,
-        widestGapMs: 300,
-        walkMs: 2_500,
+        widestGap: { milliseconds: 300 },
+        walk: { milliseconds: 2_500 },
         tokens: TOKENS,
+        linkVerdict: 'host',
+        badCallShareAtPick: 0,
       },
       cause: 'within',
     });
+  });
+
+  test('an ask with no cancel names no link verdict, and carries the share it was picked at', () => {
+    const time = asSupplyTime({
+      served: ENDPOINT_WAFER,
+      attempts: [
+        { tag: 'phala', outcome: 'throttled', observed: null },
+        asServed(OBSERVED_WITHIN),
+      ],
+      tokens: TOKENS,
+      speedFloorTps: null,
+      badCallShareAtPick: 0.25,
+    });
+    expect(time?.observed.linkVerdict).toEqual(null);
+    expect(time?.observed.badCallShareAtPick).toEqual(0.25);
   });
 });
