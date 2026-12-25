@@ -101,7 +101,7 @@ describe('asRankedReport', () => {
           tps: 85,
         }),
         genVerdict({ tag: 'relace', failed: null }),
-        genVerdict({ tag: 'fireworks', failed: null }),
+        genVerdict({ tag: 'nebius', failed: null }),
       ],
       servedTag: 'relace',
       skipsLifted: false,

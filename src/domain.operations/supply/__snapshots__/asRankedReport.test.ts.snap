@@ -57,7 +57,7 @@ exports[`asRankedReport the ranked rows with a record skip and a slide skip matc
   },
   {
     "estUsd": 0.0000123,
-    "tag": "fireworks",
+    "tag": "nebius",
     "tps": 80,
     "verdict": "qualified",
   },
