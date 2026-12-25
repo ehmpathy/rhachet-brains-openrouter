@@ -78,7 +78,7 @@ const TEST_CASES_VALID = [
       ...NONE,
       floor: true,
       speedTailMinTps: { p75: null, p90: 50, p99: null },
-      latencyMaxSec: { p50: null, p75: null, p90: null, p99: 21 },
+      latencyMaxSec: { p50: null, p75: null, p90: 5, p99: null },
       uptimeMinPct: 98,
       privacy: 'full',
     },

@@ -53,14 +53,14 @@ export type SupplyPrecision = (typeof SUPPLY_PRECISIONS)[number];
  * .what = the filter segment a slug with no filters of its own is supplied by
  * .why = a bare slug takes our walk, never openrouter's balancer: the cheapest
  *        endpoint whose calls stream at ≥ 50 tok/s on 90% of asks, starts within
- *        21s on 99%, has served 98% of requests over 5 and 30 min, and retains
+ *        5s on 90%, has served 98% of requests over 5 and 30 min, and retains
  *        no data
  *
  * .note = a slug that writes its own promises replaces these whole; a segment of
  *         `sort` alone is parsed after them, so it orders hosts within them
  */
 export const SUPPLY_FILTERS_DEFAULT_SEGMENT =
-  'floor&speed.p90=min50tps&latency=max21s&uptime=min98pct&privacy=full';
+  'floor&speed.p90=min50tps&latency.p90=max5s&uptime=min98pct&privacy=full';
 
 const VALID_WORDS = [
   'floor',

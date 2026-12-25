@@ -120,7 +120,7 @@ describe('asAtomTarget', () => {
     //           choice, never openrouter's balancer
     when('[t1] it is cast with no filters', () => {
       then(
-        'it takes the default supply filters: floor, ≥ 50 tps on 90% of calls, first token within 21s, 98% uptime, full privacy',
+        'it takes the default supply filters: floor, ≥ 50 tps on 90% of calls, first token within 5s on 90% of calls, 98% uptime, full privacy',
         () => {
           const target = asAtomTarget({ slug: 'openrouter/acme/new-model' });
           expect(target.model).toEqual('acme/new-model');

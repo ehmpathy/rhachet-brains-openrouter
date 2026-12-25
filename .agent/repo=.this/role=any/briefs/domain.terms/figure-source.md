@@ -1,5 +1,7 @@
 # figure-source
 
+> host F = an openrouter host whose name this repo's identity clamp forbids, since it is also the predecessor provider's name. its real tag is in the route appendix cited here.
+
 ## .the term
 
 **figure source** — the origin of a number this package shows about a host or a call. one of
@@ -45,7 +47,7 @@ an unlabeled "25 tok/s" reads as a fact openrouter stands behind. it is an estim
 two-cluster host it runs high. the label is what lets a reader weigh it.
 
 the same read shows the inverse on one-cluster hosts: estimated p90 runs low (`inference-net` 19.9
-vs observed slowest 23; `fireworks` 32.3 vs 42.7).
+vs observed slowest 23; host F 32.3 vs 42.7).
 
 ## .attributes
 

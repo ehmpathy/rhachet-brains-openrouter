@@ -6,7 +6,7 @@ axis: `case` — one occurrence per best-guessed fork, appended at the moment of
 |---|---|---|---|---|
 | [F1](./inventory.of=fulcrums.case=F1-syntax-latency-max-seconds.md) | syntax `latency=max{N}s`, seconds only | clean | open | 90% |
 | [F2](./inventory.of=fulcrums.case=F2-gate-on-p99.md) | the bare latency bound gates on the 30-min p99 | clean | ruled by wisher 2026-10-05 — p99 | ruled |
-| [F3](./inventory.of=fulcrums.case=F3-default-21s.md) | default latency bound = 21s at p99 | clean | ruled 2026-10-05; reopened by evidence 2026-10-12; director 2026-12-25: stays, evidence passed to the wisher | ruled |
+| [F3](./inventory.of=fulcrums.case=F3-default-21s.md) | default latency bound: `latency.p90=max5s` (was 21s at p99) | clean | settled by director 2026-12-25 | ruled |
 | [F4](./inventory.of=fulcrums.case=F4-whole-replace-kept.md) | a written filter segment still replaces the default whole | clean | open | 90% |
 | [F5](./inventory.of=fulcrums.case=F5-listed-composite-unchanged.md) | the listed composite keeps its name and gains no latency twin | clean | open | 80% |
 | [F6](./inventory.of=fulcrums.case=F6-latency-is-time-to-first-token.md) | `latency_last_30m` = time to first token, in ms | clean | verified by live probe 2026-10-05 | verified |
@@ -33,13 +33,15 @@ axis: `case` — one occurrence per best-guessed fork, appended at the moment of
 | [F27](./inventory.of=fulcrums.case=F27-no-canary.md) | no canary before a large send | clean | open | 85% |
 | [F28](./inventory.of=fulcrums.case=F28-hedge-and-shared-record-deferred.md) | the first-token hedge and a cross-process record wait in the dreams | dirty to add now | open | 75% |
 | [F29](./inventory.of=fulcrums.case=F29-uptime-word.md) | `uptime=min{N}pct` over 5 min and 30 min, default 98 | clean | cutoff and windows ruled 2026-10-06; syntax open | 75% |
+| [F30](./inventory.of=fulcrums.case=F30-stall-folds-into-stalled.md) | the 15s no-chunk clock reports as `stalled`; one cap over every cancel | clean | open | 80% |
+| [F31](./inventory.of=fulcrums.case=F31-throttle-retry-in-the-admitted-fallback.md) | the throttle retry runs in the admitted set's fallback walk too | clean | open | 70% |
+| [F32](./inventory.of=fulcrums.case=F32-latent-clock-under-a-p90-default.md) | under the p90 default the latent clock fires at 5s plus read time | clean | open, flagged to the director | 70% |
 
 29 cases: 14 ruled in whole or part, 1 verified, 1 superseded, 13 open. one dirty rework (F17); one
 deferral judged dirty (F28).
 
-**for the wisher's council:** Q13 (F3 — the latency default excludes `together` at times; the
-director kept 21s p99 and passed the evidence and the driver's lean, `latency.p90=max5s`, to the
-wisher).
+**for the wisher's council:** none open on the latency default — Q13 (F3) settled by the director
+2026-12-25 as `latency.p90=max5s`.
 
 gaps: none — every call best-guessed in `1.vision.yield.md` has a row. F11 and F21 keep their first
 filenames so their addresses hold; the row and the entry state the current call.

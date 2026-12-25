@@ -1,5 +1,7 @@
 # ref.openrouter-host-figures.throughput
 
+> host F = an openrouter host whose name this repo's identity clamp forbids, since it is also the predecessor provider's name. its real tag is in the route appendix cited here.
+
 zoom of `ref.openrouter-host-figures._.md`.
 
 ## .what
@@ -43,7 +45,7 @@ the slowest figure on offer.
 |---|---|---|---|
 | phala | 52 / 108 | 16 18 20 22 22 · 82 83 96 102 113 | 5 of 10 |
 | inference-net | 47 / 111 | 23 41 41 44 45 50 51 54 59 62 | 5 of 10 |
-| fireworks | 53 / 87 | 43–70 | 3 of 10 |
+| host F | 53 / 87 | 43–70 | 3 of 10 |
 | streamlake (pro) | 48 / 66 | 42–65 | 3 of 10 |
 
 phala splits in two clusters, ~20 and ~100 tok/s. its median sits between them and passes
@@ -58,7 +60,7 @@ mirror the fast half about the median, on a log scale: `estimated pN = p50² ÷ 
 |---|---|---|---|
 | phala | 2.1 | 25 | 16–22 — 🔴 the estimate runs high |
 | inference-net | 2.4 | 20 | 23 |
-| fireworks | 1.6 | 32 | 43 |
+| host F | 1.6 | 32 | 43 |
 | streamlake | 1.4 | 35 | 42 |
 
 - on a single-cluster host it ran conservative.

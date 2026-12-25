@@ -30,3 +30,7 @@
 - **director rhachet-ktlo, 2026-12-25:** the 21s p99 default stays as the wisher set it. the night
   data and the driver's lean (`latency.p90=max5s`) are passed to the wisher; the drive does not wait
   on it
+- **verdict — director rhachet-ktlo, 2026-12-25 (the send that settled Q13):** "the latency default
+  is settled: latency.p90=max5s, in place of p99 at 21s." the default segment reads
+  `floor&speed.p90=min50tps&latency.p90=max5s&uptime=min98pct&privacy=full`. the latent clock reads
+  the highest percentile written, so it fires at 5s plus the prompt's read time

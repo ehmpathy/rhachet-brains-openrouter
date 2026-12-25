@@ -133,7 +133,7 @@ openrouter/{author}/{tier}[/{filters}]     a tier     openrouter/deepseek/flash/
 openrouter/{author}/{model}[/{filters}]    any id     openrouter/z-ai/glm-5.3/privacy=full
 ```
 
-- no filters → the default: `floor&speed.p90=min50tps&latency=max21s&uptime=min98pct&privacy=full`
+- no filters → the default: `floor&speed.p90=min50tps&latency.p90=max5s&uptime=min98pct&privacy=full`
 - any filter → your filters replace the default whole; they never merge
 - `sort` alone → keeps the default, plus the sort
 - a word dropped → its live clock dropped too (see [the live guard](#the-live-guard))
@@ -243,7 +243,7 @@ every `floor` hop streams. three clocks hold each call to the slug's own words:
 
 | clock | fires when | default |
 | --- | --- | --- |
-| latent | no first token by the latency bound **plus the prompt's read time** (input tokens ÷ 10k tok/s) | 21s; 71s for a 500k prompt |
+| latent | no first token by the latency bound **plus the prompt's read time** (input tokens ÷ 10k tok/s) | 5s; 55s for a 500k prompt |
 | crawl | after 2s of output, observed speed under **half** the slowest speed word, while output is under 15% of `max_tokens` (else 2,000 tokens) | 25 tok/s |
 | stalled | no chunk for 15s after the first token, or no whole reply inside 10 min | 15s · 10 min |
 

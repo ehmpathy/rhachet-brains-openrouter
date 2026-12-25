@@ -735,7 +735,7 @@ describe('getBrainAtomsByOpenRouter.acceptance', () => {
         expect(promises).toContain(
           'speed.p90>=50tps (observed, else reported p50 under 10 calls)',
         );
-        expect(promises).toContain('latency.p99<=21s (reported)');
+        expect(promises).toContain('latency.p90<=5s (reported)');
         expect(supply.choice.sort).toEqual('throughput');
         expect(supply.attempts.at(-1)?.outcome).toEqual('served');
       });

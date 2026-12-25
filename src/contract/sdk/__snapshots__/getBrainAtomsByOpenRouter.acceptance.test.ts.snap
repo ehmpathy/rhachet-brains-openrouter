@@ -132,7 +132,7 @@ exports[`getBrainAtomsByOpenRouter.acceptance given: [case2d] a bare tier, asked
       },
       {
         "left": "(live count)",
-        "promise": "latency.p99<=21s (reported)",
+        "promise": "latency.p90<=5s (reported)",
       },
       {
         "left": "(live count)",
@@ -179,7 +179,7 @@ exports[`getBrainAtomsByOpenRouter.acceptance given: [case2e] a bare tier with o
       },
       {
         "left": "(live count)",
-        "promise": "latency.p99<=21s (reported)",
+        "promise": "latency.p90<=5s (reported)",
       },
       {
         "left": "(live count)",
@@ -479,7 +479,7 @@ exports[`getBrainAtomsByOpenRouter.acceptance given: [case18] a thought budget p
     (live count) ← supports(reasoning)
     (live count) ← thought<output.max (budget 10,000,000 tokens)
     (live count) ← speed.p90>=50tps (observed, else reported p50 under 10 calls)
-    (live count) ← latency.p99<=21s (reported)
+    (live count) ← latency.p90<=5s (reported)
     (live count) ← uptime>=98pct (reported 5m · 30m)
     (live count) ← privacy=full (zdr list)
 
@@ -495,7 +495,7 @@ exports[`getBrainAtomsByOpenRouter.acceptance given: [case19] an effort on a mod
     (live count) ← all endpoints
     (live count) ← supports(reasoning)
     (live count) ← speed.p90>=50tps (observed, else reported p50 under 10 calls)
-    (live count) ← latency.p99<=21s (reported)
+    (live count) ← latency.p90<=5s (reported)
     (live count) ← uptime>=98pct (reported 5m · 30m)
     (live count) ← privacy=full (zdr list)
 

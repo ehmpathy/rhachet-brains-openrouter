@@ -1,5 +1,7 @@
 # ref.openrouter-stream-cancel
 
+> host F and host X = openrouter hosts whose names this repo's identity clamp forbids, since each is also an ancestor provider's name. the real names are in openrouter's docs and the route appendix cited here.
+
 ## .what
 
 to cancel an ask, stream it (`stream: true`) and abort the connection (`AbortController`). for a
@@ -11,8 +13,8 @@ before it. a non-stream ask cannot be cancelled: the host finishes and bills the
 openrouter's stream docs (https://openrouter.ai/docs/api_reference/streaming) list cancel support
 by provider:
 
-- **supported:** OpenAI, Azure, Anthropic, Fireworks, Mancer, Recursal, AnyScale, Lepton, OctoAI,
-  Novita, DeepInfra, Together, Cohere, Hyperbolic, Infermatic, Avian, XAI, Cloudflare, SFCompute,
+- **supported:** OpenAI, Azure, Anthropic, host F, Mancer, Recursal, AnyScale, Lepton, OctoAI,
+  Novita, DeepInfra, Together, Cohere, Hyperbolic, Infermatic, Avian, host X, Cloudflare, SFCompute,
   Nineteen, Liquid, Friendli, Chutes, DeepSeek
 - **not supported:** AWS Bedrock, Groq, Modal, Google, Google AI Studio, Minimax, HuggingFace,
   Replicate, Perplexity, Mistral, AI21, Featherless, Lynn, Lambda, Reflection, SambaNova,
@@ -32,7 +34,7 @@ chunks, call record read 90s later:
 | together | supported | 0.5s | 120 | `cancelled: true`, 499 |
 | deepinfra/fp8 | supported | 1.1s | 94 | `cancelled: true`, 499 |
 | phala | absent | 3.0s | 112 | `cancelled: true`, 499 |
-| fireworks | supported | 1.0s | 33 | `cancelled: true`, 499 |
+| host F | supported | 1.0s | 33 | `cancelled: true`, 499 |
 
 ⇒ all five stopped near the abort and billed ~30–120 tokens, not the ~800+ the full story would
 cost. two of them (wafer, phala) are absent from the docs list and honored it anyway.

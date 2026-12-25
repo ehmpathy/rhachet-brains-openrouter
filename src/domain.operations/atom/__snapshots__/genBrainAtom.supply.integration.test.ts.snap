@@ -95,7 +95,7 @@ exports[`genBrainAtom.supply.integration given: [case3] the bare slug, via the d
       },
       {
         "left": "(live count)",
-        "promise": "latency.p99<=21s (reported)",
+        "promise": "latency.p90<=5s (reported)",
       },
       {
         "left": "(live count)",

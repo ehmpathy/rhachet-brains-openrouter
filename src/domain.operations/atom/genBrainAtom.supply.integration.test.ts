@@ -183,7 +183,7 @@ describe('genBrainAtom.supply.integration', () => {
           expect(promises).toContain(
             'speed.p90>=50tps (observed, else reported p50 under 10 calls)',
           );
-          expect(promises).toContain('latency.p99<=21s (reported)');
+          expect(promises).toContain('latency.p90<=5s (reported)');
           expect(promises).toContain('uptime>=98pct (reported 5m · 30m)');
           expect(promises).toContain('privacy=full (zdr list)');
         },
