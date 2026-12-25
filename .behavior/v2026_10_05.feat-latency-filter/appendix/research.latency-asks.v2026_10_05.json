@@ -1,0 +1,158 @@
+[
+ {
+  "i": 0,
+  "elapsedMs": 4047,
+  "provider": "Wafer",
+  "attempts": [
+   {
+    "tag": "wafer",
+    "outcome": "served"
+   }
+  ],
+  "output": {
+   "blockers": 14,
+   "nitpicks": 26
+  },
+  "tokens": {
+   "input": 1443,
+   "output": 287,
+   "cache": {
+    "get": 0,
+    "set": 0
+   }
+  },
+  "generation": {
+   "status": 404
+  }
+ },
+ {
+  "i": 1,
+  "elapsedMs": 9842,
+  "provider": "Wafer",
+  "attempts": [
+   {
+    "tag": "wafer",
+    "outcome": "served"
+   }
+  ],
+  "output": {
+   "blockers": 14,
+   "nitpicks": 26
+  },
+  "tokens": {
+   "input": 163,
+   "output": 195,
+   "cache": {
+    "get": 1280,
+    "set": 0
+   }
+  },
+  "generation": {
+   "status": 404
+  }
+ },
+ {
+  "i": 2,
+  "elapsedMs": 2544,
+  "provider": "Wafer",
+  "attempts": [
+   {
+    "tag": "wafer",
+    "outcome": "served"
+   }
+  ],
+  "output": {
+   "blockers": 14,
+   "nitpicks": 26
+  },
+  "tokens": {
+   "input": 163,
+   "output": 191,
+   "cache": {
+    "get": 1280,
+    "set": 0
+   }
+  },
+  "generation": {
+   "status": 404
+  }
+ },
+ {
+  "i": 3,
+  "elapsedMs": 6233,
+  "provider": "Wafer",
+  "attempts": [
+   {
+    "tag": "wafer",
+    "outcome": "served"
+   }
+  ],
+  "output": {
+   "blockers": 14,
+   "nitpicks": 26
+  },
+  "tokens": {
+   "input": 163,
+   "output": 269,
+   "cache": {
+    "get": 1280,
+    "set": 0
+   }
+  },
+  "generation": {
+   "status": 404
+  }
+ },
+ {
+  "i": 4,
+  "elapsedMs": 2680,
+  "provider": "Wafer",
+  "attempts": [
+   {
+    "tag": "wafer",
+    "outcome": "served"
+   }
+  ],
+  "output": {
+   "blockers": 14,
+   "nitpicks": 26
+  },
+  "tokens": {
+   "input": 1443,
+   "output": 196,
+   "cache": {
+    "get": 0,
+    "set": 0
+   }
+  },
+  "generation": {
+   "status": 404
+  }
+ },
+ {
+  "i": 5,
+  "elapsedMs": 2078,
+  "provider": "Wafer",
+  "attempts": [
+   {
+    "tag": "wafer",
+    "outcome": "served"
+   }
+  ],
+  "output": {
+   "blockers": 14,
+   "nitpicks": 26
+  },
+  "tokens": {
+   "input": 163,
+   "output": 213,
+   "cache": {
+    "get": 1280,
+    "set": 0
+   }
+  },
+  "generation": {
+   "status": 404
+  }
+ }
+]

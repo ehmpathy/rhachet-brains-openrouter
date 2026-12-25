@@ -30,6 +30,7 @@ export const asRankedReport = (input: {
     endpoint: OpenRouterEndpoint;
     estUsd: number;
     failed: string | null;
+    skipped: string | null;
   }[];
   servedTag: string;
 }): SupplyChoice['ranked'] => {
@@ -45,6 +46,6 @@ export const asRankedReport = (input: {
     tag: v.endpoint.tag,
     estUsd: asUsdEstimateRounded({ usd: v.estUsd }),
     tps: v.endpoint.throughputTps,
-    verdict: v.failed ?? 'qualified',
+    verdict: v.failed ?? v.skipped ?? 'qualified',
   }));
 };

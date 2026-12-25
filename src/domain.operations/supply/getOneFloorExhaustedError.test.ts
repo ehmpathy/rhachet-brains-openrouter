@@ -5,9 +5,9 @@ import type { FloorAttempt } from '../../domain.objects/FloorAttempt';
 import { getOneFloorExhaustedError } from './getOneFloorExhaustedError';
 
 const ATTEMPTS: FloorAttempt[] = [
-  { tag: 'cheap/fp8', outcome: 'throttled' },
-  { tag: 'mid/fp8', outcome: 'refused' },
-  { tag: 'dear/bf16', outcome: 'failed' },
+  { tag: 'cheap/fp8', outcome: 'throttled', observed: null },
+  { tag: 'mid/fp8', outcome: 'refused', observed: null },
+  { tag: 'dear/bf16', outcome: 'failed', observed: null },
 ];
 
 const REASON_CONTEXT =

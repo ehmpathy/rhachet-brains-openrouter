@@ -16,6 +16,6 @@ export type SupplyChoice = {
     tag: string;
     estUsd: number;
     tps: number | null;
-    verdict: string; // 'qualified' or the first promise it failed
+    verdict: string; // 'qualified', the first promise it failed, or why it sat out (`skip: record` · `skip: slide`)
   }[];
 };

@@ -1,0 +1,109 @@
+{
+  "probedAt": "2026-10-05T16:08:46.282Z",
+  "records": [
+    {
+      "tag": "wafer",
+      "when": "early",
+      "id": null,
+      "chunks": 0,
+      "abortedAtMs": 215,
+      "error": "Request was aborted.",
+      "record": null
+    },
+    {
+      "tag": "wafer",
+      "when": "first",
+      "id": "gen-1791216344-d9obAtkFjRe23dOyMiq1",
+      "chunks": 1,
+      "abortedAtMs": 1253,
+      "error": null,
+      "record": {
+        "status": 404,
+        "body": {
+          "error": {
+            "message": "Generation gen-1791216344-d9obAtkFjRe23dOyMiq1 not found",
+            "code": 404
+          }
+        }
+      }
+    },
+    {
+      "tag": "together",
+      "when": "early",
+      "id": null,
+      "chunks": 0,
+      "abortedAtMs": 216,
+      "error": "Request was aborted.",
+      "record": null
+    },
+    {
+      "tag": "together",
+      "when": "first",
+      "id": "gen-1791216344-kgaFDXQIrDbEYJl0NBZm",
+      "chunks": 1,
+      "abortedAtMs": 523,
+      "error": null,
+      "record": {
+        "status": 404,
+        "body": {
+          "error": {
+            "message": "Generation gen-1791216344-kgaFDXQIrDbEYJl0NBZm not found",
+            "code": 404
+          }
+        }
+      }
+    },
+    {
+      "tag": "deepinfra/fp8",
+      "when": "early",
+      "id": null,
+      "chunks": 0,
+      "abortedAtMs": 216,
+      "error": "Request was aborted.",
+      "record": null
+    },
+    {
+      "tag": "deepinfra/fp8",
+      "when": "first",
+      "id": "gen-1791216344-EhJztDQwPg0v22xN5DvM",
+      "chunks": 1,
+      "abortedAtMs": 449,
+      "error": null,
+      "record": {
+        "status": 404,
+        "body": {
+          "error": {
+            "message": "Generation gen-1791216344-EhJztDQwPg0v22xN5DvM not found",
+            "code": 404
+          }
+        }
+      }
+    }
+  ],
+  "lone": {
+    "tag": "together",
+    "when": "early",
+    "id": null,
+    "chunks": 0,
+    "abortedAtMs": 154,
+    "error": "Request was aborted.",
+    "creditsBefore": {
+      "status": 200,
+      "body": {
+        "data": {
+          "total_credits": 100.135901275,
+          "total_usage": 22.9396319
+        }
+      }
+    },
+    "creditsAfter": {
+      "status": 200,
+      "body": {
+        "data": {
+          "total_credits": 100.135901275,
+          "total_usage": 22.97023726
+        }
+      }
+    }
+  }
+}
