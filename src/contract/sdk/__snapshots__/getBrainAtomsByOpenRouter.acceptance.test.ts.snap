@@ -3,6 +3,14 @@
 exports[`getBrainAtomsByOpenRouter.acceptance given: [case2] the preferred floor, chosen by name and asked live when: [t0] it is asked then: the supply report a caller audits matches snapshot 1`] = `
 {
   "attempts": "(live hops; last = served)",
+  "cache": {
+    "family": "(live key)",
+    "flagged": null,
+    "hit": "(live share)",
+    "recorded": true,
+    "tokens": "(live counts)",
+    "warm": "(live)",
+  },
   "choice": {
     "funnel": [
       {
@@ -41,6 +49,14 @@ exports[`getBrainAtomsByOpenRouter.acceptance given: [case2] the preferred floor
 exports[`getBrainAtomsByOpenRouter.acceptance given: [case2b] the same promises with no floor, asked live when: [t0] it is asked then: the supply report a caller audits matches snapshot 1`] = `
 {
   "attempts": "(live hops; last = served)",
+  "cache": {
+    "family": "(live key)",
+    "flagged": null,
+    "hit": "(live share)",
+    "recorded": true,
+    "tokens": "(live counts)",
+    "warm": "(live)",
+  },
   "choice": {
     "funnel": [
       {
@@ -67,6 +83,14 @@ exports[`getBrainAtomsByOpenRouter.acceptance given: [case2b] the same promises 
 exports[`getBrainAtomsByOpenRouter.acceptance given: [case2c] the preferred floor, fastest first, asked with a thought budget when: [t0] it is asked with effort: { budget: { tokens: 600 } } then: the supply report a caller audits matches snapshot 1`] = `
 {
   "attempts": "(live hops; last = served)",
+  "cache": {
+    "family": "(live key)",
+    "flagged": null,
+    "hit": "(live share)",
+    "recorded": true,
+    "tokens": "(live counts)",
+    "warm": "(live)",
+  },
   "choice": {
     "funnel": [
       {
@@ -113,6 +137,14 @@ exports[`getBrainAtomsByOpenRouter.acceptance given: [case2c] the preferred floo
 exports[`getBrainAtomsByOpenRouter.acceptance given: [case2d] a bare tier, asked with a thought level when: [t0] it is asked with effort: 'low' then: the supply report a caller audits matches snapshot 1`] = `
 {
   "attempts": "(live hops; last = served)",
+  "cache": {
+    "family": "(live key)",
+    "flagged": null,
+    "hit": "(live share)",
+    "recorded": true,
+    "tokens": "(live counts)",
+    "warm": "(live)",
+  },
   "choice": {
     "funnel": [
       {
@@ -155,6 +187,14 @@ exports[`getBrainAtomsByOpenRouter.acceptance given: [case2d] a bare tier, asked
 exports[`getBrainAtomsByOpenRouter.acceptance given: [case2e] a bare tier with only a sort word, asked live when: [t0] it is asked then: the supply report a caller audits matches snapshot 1`] = `
 {
   "attempts": "(live hops; last = served)",
+  "cache": {
+    "family": "(live key)",
+    "flagged": null,
+    "hit": "(live share)",
+    "recorded": true,
+    "tokens": "(live counts)",
+    "warm": "(live)",
+  },
   "choice": {
     "funnel": [
       {
@@ -181,6 +221,14 @@ exports[`getBrainAtomsByOpenRouter.acceptance given: [case2e] a bare tier with o
 exports[`getBrainAtomsByOpenRouter.acceptance given: [case2f] a sort with no floor, asked live when: [t0] it is asked then: the supply report a caller audits matches snapshot 1`] = `
 {
   "attempts": "(live hops; last = served)",
+  "cache": {
+    "family": "(live key)",
+    "flagged": null,
+    "hit": "(live share)",
+    "recorded": true,
+    "tokens": "(live counts)",
+    "warm": "(live)",
+  },
   "choice": {
     "funnel": [
       {
@@ -213,6 +261,14 @@ exports[`getBrainAtomsByOpenRouter.acceptance given: [case3] an id this package 
   "output": "string",
   "supply": {
     "attempts": "(live hops; last = served)",
+    "cache": {
+      "family": "(live key)",
+      "flagged": null,
+      "hit": "(live share)",
+      "recorded": true,
+      "tokens": "(live counts)",
+      "warm": "(live)",
+    },
     "choice": {
       "funnel": [
         {
@@ -253,6 +309,7 @@ valid words, joined by '&' in any order:
   - privacy=full
   - price.max={N}usd/M
   - sort=price|throughput|latency   (latency: only without floor)
+  - cache
 
 {
   "word": "cheap"
@@ -280,6 +337,14 @@ fix: pass genContextBrainSupplier('openrouter', { creds: { keyrack: { owner: 'eh
 exports[`getBrainAtomsByOpenRouter.acceptance given: [case8] the preferred floor, asked for json and for text when: [t0] it is asked with a json schema then: the supply report a caller audits matches snapshot 1`] = `
 {
   "attempts": "(live hops; last = served)",
+  "cache": {
+    "family": "(live key)",
+    "flagged": null,
+    "hit": "(live share)",
+    "recorded": true,
+    "tokens": "(live counts)",
+    "warm": "(live)",
+  },
   "choice": {
     "funnel": [
       {
@@ -368,6 +433,14 @@ exports[`getBrainAtomsByOpenRouter.acceptance given: [case12] a tool execution t
 exports[`getBrainAtomsByOpenRouter.acceptance given: [case13] a price bound a host meets, asked live via the built package when: [t0] it is asked then: the supply report a caller audits matches snapshot 1`] = `
 {
   "attempts": "(live hops; last = served)",
+  "cache": {
+    "family": "(live key)",
+    "flagged": null,
+    "hit": "(live share)",
+    "recorded": true,
+    "tokens": "(live counts)",
+    "warm": "(live)",
+  },
   "choice": {
     "funnel": [
       {
@@ -420,7 +493,8 @@ valid words, joined by '&' in any order:
   - precision=int4|int8|fp4|fp6|fp8|fp16|bf16|fp32
   - privacy=full
   - price.max={N}usd/M
-  - sort=price|throughput|latency   (latency: only without floor)"
+  - sort=price|throughput|latency   (latency: only without floor)
+  - cache"
 `;
 
 exports[`getBrainAtomsByOpenRouter.acceptance given: [case17] a sort word openrouter does not know when: [t0] it is asked then: the refusal a human reads matches snapshot 1`] = `
@@ -433,7 +507,8 @@ valid words, joined by '&' in any order:
   - precision=int4|int8|fp4|fp6|fp8|fp16|bf16|fp32
   - privacy=full
   - price.max={N}usd/M
-  - sort=price|throughput|latency   (latency: only without floor)"
+  - sort=price|throughput|latency   (latency: only without floor)
+  - cache"
 `;
 
 exports[`getBrainAtomsByOpenRouter.acceptance given: [case18] a thought budget past every host output limit when: [t0] it is asked then: the refusal a human reads matches snapshot 1`] = `
@@ -480,7 +555,8 @@ valid words, joined by '&' in any order:
   - precision=int4|int8|fp4|fp6|fp8|fp16|bf16|fp32
   - privacy=full
   - price.max={N}usd/M
-  - sort=price|throughput|latency   (latency: only without floor)"
+  - sort=price|throughput|latency   (latency: only without floor)
+  - cache"
 `;
 
 exports[`getBrainAtomsByOpenRouter.acceptance given: [case21] a thought budget of zero tokens when: [t0] it is asked then: the refusal a human reads matches snapshot 1`] = `
@@ -490,4 +566,42 @@ exports[`getBrainAtomsByOpenRouter.acceptance given: [case21] a thought budget o
 valid shapes, one of:
   - effort: 'minimal' | 'low' | 'medium' | 'high'   (≡ { level: … })
   - effort: { budget: { tokens: N } }   N a positive integer"
+`;
+
+exports[`getBrainAtomsByOpenRouter.acceptance given: [case22] a cache request, asked live via the built package when: [t0] it is asked then: the supply report a caller audits matches snapshot 1`] = `
+{
+  "attempts": "(live hops; last = served)",
+  "cache": {
+    "family": "(live key)",
+    "flagged": null,
+    "hit": "(live share)",
+    "recorded": true,
+    "tokens": "(live counts)",
+    "warm": "(live)",
+  },
+  "choice": {
+    "funnel": [
+      {
+        "left": "(live count)",
+        "promise": "all endpoints",
+      },
+      {
+        "left": "(live count)",
+        "promise": "privacy=full (zdr list)",
+      },
+      {
+        "left": "(live count)",
+        "promise": "cache — lists a read below input",
+      },
+      {
+        "left": "(live count)",
+        "promise": "cache — not flagged: read none on warm asks, 7d",
+      },
+    ],
+    "ranked": "(live rows, keys: tag, estUsd, tps, verdict)",
+    "sort": null,
+  },
+  "generationId": "(live id)",
+  "provider": "(live host)",
+}
 `;
