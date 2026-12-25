@@ -13,6 +13,7 @@ const ADMITTED: OpenRouterEndpoint[] = [
     supportedParameters: [],
     pricePromptUsdPerToken: 0.0000001,
     priceCompletionUsdPerToken: 0.0000001,
+    priceCacheReadUsdPerToken: null,
     throughputTps: 90,
     maxCompletionTokens: null,
     zdr: true,

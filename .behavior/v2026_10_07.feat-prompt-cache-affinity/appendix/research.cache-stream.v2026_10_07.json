@@ -1,0 +1,58 @@
+{
+  "at": "2026-10-07T14:09:27.511Z",
+  "host": "ionstream",
+  "asks": [
+    {
+      "status": 200,
+      "usage": {
+        "prompt_tokens": 13647,
+        "completion_tokens": 16,
+        "total_tokens": 13663,
+        "cost": 0.0024502954,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0024502954,
+          "upstream_inference_prompt_cost": 0.0024318954,
+          "upstream_inference_completions_cost": 0.0000184
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 19,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "status": 200,
+      "usage": {
+        "prompt_tokens": 13647,
+        "completion_tokens": 16,
+        "total_tokens": 13663,
+        "cost": 0.0001071018,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 13568,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001071018,
+          "upstream_inference_prompt_cost": 0.0000887018,
+          "upstream_inference_completions_cost": 0.0000184
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 16,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    }
+  ]
+}

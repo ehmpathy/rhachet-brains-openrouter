@@ -1,0 +1,186 @@
+{
+  "at": "2026-10-07T13:43:24.106Z",
+  "model": "deepseek/deepseek-v4.1-flash",
+  "heads": [
+    {
+      "tag": "inference-net/fp8",
+      "waitMin": 5,
+      "warm": {
+        "at": "2026-10-07T13:43:24.950Z",
+        "status": 200,
+        "provider": "InferenceNet",
+        "prompt": 13658,
+        "cached": 0,
+        "cost": 0.00198521
+      },
+      "after": {
+        "at": "2026-10-07T13:48:24.656Z",
+        "status": 200,
+        "provider": "InferenceNet",
+        "prompt": 13658,
+        "cached": 13568,
+        "cost": 0.00049273
+      }
+    },
+    {
+      "tag": "inference-net/fp8",
+      "waitMin": 12,
+      "warm": {
+        "at": "2026-10-07T13:43:25.621Z",
+        "status": 200,
+        "provider": "InferenceNet",
+        "prompt": 13658,
+        "cached": 0,
+        "cost": 0.00198521
+      },
+      "after": {
+        "at": "2026-10-07T13:55:25.208Z",
+        "status": 200,
+        "provider": "InferenceNet",
+        "prompt": 13658,
+        "cached": 0,
+        "cost": 0.00198521
+      }
+    },
+    {
+      "tag": "inference-net/fp8",
+      "waitMin": 25,
+      "warm": {
+        "at": "2026-10-07T13:43:26.407Z",
+        "status": 200,
+        "provider": "InferenceNet",
+        "prompt": 13658,
+        "cached": 0,
+        "cost": 0.00198521
+      },
+      "after": {
+        "at": "2026-10-07T14:08:24.971Z",
+        "status": 200,
+        "provider": "InferenceNet",
+        "prompt": 13658,
+        "cached": 0,
+        "cost": 0.00198521
+      }
+    },
+    {
+      "tag": "ionstream",
+      "waitMin": 5,
+      "warm": {
+        "at": "2026-10-07T13:43:27.408Z",
+        "status": 200,
+        "provider": "Ionstream",
+        "prompt": 13654,
+        "cached": 0,
+        "cost": 0.0024515428
+      },
+      "after": {
+        "at": "2026-10-07T13:48:25.169Z",
+        "status": 200,
+        "provider": "Ionstream",
+        "prompt": 13654,
+        "cached": 13568,
+        "cost": 0.0001083492
+      }
+    },
+    {
+      "tag": "ionstream",
+      "waitMin": 12,
+      "warm": {
+        "at": "2026-10-07T13:43:28.325Z",
+        "status": 200,
+        "provider": "Ionstream",
+        "prompt": 13654,
+        "cached": 0,
+        "cost": 0.0024515428
+      },
+      "after": {
+        "at": "2026-10-07T13:55:26.037Z",
+        "status": 200,
+        "provider": "Ionstream",
+        "prompt": 13654,
+        "cached": 13568,
+        "cost": 0.0001083492
+      }
+    },
+    {
+      "tag": "ionstream",
+      "waitMin": 25,
+      "warm": {
+        "at": "2026-10-07T13:43:29.269Z",
+        "status": 200,
+        "provider": "Ionstream",
+        "prompt": 13654,
+        "cached": 0,
+        "cost": 0.0024515428
+      },
+      "after": {
+        "at": "2026-10-07T14:08:25.583Z",
+        "status": 200,
+        "provider": "Ionstream",
+        "prompt": 13654,
+        "cached": 13568,
+        "cost": 0.0001083492
+      }
+    },
+    {
+      "tag": "digitalocean",
+      "waitMin": 5,
+      "warm": {
+        "at": "2026-10-07T13:43:29.864Z",
+        "status": 200,
+        "provider": "DigitalOcean",
+        "prompt": 13656,
+        "cached": 0,
+        "cost": 0.0024696
+      },
+      "after": {
+        "at": "2026-10-07T13:48:25.622Z",
+        "status": 200,
+        "provider": "DigitalOcean",
+        "prompt": 13656,
+        "cached": 13568,
+        "cost": 0.000108768
+      }
+    },
+    {
+      "tag": "digitalocean",
+      "waitMin": 12,
+      "warm": {
+        "at": "2026-10-07T13:43:30.764Z",
+        "status": 200,
+        "provider": "DigitalOcean",
+        "prompt": 13656,
+        "cached": 0,
+        "cost": 0.0024696
+      },
+      "after": {
+        "at": "2026-10-07T13:55:26.563Z",
+        "status": 200,
+        "provider": "DigitalOcean",
+        "prompt": 13656,
+        "cached": 13568,
+        "cost": 0.000108768
+      }
+    },
+    {
+      "tag": "digitalocean",
+      "waitMin": 25,
+      "warm": {
+        "at": "2026-10-07T13:43:31.864Z",
+        "status": 200,
+        "provider": "DigitalOcean",
+        "prompt": 13656,
+        "cached": 0,
+        "cost": 0.0024696
+      },
+      "after": {
+        "at": "2026-10-07T14:08:26.213Z",
+        "status": 200,
+        "provider": "DigitalOcean",
+        "prompt": 13656,
+        "cached": 0,
+        "cost": 0.0024696
+      }
+    }
+  ]
+}

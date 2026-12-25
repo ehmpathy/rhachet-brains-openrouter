@@ -1,0 +1,722 @@
+{
+  "at": "2026-10-07T15:10:38.355Z",
+  "model": "deepseek/deepseek-v4.1-flash",
+  "fan": 8,
+  "hosts": [
+    {
+      "tag": "relace",
+      "burst": [
+        {
+          "ms": 1843,
+          "status": 200,
+          "provider": "Relace",
+          "prompt": 13658,
+          "cached": 0,
+          "cost": 0.0007021
+        },
+        {
+          "ms": 635,
+          "status": 200,
+          "provider": "Relace",
+          "prompt": 13658,
+          "cached": 0,
+          "cost": 0.0007021
+        },
+        {
+          "ms": 1124,
+          "status": 200,
+          "provider": "Relace",
+          "prompt": 13658,
+          "cached": 0,
+          "cost": 0.0007021
+        },
+        {
+          "ms": 1857,
+          "status": 200,
+          "provider": "Relace",
+          "prompt": 13658,
+          "cached": 0,
+          "cost": 0.0007021
+        },
+        {
+          "ms": 1824,
+          "status": 200,
+          "provider": "Relace",
+          "prompt": 13658,
+          "cached": 0,
+          "cost": 0.0007021
+        },
+        {
+          "ms": 1799,
+          "status": 200,
+          "provider": "Relace",
+          "prompt": 13658,
+          "cached": 0,
+          "cost": 0.0007021
+        },
+        {
+          "ms": 1116,
+          "status": 200,
+          "provider": "Relace",
+          "prompt": 13658,
+          "cached": 0,
+          "cost": 0.0007021
+        },
+        {
+          "ms": 1801,
+          "status": 200,
+          "provider": "Relace",
+          "prompt": 13658,
+          "cached": 2304,
+          "cost": 0.00063298
+        }
+      ],
+      "warm": {
+        "ms": 2490,
+        "status": 200,
+        "provider": "Relace",
+        "prompt": 13657,
+        "cached": 0,
+        "cost": 0.00070205
+      },
+      "fanned": [
+        {
+          "ms": 918,
+          "status": 200,
+          "provider": "Relace",
+          "prompt": 13658,
+          "cached": 0,
+          "cost": 0.0007021
+        },
+        {
+          "ms": 848,
+          "status": 200,
+          "provider": "Relace",
+          "prompt": 13658,
+          "cached": 0,
+          "cost": 0.0007021
+        },
+        {
+          "ms": 1357,
+          "status": 200,
+          "provider": "Relace",
+          "prompt": 13658,
+          "cached": 0,
+          "cost": 0.0007021
+        },
+        {
+          "ms": 1372,
+          "status": 200,
+          "provider": "Relace",
+          "prompt": 13658,
+          "cached": 0,
+          "cost": 0.0007021
+        },
+        {
+          "ms": 866,
+          "status": 200,
+          "provider": "Relace",
+          "prompt": 13658,
+          "cached": 0,
+          "cost": 0.0007021
+        },
+        {
+          "ms": 1434,
+          "status": 200,
+          "provider": "Relace",
+          "prompt": 13658,
+          "cached": 0,
+          "cost": 0.0007021
+        },
+        {
+          "ms": 837,
+          "status": 200,
+          "provider": "Relace",
+          "prompt": 13658,
+          "cached": 0,
+          "cost": 0.0007021
+        },
+        {
+          "ms": 1344,
+          "status": 200,
+          "provider": "Relace",
+          "prompt": 13658,
+          "cached": 13312,
+          "cost": 0.00030274
+        }
+      ]
+    },
+    {
+      "tag": "decart/fp4",
+      "burst": [
+        {
+          "ms": 4061,
+          "status": 200,
+          "provider": "Decart",
+          "prompt": 13661,
+          "cached": 0,
+          "cost": 0.00123237
+        },
+        {
+          "ms": 4218,
+          "status": 200,
+          "provider": "Decart",
+          "prompt": 13661,
+          "cached": 0,
+          "cost": 0.00123237
+        },
+        {
+          "ms": 4217,
+          "status": 200,
+          "provider": "Decart",
+          "prompt": 13661,
+          "cached": 2304,
+          "cost": 0.001066482
+        },
+        {
+          "ms": 2840,
+          "status": 200,
+          "provider": "Decart",
+          "prompt": 13661,
+          "cached": 0,
+          "cost": 0.00123237
+        },
+        {
+          "ms": 3957,
+          "status": 200,
+          "provider": "Decart",
+          "prompt": 13661,
+          "cached": 6656,
+          "cost": 0.000753138
+        },
+        {
+          "ms": 3634,
+          "status": 200,
+          "provider": "Decart",
+          "prompt": 13661,
+          "cached": 13568,
+          "cost": 0.000255474
+        },
+        {
+          "ms": 3432,
+          "status": 200,
+          "provider": "Decart",
+          "prompt": 13661,
+          "cached": 3328,
+          "cost": 0.000992754
+        },
+        {
+          "ms": 3328,
+          "status": 200,
+          "provider": "Decart",
+          "prompt": 13661,
+          "cached": 6656,
+          "cost": 0.000753138
+        }
+      ],
+      "warm": {
+        "ms": 1012,
+        "status": 200,
+        "provider": "Decart",
+        "prompt": 13660,
+        "cached": 0,
+        "cost": 0.00123228
+      },
+      "fanned": [
+        {
+          "ms": 1046,
+          "status": 200,
+          "provider": "Decart",
+          "prompt": 13661,
+          "cached": 13568,
+          "cost": 0.000255474
+        },
+        {
+          "ms": 829,
+          "status": 200,
+          "provider": "Decart",
+          "prompt": 13661,
+          "cached": 13568,
+          "cost": 0.000255474
+        },
+        {
+          "ms": 1187,
+          "status": 200,
+          "provider": "Decart",
+          "prompt": 13661,
+          "cached": 13568,
+          "cost": 0.000255474
+        },
+        {
+          "ms": 904,
+          "status": 200,
+          "provider": "Decart",
+          "prompt": 13661,
+          "cached": 13568,
+          "cost": 0.000255474
+        },
+        {
+          "ms": 1104,
+          "status": 200,
+          "provider": "Decart",
+          "prompt": 13661,
+          "cached": 13568,
+          "cost": 0.000255474
+        },
+        {
+          "ms": 1061,
+          "status": 200,
+          "provider": "Decart",
+          "prompt": 13661,
+          "cached": 13568,
+          "cost": 0.000255474
+        },
+        {
+          "ms": 1014,
+          "status": 200,
+          "provider": "Decart",
+          "prompt": 13661,
+          "cached": 13568,
+          "cost": 0.000255474
+        },
+        {
+          "ms": 807,
+          "status": 200,
+          "provider": "Decart",
+          "prompt": 13661,
+          "cached": 13568,
+          "cost": 0.000255474
+        }
+      ]
+    },
+    {
+      "tag": "inference-net/fp8",
+      "burst": [
+        {
+          "ms": 1496,
+          "status": 200,
+          "provider": "InferenceNet",
+          "prompt": 13662,
+          "cached": 4096,
+          "cost": 0.00153523
+        },
+        {
+          "ms": 1859,
+          "status": 200,
+          "provider": "InferenceNet",
+          "prompt": 13662,
+          "cached": 13568,
+          "cost": 0.00049331
+        },
+        {
+          "ms": 1495,
+          "status": 200,
+          "provider": "InferenceNet",
+          "prompt": 13662,
+          "cached": 13568,
+          "cost": 0.00049331
+        },
+        {
+          "ms": 1489,
+          "status": 200,
+          "provider": "InferenceNet",
+          "prompt": 13662,
+          "cached": 13568,
+          "cost": 0.00049331
+        },
+        {
+          "ms": 1525,
+          "status": 200,
+          "provider": "InferenceNet",
+          "prompt": 13662,
+          "cached": 13568,
+          "cost": 0.00049331
+        },
+        {
+          "ms": 1488,
+          "status": 200,
+          "provider": "InferenceNet",
+          "prompt": 13662,
+          "cached": 0,
+          "cost": 0.00198579
+        },
+        {
+          "ms": 1422,
+          "status": 200,
+          "provider": "InferenceNet",
+          "prompt": 13662,
+          "cached": 13568,
+          "cost": 0.00049331
+        },
+        {
+          "ms": 1437,
+          "status": 200,
+          "provider": "InferenceNet",
+          "prompt": 13662,
+          "cached": 13568,
+          "cost": 0.00049331
+        }
+      ],
+      "warm": {
+        "ms": 821,
+        "status": 200,
+        "provider": "InferenceNet",
+        "prompt": 13661,
+        "cached": 0,
+        "cost": 0.001985645
+      },
+      "fanned": [
+        {
+          "ms": 576,
+          "status": 200,
+          "provider": "InferenceNet",
+          "prompt": 13662,
+          "cached": 13568,
+          "cost": 0.00049331
+        },
+        {
+          "ms": 499,
+          "status": 200,
+          "provider": "InferenceNet",
+          "prompt": 13662,
+          "cached": 13568,
+          "cost": 0.00049331
+        },
+        {
+          "ms": 425,
+          "status": 200,
+          "provider": "InferenceNet",
+          "prompt": 13662,
+          "cached": 13568,
+          "cost": 0.00049331
+        },
+        {
+          "ms": 594,
+          "status": 200,
+          "provider": "InferenceNet",
+          "prompt": 13662,
+          "cached": 13568,
+          "cost": 0.00049331
+        },
+        {
+          "ms": 1167,
+          "status": 200,
+          "provider": "InferenceNet",
+          "prompt": 13662,
+          "cached": 13568,
+          "cost": 0.00049331
+        },
+        {
+          "ms": 595,
+          "status": 200,
+          "provider": "InferenceNet",
+          "prompt": 13662,
+          "cached": 13568,
+          "cost": 0.00049331
+        },
+        {
+          "ms": 536,
+          "status": 200,
+          "provider": "InferenceNet",
+          "prompt": 13662,
+          "cached": 13568,
+          "cost": 0.00049331
+        },
+        {
+          "ms": 1523,
+          "status": 200,
+          "provider": "InferenceNet",
+          "prompt": 13662,
+          "cached": 13568,
+          "cost": 0.00049331
+        }
+      ]
+    },
+    {
+      "tag": "ionstream",
+      "burst": [
+        {
+          "ms": 1705,
+          "status": 200,
+          "provider": "Ionstream",
+          "prompt": 13658,
+          "cached": 0,
+          "cost": 0.0024522556
+        },
+        {
+          "ms": 1734,
+          "status": 200,
+          "provider": "Ionstream",
+          "prompt": 13658,
+          "cached": 0,
+          "cost": 0.0024522556
+        },
+        {
+          "ms": 1926,
+          "status": 200,
+          "provider": "Ionstream",
+          "prompt": 13658,
+          "cached": 8192,
+          "cost": 0.0010374972
+        },
+        {
+          "ms": 1728,
+          "status": 200,
+          "provider": "Ionstream",
+          "prompt": 13658,
+          "cached": 0,
+          "cost": 0.0024522556
+        },
+        {
+          "ms": 4850,
+          "status": 200,
+          "provider": "Ionstream",
+          "prompt": 13658,
+          "cached": 13568,
+          "cost": 0.000109062
+        },
+        {
+          "ms": 1291,
+          "status": 200,
+          "provider": "Ionstream",
+          "prompt": 13658,
+          "cached": 0,
+          "cost": 0.0024522556
+        },
+        {
+          "ms": 1706,
+          "status": 200,
+          "provider": "Ionstream",
+          "prompt": 13658,
+          "cached": 0,
+          "cost": 0.0024522556
+        },
+        {
+          "ms": 1708,
+          "status": 200,
+          "provider": "Ionstream",
+          "prompt": 13658,
+          "cached": 0,
+          "cost": 0.0024522556
+        }
+      ],
+      "warm": {
+        "ms": 769,
+        "status": 200,
+        "provider": "Ionstream",
+        "prompt": 13657,
+        "cached": 0,
+        "cost": 0.0024520774
+      },
+      "fanned": [
+        {
+          "ms": 337,
+          "status": 200,
+          "provider": "Ionstream",
+          "prompt": 13658,
+          "cached": 13568,
+          "cost": 0.000109062
+        },
+        {
+          "ms": 581,
+          "status": 200,
+          "provider": "Ionstream",
+          "prompt": 13658,
+          "cached": 13568,
+          "cost": 0.000109062
+        },
+        {
+          "ms": 570,
+          "status": 200,
+          "provider": "Ionstream",
+          "prompt": 13658,
+          "cached": 13568,
+          "cost": 0.000109062
+        },
+        {
+          "ms": 564,
+          "status": 200,
+          "provider": "Ionstream",
+          "prompt": 13658,
+          "cached": 13568,
+          "cost": 0.000109062
+        },
+        {
+          "ms": 543,
+          "status": 200,
+          "provider": "Ionstream",
+          "prompt": 13658,
+          "cached": 13568,
+          "cost": 0.000109062
+        },
+        {
+          "ms": 564,
+          "status": 200,
+          "provider": "Ionstream",
+          "prompt": 13658,
+          "cached": 13568,
+          "cost": 0.000109062
+        },
+        {
+          "ms": 569,
+          "status": 200,
+          "provider": "Ionstream",
+          "prompt": 13658,
+          "cached": 13568,
+          "cost": 0.000109062
+        },
+        {
+          "ms": 569,
+          "status": 200,
+          "provider": "Ionstream",
+          "prompt": 13658,
+          "cached": 13568,
+          "cost": 0.000109062
+        }
+      ]
+    },
+    {
+      "tag": "digitalocean",
+      "burst": [
+        {
+          "ms": 871,
+          "status": 200,
+          "provider": "DigitalOcean",
+          "prompt": 13660,
+          "cached": 0,
+          "cost": 0.00247032
+        },
+        {
+          "ms": 912,
+          "status": 200,
+          "provider": "DigitalOcean",
+          "prompt": 13660,
+          "cached": 13568,
+          "cost": 0.000109488
+        },
+        {
+          "ms": 947,
+          "status": 200,
+          "provider": "DigitalOcean",
+          "prompt": 13660,
+          "cached": 13568,
+          "cost": 0.000109488
+        },
+        {
+          "ms": 902,
+          "status": 200,
+          "provider": "DigitalOcean",
+          "prompt": 13660,
+          "cached": 13568,
+          "cost": 0.000109488
+        },
+        {
+          "ms": 932,
+          "status": 200,
+          "provider": "DigitalOcean",
+          "prompt": 13660,
+          "cached": 13568,
+          "cost": 0.000109488
+        },
+        {
+          "ms": 919,
+          "status": 200,
+          "provider": "DigitalOcean",
+          "prompt": 13660,
+          "cached": 13568,
+          "cost": 0.000109488
+        },
+        {
+          "ms": 1534,
+          "status": 200,
+          "provider": "DigitalOcean",
+          "prompt": 13660,
+          "cached": 13568,
+          "cost": 0.000109488
+        },
+        {
+          "ms": 900,
+          "status": 200,
+          "provider": "DigitalOcean",
+          "prompt": 13660,
+          "cached": 13568,
+          "cost": 0.000109488
+        }
+      ],
+      "warm": {
+        "ms": 614,
+        "status": 200,
+        "provider": "DigitalOcean",
+        "prompt": 13659,
+        "cached": 0,
+        "cost": 0.00247014
+      },
+      "fanned": [
+        {
+          "ms": 410,
+          "status": 200,
+          "provider": "DigitalOcean",
+          "prompt": 13660,
+          "cached": 13568,
+          "cost": 0.000109488
+        },
+        {
+          "ms": 391,
+          "status": 200,
+          "provider": "DigitalOcean",
+          "prompt": 13660,
+          "cached": 13568,
+          "cost": 0.000109488
+        },
+        {
+          "ms": 355,
+          "status": 200,
+          "provider": "DigitalOcean",
+          "prompt": 13660,
+          "cached": 13568,
+          "cost": 0.000109488
+        },
+        {
+          "ms": 643,
+          "status": 200,
+          "provider": "DigitalOcean",
+          "prompt": 13660,
+          "cached": 13568,
+          "cost": 0.000109488
+        },
+        {
+          "ms": 715,
+          "status": 200,
+          "provider": "DigitalOcean",
+          "prompt": 13660,
+          "cached": 13568,
+          "cost": 0.000109488
+        },
+        {
+          "ms": 396,
+          "status": 200,
+          "provider": "DigitalOcean",
+          "prompt": 13660,
+          "cached": 13568,
+          "cost": 0.000109488
+        },
+        {
+          "ms": 310,
+          "status": 200,
+          "provider": "DigitalOcean",
+          "prompt": 13660,
+          "cached": 13568,
+          "cost": 0.000109488
+        },
+        {
+          "ms": 761,
+          "status": 200,
+          "provider": "DigitalOcean",
+          "prompt": 13660,
+          "cached": 13568,
+          "cost": 0.000109488
+        }
+      ]
+    }
+  ]
+}

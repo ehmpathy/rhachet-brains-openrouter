@@ -13,6 +13,7 @@ const genVerdict = (input: {
     supportedParameters: [],
     pricePromptUsdPerToken: 0.00000003,
     priceCompletionUsdPerToken: 0.0000005,
+    priceCacheReadUsdPerToken: null,
     throughputTps: input.tps ?? 80,
     maxCompletionTokens: null,
     zdr: true,

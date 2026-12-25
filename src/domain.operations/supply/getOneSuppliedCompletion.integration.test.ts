@@ -183,6 +183,7 @@ const genEndpoint = (input: {
   pricePromptUsdPerToken: input.pricePerMillion / 1e6,
   priceCompletionUsdPerToken: input.pricePerMillion / 1e6,
   throughputTps: 90,
+  priceCacheReadUsdPerToken: null,
   maxCompletionTokens: null,
   zdr: true,
 });
@@ -204,6 +205,11 @@ const genSdkFake = () => ({
   ],
   delForModel: async () => undefined,
   getAllJsonIgnoredTags: async () => [],
+  // the cache records: none served, none flagged — these suites prove the walk, not the observer
+  getAllCacheFlaggedTags: async () => [],
+  getOneServedAt: async () => null,
+  setOneServedAt: async () => undefined,
+  setOneCacheEvidenceAdded: async () => ({ flagged: false }),
   setJsonIgnoredTag: async () => undefined,
 });
 

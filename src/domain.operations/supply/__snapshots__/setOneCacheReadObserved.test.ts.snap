@@ -1,0 +1,57 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`setOneCacheReadObserved given: [case2] a head served on a host before each ask was sent, the flag journey when: [t0] two warm misses then: the reply that wrote the flag matches snapshot 1`] = `
+{
+  "family": "fam_0123456789abcdef0123456789abcdef",
+  "flagged": "relace",
+  "hit": 0,
+  "recorded": true,
+  "tokens": {
+    "cached": 0,
+    "prompt": 13600,
+  },
+  "warm": true,
+}
+`;
+
+exports[`setOneCacheReadObserved given: [case4] a warm read when: [t0] the host reads the head then: the report a caller reads on a cache read matches snapshot 1`] = `
+{
+  "family": "fam_0123456789abcdef0123456789abcdef",
+  "flagged": null,
+  "hit": 1,
+  "recorded": true,
+  "tokens": {
+    "cached": 13568,
+    "prompt": 13600,
+  },
+  "warm": true,
+}
+`;
+
+exports[`setOneCacheReadObserved given: [case5] a disk that cannot hold the records when: [t0] the disk is full then: the report a caller reads on a disk fault matches snapshot 1`] = `
+{
+  "family": "fam_0123456789abcdef0123456789abcdef",
+  "flagged": null,
+  "hit": 0,
+  "recorded": false,
+  "tokens": {
+    "cached": 0,
+    "prompt": 13600,
+  },
+  "warm": false,
+}
+`;
+
+exports[`setOneCacheReadObserved given: [case5] a disk that cannot hold the records when: [t0] the records lost every race then: the report a caller reads on a disk fault matches snapshot 1`] = `
+{
+  "family": "fam_0123456789abcdef0123456789abcdef",
+  "flagged": null,
+  "hit": 0,
+  "recorded": false,
+  "tokens": {
+    "cached": 0,
+    "prompt": 13600,
+  },
+  "warm": false,
+}
+`;

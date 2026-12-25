@@ -227,6 +227,7 @@ const genEndpoint = (input: { tag: string }): OpenRouterEndpoint => ({
   pricePromptUsdPerToken: 0.00000003,
   priceCompletionUsdPerToken: 0.0000005,
   throughputTps: 120,
+  priceCacheReadUsdPerToken: null,
   maxCompletionTokens: null,
   zdr: true,
 });
@@ -239,6 +240,7 @@ const FILTERS: SupplyFilters = {
   privacy: 'full',
   priceMaxUsdPerMillion: null,
   sort: null,
+  cache: false,
 };
 
 const MODEL = 'deepseek/deepseek-v4.1-flash';

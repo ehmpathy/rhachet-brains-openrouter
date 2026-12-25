@@ -16,6 +16,7 @@ export type SupplyFilters = {
   privacy: 'full' | null;
   priceMaxUsdPerMillion: number | null;
   sort: SupplySort | null; // the order hosts are tried in; null = cheapest input first
+  cache: boolean; // admit only a host that lists a cache read below its input rate, unflagged
 };
 
 export const SUPPLY_PRECISIONS = [
@@ -42,6 +43,7 @@ const FILTER_KEYS = [
   'privacy',
   'price.max',
   'sort',
+  'cache',
 ] as const;
 
 /**
@@ -68,6 +70,7 @@ export const SUPPLY_FILTERS_NONE: SupplyFilters = {
   privacy: null,
   priceMaxUsdPerMillion: null,
   sort: null,
+  cache: false,
 };
 
 const VALID_WORDS = [
@@ -78,6 +81,7 @@ const VALID_WORDS = [
   'privacy=full',
   'price.max={N}usd/M',
   `sort=${SUPPLY_SORTS.join('|')}   (latency: only without floor)`,
+  'cache   (no value: hosts that list a cache read)',
 ];
 
 /**
@@ -192,6 +196,9 @@ export const asSupplyFilters = (input: { segment: string }): SupplyFilters => {
       return failOnWord({ word, why: 'unknown word' });
 
     if (key === 'floor' && value === undefined) return { ...acc, floor: true };
+    if (key === 'cache' && value === undefined) return { ...acc, cache: true };
+    if (key === 'cache')
+      return failOnWord({ word, why: "'cache' takes no value" });
     if (value === undefined || value === '')
       return failOnWord({ word, why: 'absent value' });
 

@@ -11,6 +11,7 @@ valid words, joined by '&' in any order:
   - privacy=full
   - price.max={N}usd/M
   - sort=price|throughput|latency   (latency: only without floor)
+  - cache   (no value: hosts that list a cache read)
 
 {
   "word": "floor&"
@@ -28,6 +29,7 @@ valid words, joined by '&' in any order:
   - privacy=full
   - price.max={N}usd/M
   - sort=price|throughput|latency   (latency: only without floor)
+  - cache   (no value: hosts that list a cache read)
 
 {
   "word": "fast"
@@ -45,6 +47,7 @@ valid words, joined by '&' in any order:
   - privacy=full
   - price.max={N}usd/M
   - sort=price|throughput|latency   (latency: only without floor)
+  - cache   (no value: hosts that list a cache read)
 
 {
   "word": "cheap"

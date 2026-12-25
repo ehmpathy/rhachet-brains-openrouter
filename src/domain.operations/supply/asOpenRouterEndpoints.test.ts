@@ -10,12 +10,19 @@ import { asOpenRouterEndpoints } from './asOpenRouterEndpoints';
 const genRawEndpoint = (input: {
   throughput: unknown;
   tag?: string | null;
+  cacheRead?: unknown;
 }) => ({
   provider_name: 'DeepInfra',
   tag: input.tag === undefined ? 'deepinfra/fp8' : input.tag,
   quantization: 'fp8',
   supported_parameters: ['tools', 'response_format'],
-  pricing: { prompt: '0.00000027', completion: '0.0000011' },
+  pricing: {
+    prompt: '0.00000027',
+    completion: '0.0000011',
+    ...(input.cacheRead === undefined
+      ? {}
+      : { input_cache_read: input.cacheRead }),
+  },
   throughput_last_30m: input.throughput,
 });
 
@@ -61,6 +68,7 @@ describe('asOpenRouterEndpoints', () => {
       supportedParameters: ['tools', 'response_format'],
       pricePromptUsdPerToken: 0.00000027,
       priceCompletionUsdPerToken: 0.0000011,
+      priceCacheReadUsdPerToken: null,
       throughputTps: 88,
       maxCompletionTokens: null,
     });
@@ -82,6 +90,57 @@ describe('asOpenRouterEndpoints', () => {
     });
     expect(listed?.maxCompletionTokens).toEqual(384_000);
   });
+
+  const CACHE_READ_CASES = [
+    {
+      description: 'a listed cache read casts to a rate per token',
+      given: { cacheRead: '0.00000001' },
+      expect: { priceCacheReadUsdPerToken: 0.00000001 },
+    },
+    {
+      description:
+        'an absent cache read reads as null, so `cache` fails closed',
+      given: { cacheRead: undefined },
+      expect: { priceCacheReadUsdPerToken: null },
+    },
+    {
+      description: 'a null cache read reads as null',
+      given: { cacheRead: null },
+      expect: { priceCacheReadUsdPerToken: null },
+    },
+    {
+      description:
+        'an empty cache read reads as null, never as a free read of 0',
+      given: { cacheRead: ' ' },
+      expect: { priceCacheReadUsdPerToken: null },
+    },
+    {
+      description: 'a cache read that is not a number reads as null',
+      given: { cacheRead: 'n/a' },
+      expect: { priceCacheReadUsdPerToken: null },
+    },
+  ];
+
+  CACHE_READ_CASES.map((thisCase) =>
+    test(thisCase.description, () => {
+      const [endpoint] = asOpenRouterEndpoints({
+        body: {
+          data: {
+            endpoints: [
+              genRawEndpoint({
+                throughput: 88,
+                cacheRead: thisCase.given.cacheRead,
+              }),
+            ],
+          },
+        },
+        model: 'deepseek/deepseek-v4.1-flash',
+      });
+      expect(endpoint?.priceCacheReadUsdPerToken).toEqual(
+        thisCase.expect.priceCacheReadUsdPerToken,
+      );
+    }),
+  );
 
   test('an endpoint with no tag is tagged by its provider name', () => {
     const [endpoint] = asOpenRouterEndpoints({

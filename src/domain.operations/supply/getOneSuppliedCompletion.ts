@@ -1,9 +1,13 @@
+import { now } from 'iso-time';
 import type OpenAI from 'openai';
 
 import type { OpenRouterReasoning } from '../../domain.objects/OpenRouterReasoning';
 import type { SupplyReport } from '../../domain.objects/SupplyReport';
+import { asEndpointTags } from './asEndpointTags';
+import { asOpenRouterChatRequest } from './asOpenRouterChatRequest';
 import { asRankedReport } from './asRankedReport';
 import { asSupplyFactsFromReply } from './asSupplyFactsFromReply';
+import { asSupplyFamilyKey } from './asSupplyFamilyKey';
 import type { SupplyFilters } from './asSupplyFilters';
 import { asThoughtLevel } from './asThoughtLevel';
 import { asTokensThoughtBudget } from './asTokensThoughtBudget';
@@ -14,7 +18,11 @@ import { getOneReplyDefectError } from './getOneReplyDefectError';
 import { getOneServedEndpoint } from './getOneServedEndpoint';
 import { getOneTokensEstimate } from './getOneTokensEstimate';
 import { HOP_STALL_BOUND } from './HOP_STALL_BOUND';
-import type { SdkOpenRouterEndpoints } from './sdkOpenRouterEndpoints';
+import type {
+  SdkCacheRecords,
+  SdkOpenRouterEndpoints,
+} from './sdkOpenRouterEndpoints';
+import { setOneCacheReadObserved } from './setOneCacheReadObserved';
 
 type ChatRequest = OpenAI.ChatCompletionCreateParamsNonStreaming; // .note = the openai sdk's own type name
 
@@ -24,6 +32,9 @@ type ChatRequest = OpenAI.ChatCompletionCreateParamsNonStreaming; // .note = the
  *        after. a bare slug carries the default supply filters (asAtomTarget),
  *        so openrouter's balancer never picks the host
  *
+ * .note = every ask of a family sends `session_id` = the family key, so in set
+ *         mode openrouter sticks the family to one host (F7, F9); the floor
+ *         rank already lands the family on one host (F14)
  * .note = a reply unfit to read (failed mid-reply, cut off, empty where json is
  *         owed) is refused FIRST. such a reply can carry no `provider`, and the
  *         admit check would misread that as a breach
@@ -50,7 +61,9 @@ export const getOneSuppliedCompletion = async (
       | 'delForModel'
       | 'getAllJsonIgnoredTags'
       | 'setJsonIgnoredTag'
-    >;
+      | 'getAllCacheFlaggedTags'
+    > &
+      SdkCacheRecords;
   },
 ): Promise<{
   response: OpenAI.ChatCompletion;
@@ -58,7 +71,7 @@ export const getOneSuppliedCompletion = async (
   costUsd: number | null; // openrouter's charge; feeds `metrics.cost.cash.total`
 }> => {
   // derive each use of the thought cap from the one value
-  const request: ChatRequest = {
+  const requestReasoned: ChatRequest = {
     ...input.request,
     ...(input.reasoning ? { reasoning: input.reasoning } : {}), // .note = openrouter's field, absent from the sdk's type
   };
@@ -80,9 +93,25 @@ export const getOneSuppliedCompletion = async (
   const tagsJsonIgnored = input.expectsJson
     ? await context.sdkOpenRouterEndpoints.getAllJsonIgnoredTags({
         model: input.model,
-        tags: endpoints.map((endpoint) => endpoint.tag),
+        tags: asEndpointTags({ endpoints }),
       })
     : [];
+
+  // a `cache` ask skips each host this machine flagged for no cache read in the last 7 days
+  const tagsCacheFlagged = input.filters.cache
+    ? await context.sdkOpenRouterEndpoints.getAllCacheFlaggedTags({
+        model: input.model,
+        tags: asEndpointTags({ endpoints }),
+      })
+    : [];
+
+  // name the family, and key every ask of it upstream by the same id
+  const family = asSupplyFamilyKey({
+    model: input.model,
+    request: input.request,
+    secret: input.apiKey,
+  });
+  const request = asOpenRouterChatRequest({ request: requestReasoned, family });
 
   // rank every endpoint by input cost, and keep only the qualified
   const tokensEstimate = getOneTokensEstimate({ request });
@@ -92,9 +121,13 @@ export const getOneSuppliedCompletion = async (
     filters: input.filters,
     paramsRequired,
     tagsJsonIgnored,
+    tagsCacheFlagged,
     tokens: tokensEstimate,
     tokensThoughtBudget,
   });
+
+  // stamp the moment the ask leaves, so a serve that lands while it is in flight never reads as warm
+  const sentAt = now({ precision: 'milli.x10^-3' });
 
   // floor: walk cheapest-first, one endpoint admitted per hop; else admit the whole qualified set at once
   const { response, admitted, attempts } = input.filters.floor
@@ -145,6 +178,12 @@ export const getOneSuppliedCompletion = async (
     generationId: facts.generationId,
   });
 
+  // read what the reply read from cache, warm the head, and flag a host that reads none
+  const cache = await setOneCacheReadObserved(
+    { model: input.model, tag: served.tag, family, response, sentAt },
+    context,
+  );
+
   // report the choice: each promise's toll, and why each cheaper endpoint lost
   return {
     response,
@@ -161,6 +200,7 @@ export const getOneSuppliedCompletion = async (
         funnel,
         ranked: asRankedReport({ verdicts, servedTag: served.tag }),
       },
+      cache,
     },
   };
 };

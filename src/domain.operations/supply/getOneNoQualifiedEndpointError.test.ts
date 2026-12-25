@@ -15,6 +15,7 @@ const genEndpoint = (input: {
   pricePromptUsdPerToken: input.pricePerMillion / 1e6,
   priceCompletionUsdPerToken: input.pricePerMillion / 1e6,
   throughputTps: 90,
+  priceCacheReadUsdPerToken: null,
   maxCompletionTokens: null,
   zdr: false,
 });

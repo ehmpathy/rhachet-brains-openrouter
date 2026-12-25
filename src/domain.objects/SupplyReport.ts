@@ -1,10 +1,11 @@
 import type { FloorAttempt } from './FloorAttempt';
+import type { SupplyCacheReport } from './SupplyCacheReport';
 import type { SupplyChoice } from './SupplyChoice';
 
 /**
  * .what = how openrouter supplied an ask — the record a caller reads as `output.supply`
  * .why = a caller audits the supply after the fact: which provider served, the
- *        generation id openrouter keeps, every hop past a host
+ *        generation id openrouter keeps, every hop past a host, what it read from cache
  *
  * .note = `attempts` lists each endpoint passed over, in order, in both supply
  *         modes; the last row is the serve. a floor walk lists every endpoint it
@@ -19,4 +20,5 @@ export type SupplyReport = {
   generationId: string | null;
   attempts: FloorAttempt[];
   choice: SupplyChoice | null;
+  cache: SupplyCacheReport;
 };

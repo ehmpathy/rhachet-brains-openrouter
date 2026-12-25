@@ -1,7 +1,7 @@
 {
   "statusLine": {
     "type": "command",
-    "command": "node -e \"import('rhachet-roles-bhrain/cli/route').then(m => m.routeStatusLine())\"",
+    "command": "node -e \"import('rhachet-roles-bhrain/cli/route.status.line').then(m => m.routeStatusLine())\"",
     "padding": 0
   },
   "permissions": {
@@ -88,9 +88,11 @@
       "Bash(npx rhachet run --skill get.package.docs filetree --of iso-price)",
       "Bash(npx rhachet run --skill get.package.docs readme --of iso-price)",
       "Bash(npx rhachet run --skill get.package.docs:*)",
+      "Bash(npx rhachet run --skill git.branch.cutover:*)",
       "Bash(npx rhachet run --skill git.branch.rebase begin --mode apply)",
       "Bash(npx rhachet run --skill git.branch.rebase begin)",
       "Bash(npx rhachet run --skill git.branch.rebase:*)",
+      "Bash(npx rhachet run --skill git.branch.uses:*)",
       "Bash(npx rhachet run --skill git.commit.bind get)",
       "Bash(npx rhachet run --skill git.commit.bind:*)",
       "Bash(npx rhachet run --skill git.commit.push:*)",
@@ -99,6 +101,9 @@
       "Bash(npx rhachet run --skill git.commit.sponsor:*)",
       "Bash(npx rhachet run --skill git.commit.uses get)",
       "Bash(npx rhachet run --skill git.commit.uses:*)",
+      "Bash(npx rhachet run --skill git.package.patch:*)",
+      "Bash(npx rhachet run --skill git.release.uses get)",
+      "Bash(npx rhachet run --skill git.release.uses:*)",
       "Bash(npx rhachet run --skill git.release:*)",
       "Bash(npx rhachet run --skill git.repo.get:*)",
       "Bash(npx rhachet run --skill git.repo.test:*)",
@@ -143,6 +148,11 @@
       "Bash(printf '{ old }\\0{ new }' | npx rhachet run --skill sedreplace --old @stdin --new @stdin --glob 'src/**/*.ts')",
       "Bash(printf:*)",
       "Bash(pwd)",
+      "Bash(rhx git.branch.cutover abort)",
+      "Bash(rhx git.branch.cutover begin --from @main --into turtle/wave-report-v2 --pick a1b2c3d --mode apply)",
+      "Bash(rhx git.branch.cutover begin --from @main --into turtle/wave-report-v2 --pick a1b2c3d)",
+      "Bash(rhx git.branch.cutover continue)",
+      "Bash(rhx git.branch.cutover:*)",
       "Bash(rhx git.branch.rebase abort)",
       "Bash(rhx git.branch.rebase begin --mode apply)",
       "Bash(rhx git.branch.rebase begin)",
@@ -152,8 +162,13 @@
       "Bash(rhx git.branch.rebase take --whos theirs pnpm-lock.yaml)",
       "Bash(rhx git.branch.rebase take:*)",
       "Bash(rhx git.branch.rebase:*)",
+      "Bash(rhx git.branch.uses get)",
+      "Bash(rhx git.branch.uses:*)",
       "Bash(rhx git.commit.push:*)",
       "Bash(rhx git.commit.set:*)",
+      "Bash(rhx git.package.patch set --package rhachet --mode apply)",
+      "Bash(rhx git.package.patch set --package rhachet --why '<why>' --upstream https://github.com/ehmpathy/rhachet/issues/1 --mode apply)",
+      "Bash(rhx git.package.patch:*)",
       "Bash(rhx git.release:*)",
       "Bash(rhx git.repo.get files --in ehmpathy/domain-objects)",
       "Bash(rhx git.repo.get files --repos 'ehmpathy/*' --words 'DomainEntity')",
@@ -274,6 +289,13 @@
       "Bash(mv:*)",
       "Bash(npx biome:*)",
       "Bash(npx jest:*)",
+      "Bash(npx rhachet run --skill git.branch.uses -- allow:*)",
+      "Bash(npx rhachet run --skill git.branch.uses -- set:*)",
+      "Bash(npx rhachet run --skill git.branch.uses --global allow:*)",
+      "Bash(npx rhachet run --skill git.branch.uses --org * allow:*)",
+      "Bash(npx rhachet run --skill git.branch.uses --org * del:*)",
+      "Bash(npx rhachet run --skill git.branch.uses allow:*)",
+      "Bash(npx rhachet run --skill git.branch.uses set:*)",
       "Bash(npx rhachet run --skill git.commit.bind -- del:*)",
       "Bash(npx rhachet run --skill git.commit.bind -- set:*)",
       "Bash(npx rhachet run --skill git.commit.bind del:*)",
@@ -289,6 +311,20 @@
       "Bash(npx rhachet run --skill git.commit.uses --org * del:*)",
       "Bash(npx rhachet run --skill git.commit.uses allow:*)",
       "Bash(npx rhachet run --skill git.commit.uses set:*)",
+      "Bash(npx rhachet run --skill git.release.uses -- allow:*)",
+      "Bash(npx rhachet run --skill git.release.uses -- set:*)",
+      "Bash(npx rhachet run --skill git.release.uses --global allow:*)",
+      "Bash(npx rhachet run --skill git.release.uses --org * allow:*)",
+      "Bash(npx rhachet run --skill git.release.uses --org * del:*)",
+      "Bash(npx rhachet run --skill git.release.uses allow:*)",
+      "Bash(npx rhachet run --skill git.release.uses set:*)",
+      "Bash(rhx git.branch.uses -- allow:*)",
+      "Bash(rhx git.branch.uses -- set:*)",
+      "Bash(rhx git.branch.uses --global allow:*)",
+      "Bash(rhx git.branch.uses --org * allow:*)",
+      "Bash(rhx git.branch.uses --org * del:*)",
+      "Bash(rhx git.branch.uses allow:*)",
+      "Bash(rhx git.branch.uses set:*)",
       "Bash(rhx git.commit.bind -- del:*)",
       "Bash(rhx git.commit.bind -- set:*)",
       "Bash(rhx git.commit.bind del:*)",
@@ -304,6 +340,13 @@
       "Bash(rhx git.commit.uses --org * del:*)",
       "Bash(rhx git.commit.uses allow:*)",
       "Bash(rhx git.commit.uses set:*)",
+      "Bash(rhx git.release.uses -- allow:*)",
+      "Bash(rhx git.release.uses -- set:*)",
+      "Bash(rhx git.release.uses --global allow:*)",
+      "Bash(rhx git.release.uses --org * allow:*)",
+      "Bash(rhx git.release.uses --org * del:*)",
+      "Bash(rhx git.release.uses allow:*)",
+      "Bash(rhx git.release.uses set:*)",
       "Bash(sed:*)",
       "Bash(tee:*)",
       "Edit(.branch/.bind/*)",
@@ -325,6 +368,12 @@
         "hooks": [
           {
             "type": "command",
+            "command": "bash ./node_modules/rhachet/bin/hooks.dispatch.sh .claude/hooks.dispatch.manifest SessionStart",
+            "timeout": 65,
+            "author": "rhachet/hooks.dispatch"
+          },
+          {
+            "type": "command",
             "command": "./node_modules/.bin/rhx route.drive --when hook.onBoot",
             "timeout": 25,
             "author": "repo=bhrain/role=driver"
@@ -339,6 +388,12 @@
             "type": "command",
             "command": "bash .agent/repo=ehmpathy/role=mechanic/inits/claude.hooks/sessionstart.notify-permissions.sh",
             "timeout": 10,
+            "author": "repo=ehmpathy/role=mechanic"
+          },
+          {
+            "type": "command",
+            "command": "bash .agent/repo=ehmpathy/role=mechanic/inits/claude.hooks/sessionstart.git-pull-watch.sh",
+            "timeout": 45,
             "author": "repo=ehmpathy/role=mechanic"
           }
         ]
@@ -356,6 +411,17 @@
       }
     ],
     "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ./node_modules/rhachet/bin/hooks.dispatch.sh .claude/hooks.dispatch.manifest PreToolUse",
+            "timeout": 65,
+            "author": "rhachet/hooks.dispatch"
+          }
+        ]
+      },
       {
         "matcher": "Write|Edit",
         "hooks": [
@@ -487,10 +553,35 @@
         ]
       }
     ],
+    "UserPromptSubmit": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ./node_modules/rhachet/bin/hooks.dispatch.sh .claude/hooks.dispatch.manifest UserPromptSubmit",
+            "timeout": 65,
+            "author": "rhachet/hooks.dispatch"
+          },
+          {
+            "type": "command",
+            "command": "bash .agent/repo=ehmpathy/role=mechanic/inits/claude.hooks/userpromptsubmit.git-pull-watch.sh",
+            "timeout": 15,
+            "author": "repo=ehmpathy/role=mechanic"
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "matcher": "*",
         "hooks": [
+          {
+            "type": "command",
+            "command": "bash ./node_modules/rhachet/bin/hooks.dispatch.sh .claude/hooks.dispatch.manifest Stop",
+            "timeout": 65,
+            "author": "rhachet/hooks.dispatch"
+          },
           {
             "type": "command",
             "command": "./node_modules/.bin/rhx route.drive --when hook.onStop",
@@ -499,16 +590,24 @@
           },
           {
             "type": "command",
-            "command": "node -e \"import('rhachet-roles-bhuild').then(m => m.cli.radioTaskHeld())\" -- --when hook.onStop",
+            "command": "node -e \"import('rhachet-roles-bhuild/cli').then(m => m.cli.radioTaskQueue())\" -- get --when hook.onStop",
             "timeout": 10,
             "author": "repo=bhuild/role=dispatcher"
+          },
+          {
+            "type": "command",
+            "command": "node -e \"import('rhachet-roles-bhuild/cli').then(m => m.cli.phoneNotifications())\" -- get --when hook.onStop",
+            "timeout": 30,
+            "author": "repo=bhuild/role=dispatcher"
+          },
+          {
+            "type": "command",
+            "command": "bash .agent/repo=ehmpathy/role=mechanic/inits/claude.hooks/stop.git-package-patch.sh",
+            "timeout": 30,
+            "author": "repo=ehmpathy/role=mechanic"
           }
         ]
       }
     ]
-  },
-  "claudeMdExcludes": [
-    "/home/vlad/.claude/CLAUDE.md",
-    "**/CLAUDE.local.md"
-  ]
+  }
 }

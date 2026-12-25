@@ -8,6 +8,7 @@ const genEndpoint = (input: { tag: string }): OpenRouterEndpoint => ({
   supportedParameters: [],
   pricePromptUsdPerToken: 0.0000001,
   priceCompletionUsdPerToken: 0.0000002,
+  priceCacheReadUsdPerToken: null,
   throughputTps: 60,
   maxCompletionTokens: null,
   zdr: true,

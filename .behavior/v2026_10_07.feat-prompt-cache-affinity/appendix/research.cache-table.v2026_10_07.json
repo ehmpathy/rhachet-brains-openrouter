@@ -1,0 +1,1838 @@
+{
+  "at": "2026-10-07T13:28:21.828Z",
+  "zdrSample": [
+    {
+      "name": "NextBit | google/gemma-3-12b-it",
+      "model_id": "google/gemma-3-12b-it",
+      "model_name": "Google: Gemma 3 12B",
+      "context_length": 131072,
+      "pricing": {
+        "prompt": "0.00000005",
+        "completion": "0.00000015",
+        "discount": 0
+      },
+      "provider_name": "NextBit",
+      "tag": "nextbit/int4",
+      "quantization": "int4",
+      "max_completion_tokens": 117964,
+      "max_prompt_tokens": null,
+      "supported_parameters": [
+        "max_tokens",
+        "temperature",
+        "top_p",
+        "stop",
+        "frequency_penalty",
+        "presence_penalty",
+        "response_format",
+        "structured_outputs",
+        "repetition_penalty",
+        "seed"
+      ],
+      "supports_tool_choice": {
+        "none": true,
+        "auto": true,
+        "required": true,
+        "function": true
+      },
+      "status": 0,
+      "uptime_last_30m": 95.91186252771618,
+      "uptime_last_5m": 98.79032258064517,
+      "uptime_last_1d": 91.87614136856806,
+      "supports_implicit_caching": false,
+      "native_tools": {},
+      "supports_voice_cloning": false,
+      "supports_multiple_audio_references": false,
+      "supports_image_reference": false,
+      "latency_last_30m": {
+        "p50": 568,
+        "p75": 1074,
+        "p90": 1903.1999999999998,
+        "p99": 6173.600000000001
+      },
+      "throughput_last_30m": {
+        "p50": 48,
+        "p75": 59,
+        "p90": 67,
+        "p99": 74
+      },
+      "perf_last_30m_by_workload": {
+        "text_generation": {
+          "latency": {
+            "p50": 568,
+            "p75": 1074,
+            "p90": 1903.1999999999998,
+            "p99": 6173.600000000001
+          },
+          "throughput": {
+            "p50": 48,
+            "p75": 59,
+            "p90": 67,
+            "p99": 74
+          },
+          "request_count": 6929
+        }
+      }
+    },
+    {
+      "name": "Tencent | tencent/hy-image-v3.5-preview-20260922",
+      "model_id": "tencent/hy-image-v3.5-preview",
+      "model_name": "Tencent: Hy Image 3.5 Preview",
+      "context_length": 100000,
+      "pricing": {
+        "prompt": "0",
+        "completion": "0",
+        "image_token": "0.0000016",
+        "image_output": "0.0000016",
+        "discount": 0
+      },
+      "provider_name": "Tencent",
+      "tag": "tencent",
+      "quantization": "unknown",
+      "max_completion_tokens": 90000,
+      "max_prompt_tokens": null,
+      "supported_parameters": [],
+      "supports_tool_choice": {
+        "none": true,
+        "auto": true,
+        "required": true,
+        "function": true
+      },
+      "status": 0,
+      "uptime_last_30m": null,
+      "uptime_last_5m": null,
+      "uptime_last_1d": 100,
+      "supports_implicit_caching": false,
+      "native_tools": {},
+      "supports_voice_cloning": false,
+      "supports_multiple_audio_references": false,
+      "supports_image_reference": false,
+      "latency_last_30m": {
+        "p50": 38008,
+        "p75": 49011,
+        "p90": 73866.8,
+        "p99": 129689.84
+      },
+      "throughput_last_30m": {
+        "p50": 0,
+        "p75": 0,
+        "p90": 0,
+        "p99": 0
+      },
+      "perf_last_30m_by_workload": {
+        "image_generation": {
+          "latency": {
+            "p50": 38008,
+            "p75": 49011,
+            "p90": 73866.8,
+            "p99": 129689.84
+          },
+          "throughput": null,
+          "request_count": 59
+        }
+      }
+    }
+  ],
+  "tables": [
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "rows": [
+        {
+          "tag": "relace",
+          "implicitCache": false,
+          "promptPerM": 0.049999999999999996,
+          "cacheReadPerM": 0.02,
+          "discount": 0,
+          "tpsP50": 85,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "sail-research/fp4",
+          "implicitCache": false,
+          "promptPerM": 0.08,
+          "cacheReadPerM": 0.01,
+          "discount": 0,
+          "tpsP50": 42,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "morph/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.081,
+          "cacheReadPerM": 0.009,
+          "discount": 0,
+          "tpsP50": 20,
+          "zdr": true,
+          "status": -2
+        },
+        {
+          "tag": "decart/fp4",
+          "implicitCache": false,
+          "promptPerM": 0.09,
+          "cacheReadPerM": 0.018,
+          "discount": 0,
+          "tpsP50": 59,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "dekallm",
+          "implicitCache": false,
+          "promptPerM": 0.12,
+          "cacheReadPerM": 0.005,
+          "discount": 0,
+          "tpsP50": 29,
+          "zdr": true,
+          "status": -2
+        },
+        {
+          "tag": "deepinfra/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.14,
+          "cacheReadPerM": 0.004200000000000001,
+          "discount": 0.3,
+          "tpsP50": 41,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "streamlake/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.14100000000000001,
+          "cacheReadPerM": 0.00282,
+          "discount": 0.53,
+          "tpsP50": 74,
+          "zdr": false,
+          "status": 0
+        },
+        {
+          "tag": "atlas-cloud/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.14100000000000001,
+          "cacheReadPerM": 0.0141,
+          "discount": 0,
+          "tpsP50": 115,
+          "zdr": false,
+          "status": 0
+        },
+        {
+          "tag": "inference-net/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.145,
+          "cacheReadPerM": 0.035,
+          "discount": 0,
+          "tpsP50": 97,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "wafer",
+          "implicitCache": false,
+          "promptPerM": 0.145,
+          "cacheReadPerM": 0.059,
+          "discount": 0,
+          "tpsP50": 47,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "deepseek",
+          "implicitCache": true,
+          "promptPerM": 0.15,
+          "cacheReadPerM": 0.003,
+          "discount": 0,
+          "tpsP50": 140.5,
+          "zdr": false,
+          "status": 0
+        },
+        {
+          "tag": "ionstream",
+          "implicitCache": false,
+          "promptPerM": 0.1782,
+          "cacheReadPerM": 0.0055,
+          "discount": 0,
+          "tpsP50": 90,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "digitalocean",
+          "implicitCache": false,
+          "promptPerM": 0.18,
+          "cacheReadPerM": 0.006,
+          "discount": 0,
+          "tpsP50": 133,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "gmicloud/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.18,
+          "cacheReadPerM": 0.0036,
+          "discount": 0.4,
+          "tpsP50": 96,
+          "zdr": false,
+          "status": -2
+        },
+        {
+          "tag": "novita/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.195,
+          "cacheReadPerM": 0.0039000000000000003,
+          "discount": 0.35,
+          "tpsP50": 80,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "coreweave/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.19999999999999998,
+          "cacheReadPerM": 0.03,
+          "discount": 0,
+          "tpsP50": 147,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "phala",
+          "implicitCache": false,
+          "promptPerM": 0.21,
+          "cacheReadPerM": 0.004200000000000001,
+          "discount": 0.3,
+          "tpsP50": 47,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "makora/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.27,
+          "cacheReadPerM": 0.009,
+          "discount": 0,
+          "tpsP50": 168,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "baidu/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.3,
+          "cacheReadPerM": 0.006,
+          "discount": 0,
+          "tpsP50": 139,
+          "zdr": false,
+          "status": 0
+        },
+        {
+          "tag": "baseten/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.3,
+          "cacheReadPerM": 0.007,
+          "discount": 0,
+          "tpsP50": 172,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "alibaba",
+          "implicitCache": false,
+          "promptPerM": 0.3,
+          "cacheReadPerM": 0.03,
+          "discount": 0,
+          "tpsP50": 89,
+          "zdr": false,
+          "status": 0
+        },
+        {
+          "tag": "together",
+          "implicitCache": false,
+          "promptPerM": 0.3,
+          "cacheReadPerM": 0.006,
+          "discount": 0,
+          "tpsP50": 225,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "siliconflow/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.3,
+          "cacheReadPerM": 0.006,
+          "discount": 0,
+          "tpsP50": 103,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "modal",
+          "implicitCache": false,
+          "promptPerM": 0.3,
+          "cacheReadPerM": 0.03,
+          "discount": 0,
+          "tpsP50": 181,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "baseten/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.3,
+          "cacheReadPerM": 0.007,
+          "discount": 0,
+          "tpsP50": 159,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "parasail/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.3,
+          "cacheReadPerM": 0.006,
+          "discount": 0,
+          "tpsP50": 185,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "fireworks",
+          "implicitCache": false,
+          "promptPerM": 0.3,
+          "cacheReadPerM": 0.006,
+          "discount": 0,
+          "tpsP50": 71,
+          "zdr": true,
+          "status": -2
+        },
+        {
+          "tag": "venice/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.3,
+          "cacheReadPerM": 0.0075,
+          "discount": 0,
+          "tpsP50": 138,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "fireworks/us",
+          "implicitCache": false,
+          "promptPerM": 0.44999999999999996,
+          "cacheReadPerM": 0.009,
+          "discount": 0,
+          "tpsP50": 154,
+          "zdr": true,
+          "status": 0
+        }
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro",
+      "rows": [
+        {
+          "tag": "streamlake/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.20879999999999999,
+          "cacheReadPerM": 0.0174,
+          "discount": 0.88,
+          "tpsP50": 33,
+          "zdr": false,
+          "status": 0
+        },
+        {
+          "tag": "parasail/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.44999999999999996,
+          "cacheReadPerM": 0.09999999999999999,
+          "discount": 0,
+          "tpsP50": 44,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "gmicloud/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.9569999999999999,
+          "cacheReadPerM": 0.07975,
+          "discount": 0.45,
+          "tpsP50": 26,
+          "zdr": false,
+          "status": -2
+        },
+        {
+          "tag": "digitalocean",
+          "implicitCache": false,
+          "promptPerM": 1.044,
+          "cacheReadPerM": 0.20879999999999999,
+          "discount": 0,
+          "tpsP50": 34,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "cloudflare",
+          "implicitCache": false,
+          "promptPerM": 1.15,
+          "cacheReadPerM": 0.19999999999999998,
+          "discount": 0,
+          "tpsP50": 33,
+          "zdr": false,
+          "status": -2
+        },
+        {
+          "tag": "reka",
+          "implicitCache": false,
+          "promptPerM": 1.2,
+          "cacheReadPerM": 0.24,
+          "discount": 0.2,
+          "tpsP50": 26,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "deepinfra/fp8",
+          "implicitCache": false,
+          "promptPerM": 1.3,
+          "cacheReadPerM": 0.09999999999999999,
+          "discount": 0,
+          "tpsP50": 50,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "alibaba/fp8",
+          "implicitCache": false,
+          "promptPerM": 1.4160000000000001,
+          "cacheReadPerM": 0.118,
+          "discount": 0,
+          "tpsP50": 50,
+          "zdr": false,
+          "status": 0
+        },
+        {
+          "tag": "siliconflow/fp8",
+          "implicitCache": false,
+          "promptPerM": 1.5016200000000002,
+          "cacheReadPerM": 0.135,
+          "discount": 0,
+          "tpsP50": 34,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "novita/fp8",
+          "implicitCache": false,
+          "promptPerM": 1.5999999999999999,
+          "cacheReadPerM": 0.135,
+          "discount": 0,
+          "tpsP50": 52,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "venice",
+          "implicitCache": false,
+          "promptPerM": 1.6500000000000001,
+          "cacheReadPerM": 0.33,
+          "discount": 0,
+          "tpsP50": 39.5,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "atlas-cloud/fp4",
+          "implicitCache": false,
+          "promptPerM": 1.68,
+          "cacheReadPerM": 0.13,
+          "discount": 0,
+          "tpsP50": 44,
+          "zdr": false,
+          "status": 0
+        },
+        {
+          "tag": "baidu/fp8",
+          "implicitCache": false,
+          "promptPerM": 1.69,
+          "cacheReadPerM": 0.14,
+          "discount": 0,
+          "tpsP50": 60,
+          "zdr": false,
+          "status": 0
+        },
+        {
+          "tag": "azure/us",
+          "implicitCache": true,
+          "promptPerM": 1.91,
+          "cacheReadPerM": 0.16,
+          "discount": 0,
+          "tpsP50": 67,
+          "zdr": true,
+          "status": 0
+        }
+      ]
+    },
+    {
+      "model": "moonshotai/kimi-k3",
+      "rows": [
+        {
+          "tag": "relace/fp4",
+          "implicitCache": false,
+          "promptPerM": 0.61,
+          "cacheReadPerM": 0.44999999999999996,
+          "discount": 0,
+          "tpsP50": 64,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "inference-net/fp4",
+          "implicitCache": false,
+          "promptPerM": 0.62,
+          "cacheReadPerM": 0.43,
+          "discount": 0,
+          "tpsP50": 41,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "sail-research/fp4",
+          "implicitCache": false,
+          "promptPerM": 0.84,
+          "cacheReadPerM": 0.3,
+          "discount": 0,
+          "tpsP50": 66,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "morph/fp8",
+          "implicitCache": false,
+          "promptPerM": 1.088,
+          "cacheReadPerM": 0.27799999999999997,
+          "discount": 0,
+          "tpsP50": 48,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "wafer",
+          "implicitCache": false,
+          "promptPerM": 1.15,
+          "cacheReadPerM": 0.44999999999999996,
+          "discount": 0,
+          "tpsP50": 40,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "akashml/fp4",
+          "implicitCache": false,
+          "promptPerM": 1.2,
+          "cacheReadPerM": 1.2,
+          "discount": 0,
+          "tpsP50": 57,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "makora",
+          "implicitCache": false,
+          "promptPerM": 1.53,
+          "cacheReadPerM": 0.204,
+          "discount": 0,
+          "tpsP50": 33,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "phala",
+          "implicitCache": false,
+          "promptPerM": 1.95,
+          "cacheReadPerM": 0.195,
+          "discount": 0.35,
+          "tpsP50": 36,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "decart/mxfp4",
+          "implicitCache": false,
+          "promptPerM": 2.52,
+          "cacheReadPerM": 0.252,
+          "discount": 0.16,
+          "tpsP50": 38,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "digitalocean",
+          "implicitCache": false,
+          "promptPerM": 2.5500000000000003,
+          "cacheReadPerM": 0.255,
+          "discount": 0,
+          "tpsP50": 35,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "parasail/fp4",
+          "implicitCache": false,
+          "promptPerM": 2.6,
+          "cacheReadPerM": 0.26,
+          "discount": 0,
+          "tpsP50": 46,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "together",
+          "implicitCache": false,
+          "promptPerM": 2.7,
+          "cacheReadPerM": 0.27,
+          "discount": 0,
+          "tpsP50": 43,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "wafer/us",
+          "implicitCache": false,
+          "promptPerM": 2.8,
+          "cacheReadPerM": 0.3,
+          "discount": 0,
+          "tpsP50": 43,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "deepinfra/mxfp4",
+          "implicitCache": false,
+          "promptPerM": 2.8499999999999996,
+          "cacheReadPerM": 0.28500000000000003,
+          "discount": 0,
+          "tpsP50": 49,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "amazon-bedrock/us-east-2",
+          "implicitCache": false,
+          "promptPerM": 3,
+          "cacheReadPerM": 0.3,
+          "discount": 0,
+          "tpsP50": 66,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "chutes/mxfp4",
+          "implicitCache": false,
+          "promptPerM": 3,
+          "cacheReadPerM": 0.3,
+          "discount": 0,
+          "tpsP50": 22,
+          "zdr": false,
+          "status": 0
+        },
+        {
+          "tag": "modal/mxfp4",
+          "implicitCache": false,
+          "promptPerM": 3,
+          "cacheReadPerM": 0.3,
+          "discount": 0,
+          "tpsP50": 48,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "fireworks",
+          "implicitCache": false,
+          "promptPerM": 3,
+          "cacheReadPerM": 0.3,
+          "discount": 0,
+          "tpsP50": 28,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "baseten/fp8",
+          "implicitCache": false,
+          "promptPerM": 3,
+          "cacheReadPerM": 0.3,
+          "discount": 0,
+          "tpsP50": 32,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "moonshotai/mxfp4",
+          "implicitCache": false,
+          "promptPerM": 3,
+          "cacheReadPerM": 0.3,
+          "discount": 0,
+          "tpsP50": 20,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "alibaba",
+          "implicitCache": false,
+          "promptPerM": 3.45,
+          "cacheReadPerM": 0.345,
+          "discount": 0,
+          "tpsP50": 36,
+          "zdr": false,
+          "status": 0
+        },
+        {
+          "tag": "inference-net/fast",
+          "implicitCache": false,
+          "promptPerM": 3.5,
+          "cacheReadPerM": 0.44999999999999996,
+          "discount": 0,
+          "tpsP50": 74,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "fireworks/us",
+          "implicitCache": false,
+          "promptPerM": 4.5,
+          "cacheReadPerM": 0.44999999999999996,
+          "discount": 0,
+          "tpsP50": 51,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "fireworks/fast",
+          "implicitCache": false,
+          "promptPerM": 4.5,
+          "cacheReadPerM": 0.44999999999999996,
+          "discount": 0,
+          "tpsP50": 102,
+          "zdr": true,
+          "status": 0
+        }
+      ]
+    },
+    {
+      "model": "z-ai/glm-5.3",
+      "rows": [
+        {
+          "tag": "relace",
+          "implicitCache": false,
+          "promptPerM": 0.063,
+          "cacheReadPerM": 0.0585,
+          "discount": 0,
+          "tpsP50": 76,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "wafer/us",
+          "implicitCache": false,
+          "promptPerM": 0.07,
+          "cacheReadPerM": 0.065,
+          "discount": 0,
+          "tpsP50": 80,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "morph/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.071,
+          "cacheReadPerM": 0.108,
+          "discount": 0,
+          "tpsP50": 40,
+          "zdr": true,
+          "status": -2
+        },
+        {
+          "tag": "makora/fp4",
+          "implicitCache": false,
+          "promptPerM": 0.14,
+          "cacheReadPerM": 0.09999999999999999,
+          "discount": 0,
+          "tpsP50": 85,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "wafer",
+          "implicitCache": false,
+          "promptPerM": 0.16999999999999998,
+          "cacheReadPerM": 0.16,
+          "discount": 0,
+          "tpsP50": 84,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "inference-net/fp4",
+          "implicitCache": false,
+          "promptPerM": 0.18,
+          "cacheReadPerM": 0.08,
+          "discount": 0,
+          "tpsP50": 88,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "akashml/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.19,
+          "cacheReadPerM": 0.19,
+          "discount": 0,
+          "tpsP50": 96,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "sail-research/us",
+          "implicitCache": false,
+          "promptPerM": 0.19999999999999998,
+          "cacheReadPerM": 0.15,
+          "discount": 0,
+          "tpsP50": 74,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "sail-research/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.19999999999999998,
+          "cacheReadPerM": 0.15,
+          "discount": 0,
+          "tpsP50": 64,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "reka",
+          "implicitCache": false,
+          "promptPerM": 0.19999999999999998,
+          "cacheReadPerM": 0.15,
+          "discount": 0,
+          "tpsP50": 20,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "novita/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.42,
+          "cacheReadPerM": 0.078,
+          "discount": 0.7,
+          "tpsP50": 35,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "deepinfra/fp4",
+          "implicitCache": false,
+          "promptPerM": 0.5625,
+          "cacheReadPerM": 0.125,
+          "discount": 0.375,
+          "tpsP50": 50,
+          "zdr": true,
+          "status": -2
+        },
+        {
+          "tag": "inceptron/fp4",
+          "implicitCache": false,
+          "promptPerM": 0.6,
+          "cacheReadPerM": 0.19999999999999998,
+          "discount": 0,
+          "tpsP50": 59,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "siliconflow/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.7,
+          "cacheReadPerM": 0.13,
+          "discount": 0.5,
+          "tpsP50": 79,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "phala",
+          "implicitCache": false,
+          "promptPerM": 0.84,
+          "cacheReadPerM": 0.156,
+          "discount": 0.4,
+          "tpsP50": 43,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "digitalocean",
+          "implicitCache": false,
+          "promptPerM": 0.9099999999999999,
+          "cacheReadPerM": 0.16899999999999998,
+          "discount": 0,
+          "tpsP50": 50,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "gmicloud/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.98,
+          "cacheReadPerM": 0.182,
+          "discount": 0.3,
+          "tpsP50": 26,
+          "zdr": false,
+          "status": 0
+        },
+        {
+          "tag": "alibaba",
+          "implicitCache": false,
+          "promptPerM": 1.19,
+          "cacheReadPerM": 0.238,
+          "discount": 0,
+          "tpsP50": 60,
+          "zdr": false,
+          "status": 0
+        },
+        {
+          "tag": "decart/fp4",
+          "implicitCache": false,
+          "promptPerM": 1.19,
+          "cacheReadPerM": 0.1955,
+          "discount": 0.15,
+          "tpsP50": 126,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "friendli",
+          "implicitCache": false,
+          "promptPerM": 1.26,
+          "cacheReadPerM": 0.234,
+          "discount": 0.1,
+          "tpsP50": 99.5,
+          "zdr": false,
+          "status": 0
+        },
+        {
+          "tag": "mistral/zdr",
+          "implicitCache": false,
+          "promptPerM": 1.4,
+          "cacheReadPerM": 0.14,
+          "discount": 0,
+          "tpsP50": 118.5,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "baidu/fp8",
+          "implicitCache": false,
+          "promptPerM": 1.4,
+          "cacheReadPerM": 0.26,
+          "discount": 0,
+          "tpsP50": 84,
+          "zdr": false,
+          "status": 0
+        },
+        {
+          "tag": "baseten/fp4",
+          "implicitCache": false,
+          "promptPerM": 1.4,
+          "cacheReadPerM": 0.14,
+          "discount": 0,
+          "tpsP50": 83,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "mistral/nvfp4",
+          "implicitCache": false,
+          "promptPerM": 1.4,
+          "cacheReadPerM": 0.14,
+          "discount": 0,
+          "tpsP50": 153,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "nebius/fp4",
+          "implicitCache": false,
+          "promptPerM": 1.4,
+          "cacheReadPerM": null,
+          "discount": 0,
+          "tpsP50": 182,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "crusoe/fp4",
+          "implicitCache": false,
+          "promptPerM": 1.4,
+          "cacheReadPerM": 0.26,
+          "discount": 0,
+          "tpsP50": 146,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "primeintellect",
+          "implicitCache": false,
+          "promptPerM": 1.4,
+          "cacheReadPerM": 0.26,
+          "discount": 0,
+          "tpsP50": 115,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "venice",
+          "implicitCache": false,
+          "promptPerM": 1.4,
+          "cacheReadPerM": 0.26,
+          "discount": 0.2,
+          "tpsP50": 57,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "together",
+          "implicitCache": false,
+          "promptPerM": 1.4,
+          "cacheReadPerM": 0.26,
+          "discount": 0,
+          "tpsP50": 101,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "parasail/fp8",
+          "implicitCache": false,
+          "promptPerM": 1.4,
+          "cacheReadPerM": 0.26,
+          "discount": 0,
+          "tpsP50": 93,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "modal",
+          "implicitCache": false,
+          "promptPerM": 1.4,
+          "cacheReadPerM": 0.26,
+          "discount": 0,
+          "tpsP50": 100,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "baseten/fp4",
+          "implicitCache": false,
+          "promptPerM": 1.4,
+          "cacheReadPerM": 0.14,
+          "discount": 0,
+          "tpsP50": 106,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "fireworks",
+          "implicitCache": false,
+          "promptPerM": 1.4,
+          "cacheReadPerM": 0.26,
+          "discount": 0,
+          "tpsP50": 50,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "cloudflare",
+          "implicitCache": false,
+          "promptPerM": 1.4,
+          "cacheReadPerM": 0.26,
+          "discount": 0,
+          "tpsP50": 43,
+          "zdr": false,
+          "status": 0
+        },
+        {
+          "tag": "atlas-cloud/fp8",
+          "implicitCache": false,
+          "promptPerM": 1.4,
+          "cacheReadPerM": 0.26,
+          "discount": 0,
+          "tpsP50": 47,
+          "zdr": false,
+          "status": 0
+        },
+        {
+          "tag": "z-ai/fp8",
+          "implicitCache": false,
+          "promptPerM": 1.4,
+          "cacheReadPerM": 0.26,
+          "discount": 0,
+          "tpsP50": 57,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "mistral/nvfp4",
+          "implicitCache": false,
+          "promptPerM": 1.54,
+          "cacheReadPerM": 0.154,
+          "discount": 0,
+          "tpsP50": 126,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "fireworks/fast",
+          "implicitCache": false,
+          "promptPerM": 2.0999999999999996,
+          "cacheReadPerM": 0.39,
+          "discount": 0,
+          "tpsP50": 128,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "baseten/fast",
+          "implicitCache": false,
+          "promptPerM": 2.0999999999999996,
+          "cacheReadPerM": 0.21,
+          "discount": 0,
+          "tpsP50": 157,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "baseten/fast",
+          "implicitCache": false,
+          "promptPerM": 2.0999999999999996,
+          "cacheReadPerM": 0.21,
+          "discount": 0,
+          "tpsP50": 122,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "alibaba/fast",
+          "implicitCache": false,
+          "promptPerM": 2.8,
+          "cacheReadPerM": 0.56,
+          "discount": 0,
+          "tpsP50": null,
+          "zdr": false,
+          "status": 0
+        }
+      ]
+    },
+    {
+      "model": "z-ai/glm-5.3-flash",
+      "rows": [
+        {
+          "tag": "relace",
+          "implicitCache": false,
+          "promptPerM": 0.027800000000000002,
+          "cacheReadPerM": 0.027800000000000002,
+          "discount": 0,
+          "tpsP50": 47,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "open-inference/fp4",
+          "implicitCache": false,
+          "promptPerM": 0.03487,
+          "cacheReadPerM": 0.03487,
+          "discount": 0,
+          "tpsP50": 13,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "sail-research/us",
+          "implicitCache": false,
+          "promptPerM": 0.045,
+          "cacheReadPerM": 0.0285,
+          "discount": 0,
+          "tpsP50": 12,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "sail-research/fp4",
+          "implicitCache": false,
+          "promptPerM": 0.045,
+          "cacheReadPerM": 0.0285,
+          "discount": 0,
+          "tpsP50": 34,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "deepinfra/fp4",
+          "implicitCache": false,
+          "promptPerM": 0.075,
+          "cacheReadPerM": 0.015,
+          "discount": 0.5,
+          "tpsP50": 17,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "novita/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.08399999999999999,
+          "cacheReadPerM": 0.016800000000000002,
+          "discount": 0.44,
+          "tpsP50": 30,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "decart/fp4",
+          "implicitCache": false,
+          "promptPerM": 0.087,
+          "cacheReadPerM": 0.0174,
+          "discount": 0.42,
+          "tpsP50": 23,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "streamlake/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.087,
+          "cacheReadPerM": 0.0174,
+          "discount": 0.42,
+          "tpsP50": 34,
+          "zdr": false,
+          "status": 0
+        },
+        {
+          "tag": "gmicloud/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.09,
+          "cacheReadPerM": 0.018,
+          "discount": 0.4,
+          "tpsP50": 24,
+          "zdr": false,
+          "status": 0
+        },
+        {
+          "tag": "inference-net/fp4",
+          "implicitCache": false,
+          "promptPerM": 0.09999999999999999,
+          "cacheReadPerM": 0.06,
+          "discount": 0,
+          "tpsP50": 38,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "dekallm",
+          "implicitCache": false,
+          "promptPerM": 0.09999999999999999,
+          "cacheReadPerM": 0.04,
+          "discount": 0,
+          "tpsP50": 32,
+          "zdr": true,
+          "status": -2
+        },
+        {
+          "tag": "near-ai/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.105,
+          "cacheReadPerM": 0.0245,
+          "discount": 0.3,
+          "tpsP50": 18,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "phala/nvfp4",
+          "implicitCache": false,
+          "promptPerM": 0.11249999999999999,
+          "cacheReadPerM": 0.0225,
+          "discount": 0.25,
+          "tpsP50": 25,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "morph/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.113,
+          "cacheReadPerM": 0.017,
+          "discount": 0,
+          "tpsP50": 33,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "modal/nvfp4",
+          "implicitCache": false,
+          "promptPerM": 0.15,
+          "cacheReadPerM": 0.03,
+          "discount": 0,
+          "tpsP50": 64,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "baseten/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.15,
+          "cacheReadPerM": 0.03,
+          "discount": 0,
+          "tpsP50": 117,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "crusoe/fp4",
+          "implicitCache": false,
+          "promptPerM": 0.15,
+          "cacheReadPerM": 0.03,
+          "discount": 0,
+          "tpsP50": 103,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "coreweave/nvfp4",
+          "implicitCache": false,
+          "promptPerM": 0.15,
+          "cacheReadPerM": 0.049999999999999996,
+          "discount": 0,
+          "tpsP50": 82,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "atlas-cloud/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.15,
+          "cacheReadPerM": 0.03,
+          "discount": 0,
+          "tpsP50": 39,
+          "zdr": false,
+          "status": -5
+        },
+        {
+          "tag": "fireworks",
+          "implicitCache": false,
+          "promptPerM": 0.15,
+          "cacheReadPerM": 0.03,
+          "discount": 0,
+          "tpsP50": 72,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "friendli",
+          "implicitCache": false,
+          "promptPerM": 0.15,
+          "cacheReadPerM": 0.03,
+          "discount": 0,
+          "tpsP50": 73,
+          "zdr": false,
+          "status": 0
+        },
+        {
+          "tag": "siliconflow/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.15,
+          "cacheReadPerM": 0.03,
+          "discount": 0,
+          "tpsP50": 35,
+          "zdr": true,
+          "status": -2
+        },
+        {
+          "tag": "digitalocean",
+          "implicitCache": false,
+          "promptPerM": 0.15,
+          "cacheReadPerM": 0.03,
+          "discount": 0,
+          "tpsP50": 36,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "together",
+          "implicitCache": false,
+          "promptPerM": 0.15,
+          "cacheReadPerM": 0.03,
+          "discount": 0,
+          "tpsP50": 92,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "parasail/fp4",
+          "implicitCache": false,
+          "promptPerM": 0.15,
+          "cacheReadPerM": 0.03,
+          "discount": 0,
+          "tpsP50": 96,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "baseten/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.15,
+          "cacheReadPerM": 0.03,
+          "discount": 0,
+          "tpsP50": 111,
+          "zdr": true,
+          "status": -2
+        },
+        {
+          "tag": "venice",
+          "implicitCache": false,
+          "promptPerM": 0.15,
+          "cacheReadPerM": 0.03,
+          "discount": 0,
+          "tpsP50": 92,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "z-ai/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.15,
+          "cacheReadPerM": 0.03,
+          "discount": 0,
+          "tpsP50": 37,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "wafer",
+          "implicitCache": false,
+          "promptPerM": 0.19,
+          "cacheReadPerM": 0.185,
+          "discount": 0,
+          "tpsP50": 53,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "inceptron/fp8",
+          "implicitCache": false,
+          "promptPerM": 0.22499999999999998,
+          "cacheReadPerM": 0.09,
+          "discount": 0,
+          "tpsP50": 22,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "fireworks/us",
+          "implicitCache": false,
+          "promptPerM": 0.22499999999999998,
+          "cacheReadPerM": 0.045,
+          "discount": 0,
+          "tpsP50": 78,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "reka",
+          "implicitCache": false,
+          "promptPerM": 0.27,
+          "cacheReadPerM": 0.054,
+          "discount": 0.1,
+          "tpsP50": 95,
+          "zdr": true,
+          "status": 0
+        },
+        {
+          "tag": "cloudflare",
+          "implicitCache": false,
+          "promptPerM": 0.3,
+          "cacheReadPerM": 0.03,
+          "discount": 0,
+          "tpsP50": 45,
+          "zdr": false,
+          "status": -2
+        }
+      ]
+    }
+  ],
+  "defaultsFlash": [
+    {
+      "tag": "relace",
+      "implicitCache": false,
+      "promptPerM": 0.049999999999999996,
+      "cacheReadPerM": 0.02,
+      "discount": 0,
+      "tpsP50": 85,
+      "zdr": true,
+      "status": 0
+    },
+    {
+      "tag": "decart/fp4",
+      "implicitCache": false,
+      "promptPerM": 0.09,
+      "cacheReadPerM": 0.018,
+      "discount": 0,
+      "tpsP50": 59,
+      "zdr": true,
+      "status": 0
+    },
+    {
+      "tag": "inference-net/fp8",
+      "implicitCache": false,
+      "promptPerM": 0.145,
+      "cacheReadPerM": 0.035,
+      "discount": 0,
+      "tpsP50": 97,
+      "zdr": true,
+      "status": 0
+    },
+    {
+      "tag": "ionstream",
+      "implicitCache": false,
+      "promptPerM": 0.1782,
+      "cacheReadPerM": 0.0055,
+      "discount": 0,
+      "tpsP50": 90,
+      "zdr": true,
+      "status": 0
+    },
+    {
+      "tag": "digitalocean",
+      "implicitCache": false,
+      "promptPerM": 0.18,
+      "cacheReadPerM": 0.006,
+      "discount": 0,
+      "tpsP50": 133,
+      "zdr": true,
+      "status": 0
+    },
+    {
+      "tag": "novita/fp8",
+      "implicitCache": false,
+      "promptPerM": 0.195,
+      "cacheReadPerM": 0.0039000000000000003,
+      "discount": 0.35,
+      "tpsP50": 80,
+      "zdr": true,
+      "status": 0
+    },
+    {
+      "tag": "coreweave/fp8",
+      "implicitCache": false,
+      "promptPerM": 0.19999999999999998,
+      "cacheReadPerM": 0.03,
+      "discount": 0,
+      "tpsP50": 147,
+      "zdr": true,
+      "status": 0
+    },
+    {
+      "tag": "makora/fp8",
+      "implicitCache": false,
+      "promptPerM": 0.27,
+      "cacheReadPerM": 0.009,
+      "discount": 0,
+      "tpsP50": 168,
+      "zdr": true,
+      "status": 0
+    },
+    {
+      "tag": "baseten/fp8",
+      "implicitCache": false,
+      "promptPerM": 0.3,
+      "cacheReadPerM": 0.007,
+      "discount": 0,
+      "tpsP50": 172,
+      "zdr": true,
+      "status": 0
+    },
+    {
+      "tag": "together",
+      "implicitCache": false,
+      "promptPerM": 0.3,
+      "cacheReadPerM": 0.006,
+      "discount": 0,
+      "tpsP50": 225,
+      "zdr": true,
+      "status": 0
+    },
+    {
+      "tag": "siliconflow/fp8",
+      "implicitCache": false,
+      "promptPerM": 0.3,
+      "cacheReadPerM": 0.006,
+      "discount": 0,
+      "tpsP50": 103,
+      "zdr": true,
+      "status": 0
+    },
+    {
+      "tag": "modal",
+      "implicitCache": false,
+      "promptPerM": 0.3,
+      "cacheReadPerM": 0.03,
+      "discount": 0,
+      "tpsP50": 181,
+      "zdr": true,
+      "status": 0
+    },
+    {
+      "tag": "baseten/fp8",
+      "implicitCache": false,
+      "promptPerM": 0.3,
+      "cacheReadPerM": 0.007,
+      "discount": 0,
+      "tpsP50": 159,
+      "zdr": true,
+      "status": 0
+    },
+    {
+      "tag": "parasail/fp8",
+      "implicitCache": false,
+      "promptPerM": 0.3,
+      "cacheReadPerM": 0.006,
+      "discount": 0,
+      "tpsP50": 185,
+      "zdr": true,
+      "status": 0
+    },
+    {
+      "tag": "fireworks",
+      "implicitCache": false,
+      "promptPerM": 0.3,
+      "cacheReadPerM": 0.006,
+      "discount": 0,
+      "tpsP50": 71,
+      "zdr": true,
+      "status": -2
+    },
+    {
+      "tag": "venice/fp8",
+      "implicitCache": false,
+      "promptPerM": 0.3,
+      "cacheReadPerM": 0.0075,
+      "discount": 0,
+      "tpsP50": 138,
+      "zdr": true,
+      "status": 0
+    },
+    {
+      "tag": "fireworks/us",
+      "implicitCache": false,
+      "promptPerM": 0.44999999999999996,
+      "cacheReadPerM": 0.009,
+      "discount": 0,
+      "tpsP50": 154,
+      "zdr": true,
+      "status": 0
+    }
+  ],
+  "sessions": [
+    {
+      "withSession": true,
+      "admitted": [],
+      "asks": [
+        {
+          "status": 404,
+          "provider": null,
+          "error": "No allowed providers are specified.",
+          "prompt": null,
+          "cached": null,
+          "cost": null
+        },
+        {
+          "status": 404,
+          "provider": null,
+          "error": "No allowed providers are specified.",
+          "prompt": null,
+          "cached": null,
+          "cost": null
+        },
+        {
+          "status": 404,
+          "provider": null,
+          "error": "No allowed providers are specified.",
+          "prompt": null,
+          "cached": null,
+          "cost": null
+        },
+        {
+          "status": 404,
+          "provider": null,
+          "error": "No allowed providers are specified.",
+          "prompt": null,
+          "cached": null,
+          "cost": null
+        },
+        {
+          "status": 404,
+          "provider": null,
+          "error": "No allowed providers are specified.",
+          "prompt": null,
+          "cached": null,
+          "cost": null
+        }
+      ]
+    },
+    {
+      "withSession": false,
+      "admitted": [],
+      "asks": [
+        {
+          "status": 404,
+          "provider": null,
+          "error": "No allowed providers are specified.",
+          "prompt": null,
+          "cached": null,
+          "cost": null
+        },
+        {
+          "status": 404,
+          "provider": null,
+          "error": "No allowed providers are specified.",
+          "prompt": null,
+          "cached": null,
+          "cost": null
+        },
+        {
+          "status": 404,
+          "provider": null,
+          "error": "No allowed providers are specified.",
+          "prompt": null,
+          "cached": null,
+          "cost": null
+        },
+        {
+          "status": 404,
+          "provider": null,
+          "error": "No allowed providers are specified.",
+          "prompt": null,
+          "cached": null,
+          "cost": null
+        },
+        {
+          "status": 404,
+          "provider": null,
+          "error": "No allowed providers are specified.",
+          "prompt": null,
+          "cached": null,
+          "cost": null
+        }
+      ]
+    }
+  ]
+}

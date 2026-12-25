@@ -11,9 +11,46 @@ valid words, joined by '&' in any order:
   - privacy=full
   - price.max={N}usd/M
   - sort=price|throughput|latency   (latency: only without floor)
+  - cache   (no value: hosts that list a cache read)
 
 {
   "word": "speed=min50tps&speed.min=50tps"
+}"
+`;
+
+exports[`asSupplyFilters refuses: cache with a value 1`] = `
+"✋ ConstraintError: invalid openrouter supply filter 'cache=yes': 'cache' takes no value
+
+valid words, joined by '&' in any order:
+  - floor
+  - speed=min{N}tps · speed.min={N}tps
+  - region=usa
+  - precision=int4|int8|fp4|fp6|fp8|fp16|bf16|fp32
+  - privacy=full
+  - price.max={N}usd/M
+  - sort=price|throughput|latency   (latency: only without floor)
+  - cache   (no value: hosts that list a cache read)
+
+{
+  "word": "cache=yes"
+}"
+`;
+
+exports[`asSupplyFilters refuses: cache written twice 1`] = `
+"✋ ConstraintError: invalid openrouter supply filter 'cache&cache': 'cache' written twice
+
+valid words, joined by '&' in any order:
+  - floor
+  - speed=min{N}tps · speed.min={N}tps
+  - region=usa
+  - precision=int4|int8|fp4|fp6|fp8|fp16|bf16|fp32
+  - privacy=full
+  - price.max={N}usd/M
+  - sort=price|throughput|latency   (latency: only without floor)
+  - cache   (no value: hosts that list a cache read)
+
+{
+  "word": "cache&cache"
 }"
 `;
 
@@ -28,6 +65,7 @@ valid words, joined by '&' in any order:
   - privacy=full
   - price.max={N}usd/M
   - sort=price|throughput|latency   (latency: only without floor)
+  - cache   (no value: hosts that list a cache read)
 
 {
   "word": "floor=yes"
@@ -45,6 +83,7 @@ valid words, joined by '&' in any order:
   - privacy=full
   - price.max={N}usd/M
   - sort=price|throughput|latency   (latency: only without floor)
+  - cache   (no value: hosts that list a cache read)
 
 {
   "word": "privacy=some"
@@ -62,6 +101,7 @@ valid words, joined by '&' in any order:
   - privacy=full
   - price.max={N}usd/M
   - sort=price|throughput|latency   (latency: only without floor)
+  - cache   (no value: hosts that list a cache read)
 
 {
   "word": "region=eu"
@@ -84,6 +124,7 @@ valid words, joined by '&' in any order:
   - privacy=full
   - price.max={N}usd/M
   - sort=price|throughput|latency   (latency: only without floor)
+  - cache   (no value: hosts that list a cache read)
 
 {
   "word": "sort=latency"
@@ -101,6 +142,7 @@ valid words, joined by '&' in any order:
   - privacy=full
   - price.max={N}usd/M
   - sort=price|throughput|latency   (latency: only without floor)
+  - cache   (no value: hosts that list a cache read)
 
 {
   "word": "speed=min50"
@@ -118,6 +160,7 @@ valid words, joined by '&' in any order:
   - privacy=full
   - price.max={N}usd/M
   - sort=price|throughput|latency   (latency: only without floor)
+  - cache   (no value: hosts that list a cache read)
 
 {
   "word": "speed.min=min50tps"
@@ -135,6 +178,7 @@ valid words, joined by '&' in any order:
   - privacy=full
   - price.max={N}usd/M
   - sort=price|throughput|latency   (latency: only without floor)
+  - cache   (no value: hosts that list a cache read)
 
 {
   "word": "floor&"
@@ -152,6 +196,7 @@ valid words, joined by '&' in any order:
   - privacy=full
   - price.max={N}usd/M
   - sort=price|throughput|latency   (latency: only without floor)
+  - cache   (no value: hosts that list a cache read)
 
 {
   "word": "precision=fp9"
@@ -169,6 +214,7 @@ valid words, joined by '&' in any order:
   - privacy=full
   - price.max={N}usd/M
   - sort=price|throughput|latency   (latency: only without floor)
+  - cache   (no value: hosts that list a cache read)
 
 {
   "word": "sort=fastest"
@@ -186,6 +232,7 @@ valid words, joined by '&' in any order:
   - privacy=full
   - price.max={N}usd/M
   - sort=price|throughput|latency   (latency: only without floor)
+  - cache   (no value: hosts that list a cache read)
 
 {
   "word": "cheap"

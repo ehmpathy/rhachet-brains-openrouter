@@ -156,6 +156,7 @@ const genEndpoint = (input: {
   pricePromptUsdPerToken: input.promptPerMillion / 1e6,
   priceCompletionUsdPerToken: 0.2 / 1e6,
   throughputTps: 90,
+  priceCacheReadUsdPerToken: null,
   maxCompletionTokens: null,
   zdr: true,
 });
@@ -168,6 +169,7 @@ const FILTERS_FLOOR: SupplyFilters = {
   privacy: null,
   priceMaxUsdPerMillion: null,
   sort: null,
+  cache: false,
 };
 
 const REQUEST: OpenAI.ChatCompletionCreateParamsNonStreaming = {
@@ -185,6 +187,11 @@ const genCacheFake = (input: { endpoints: OpenRouterEndpoint[] }) => {
     sdkOpenRouterEndpoints: {
       getAllForModel: async () => input.endpoints,
       getAllJsonIgnoredTags: async () => [],
+      // the cache records: none served, none flagged — these suites prove the walk, not the observer
+      getAllCacheFlaggedTags: async () => [],
+      getOneServedAt: async () => null,
+      setOneServedAt: async () => undefined,
+      setOneCacheEvidenceAdded: async () => ({ flagged: false }),
       delForModel: async () => {
         marks.push('delForModel');
       },

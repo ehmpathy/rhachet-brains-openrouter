@@ -21,7 +21,8 @@ fix: drop or loosen the promise where the count reaches 0
     "precision": null,
     "privacy": "full",
     "priceMaxUsdPerMillion": null,
-    "sort": "throughput"
+    "sort": "throughput",
+    "cache": false
   }
 }"
 `;
@@ -47,7 +48,8 @@ fix: drop or loosen the promise where the count reaches 0
     "precision": null,
     "privacy": "full",
     "priceMaxUsdPerMillion": null,
-    "sort": null
+    "sort": null,
+    "cache": false
   }
 }"
 `;

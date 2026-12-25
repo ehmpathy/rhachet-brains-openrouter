@@ -193,6 +193,7 @@ const genEndpoint = (input: { tag: string }): OpenRouterEndpoint => ({
   supportedParameters: [],
   pricePromptUsdPerToken: 0.00000003,
   priceCompletionUsdPerToken: 0.0000005,
+  priceCacheReadUsdPerToken: null,
   throughputTps: 80,
   maxCompletionTokens: null,
   zdr: true,
@@ -206,6 +207,7 @@ const FILTERS: SupplyFilters = {
   privacy: null,
   priceMaxUsdPerMillion: null,
   sort: null,
+  cache: false,
 };
 
 const BOUND: IsoDuration = { milliseconds: 50 }; // each hop's bound; short, so a stall case settles fast
