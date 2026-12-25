@@ -4,11 +4,23 @@ import type { OpenRouterEndpoint } from '../../domain.objects/OpenRouterEndpoint
 import { asOpenRouterBodyChecked } from './asOpenRouterBodyChecked';
 
 /**
+ * .what = a 30-min percentile figure, as openrouter sends it
+ * .why = latency and throughput share this shape; any percentile may be null
+ */
+const SCHEMA_PERCENTILES = z.object({
+  p50: z.number().nullish(),
+  p75: z.number().nullish(),
+  p90: z.number().nullish(),
+  p99: z.number().nullish(),
+});
+
+/**
  * .what = the fields this package reads from `/models/:id/endpoints`
  * .why = openrouter's own field names; each feeds a supply promise
  *
  * .note = `pricing` is openrouter's own field name
  * .note = throughput arrives as a number, as percentiles, or as null
+ * .note = latency and uptime are visible only on an authenticated read
  */
 const SCHEMA_ENDPOINTS_BODY = z.object({
   data: z.object({
@@ -23,9 +35,12 @@ const SCHEMA_ENDPOINTS_BODY = z.object({
           completion: z.union([z.string(), z.number()]),
         }),
         throughput_last_30m: z
-          .union([z.number(), z.object({ p50: z.number().nullish() })])
+          .union([z.number(), SCHEMA_PERCENTILES])
           .nullish(),
         max_completion_tokens: z.number().nullish(),
+        latency_last_30m: SCHEMA_PERCENTILES.nullish(),
+        uptime_last_5m: z.number().nullish(),
+        uptime_last_30m: z.number().nullish(),
       }),
     ),
   }),
@@ -46,6 +61,20 @@ const asThroughputTps = (input: {
   if (typeof input.throughput === 'number') return input.throughput;
   return input.throughput?.p50 ?? null;
 };
+
+/**
+ * .what = an endpoint's time to first token, per percentile, in ms
+ * .why = the latency words read a named percentile; an absent one reads null,
+ *        and a null fails its step (F9)
+ */
+const asLatencyMs = (input: {
+  latency: RawEndpoint['latency_last_30m'];
+}): OpenRouterEndpoint['latencyMs'] => ({
+  p50: input.latency?.p50 ?? null,
+  p75: input.latency?.p75 ?? null,
+  p90: input.latency?.p90 ?? null,
+  p99: input.latency?.p99 ?? null,
+});
 
 /**
  * .what = the endpoints of one model, cast from openrouter's reply into our shape
@@ -71,4 +100,9 @@ export const asOpenRouterEndpoints = (input: {
     priceCompletionUsdPerToken: Number(raw.pricing.completion),
     throughputTps: asThroughputTps({ throughput: raw.throughput_last_30m }),
     maxCompletionTokens: raw.max_completion_tokens ?? null,
+    latencyMs: asLatencyMs({ latency: raw.latency_last_30m }),
+    uptimePct: {
+      last5m: raw.uptime_last_5m ?? null,
+      last30m: raw.uptime_last_30m ?? null,
+    },
   }));

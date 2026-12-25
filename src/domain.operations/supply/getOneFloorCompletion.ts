@@ -1,66 +1,169 @@
-import type { IsoDuration } from 'iso-time';
+import { ConstraintError, MalfunctionError } from 'helpful-errors';
+import { type IsoDuration, now, sleep } from 'iso-time';
 import type OpenAI from 'openai';
 
 import type { FloorAttempt } from '../../domain.objects/FloorAttempt';
+import { isHostFaultCancel } from '../../domain.objects/HostFault';
+import { HostFaultError } from '../../domain.objects/HostFaultError';
+import type { ObservedCall } from '../../domain.objects/ObservedCall';
 import type { OpenRouterEndpoint } from '../../domain.objects/OpenRouterEndpoint';
+import { asCallMarkGrade } from './asCallMarkGrade';
 import { asHostFault } from './asHostFault';
 import { asRetryAfter } from './asRetryAfter';
-import type { SupplyFilters } from './asSupplyFilters';
+import type { asStreamClocks } from './asStreamClocks';
+import { asSpeedFloorTps, type SupplyFilters } from './asSupplyFilters';
+import type { DaoHostRecord } from './daoHostRecord';
+import { getOneCancelCount } from './getOneCancelCount';
 import { getOneCompletionFromEndpoint } from './getOneCompletionFromEndpoint';
 import { getOneFloorExhaustedError } from './getOneFloorExhaustedError';
-import { getOneStallCount } from './getOneStallCount';
 import type { SdkOpenRouterEndpoints } from './sdkOpenRouterEndpoints';
 import { setHostFaultNoted } from './setHostFaultNoted';
 
 type ChatRequest = OpenAI.ChatCompletionCreateParamsNonStreaming; // .note = the openai sdk's own type name
 
 /**
- * .what = the most stalled hosts one floor walk waits out before it stops
- * .why = each stall costs a full per-hop bound; with no cap, a walk over N stalled
- *        hosts holds the caller N bounds. two stalls signal trouble beyond
- *        one host, so the walk stops there and names the hosts it left untried
+ * .what = the most cancelled hosts one floor walk sends to before it stops
+ * .why = each cancel re-sends the whole prompt, the bulk of an agentic bill; one
+ *        fallback is the price of one outage avoided, two would triple it. a
+ *        second cancel signals trouble beyond one host, so the walk stops there
+ *        and names the hosts it left untried (F22)
  */
-const STALLS_PER_WALK_MAX = 2;
+const CANCELS_PER_WALK_MAX = 2;
+
+/**
+ * .what = how many sends a throttled walk owes before it gives up
+ * .why = a 429 never bills, so a generous retry is free; a model with fewer than
+ *        3 qualified hosts still gets 3 sends (F22)
+ */
+const THROTTLE_ATTEMPTS_MIN = 3;
+
+/**
+ * .what = the longest `retry-after` the walk will wait out
+ * .why = a wait past this is the caller's to schedule, not a hidden stall
+ */
+const THROTTLE_WAIT_MAX = { seconds: 30 } as const;
 
 /**
  * .what = one hop's outcome: the reply or the error, plus the host fault it shows
  * .why = the walk branches on one verdict (asHostFault), whichever way the call
- *        settled; this folds both ways into that one shape
+ *        settled; this folds both ways into that one shape, with what was observed
  */
 const getOneHopVerdict = async (input: {
-  call: Promise<OpenAI.ChatCompletion>;
+  call: Promise<{ response: OpenAI.ChatCompletion; observed: ObservedCall }>;
   expectsJson: boolean;
 }): Promise<
   | {
       response: OpenAI.ChatCompletion;
       error: null;
       fault: ReturnType<typeof asHostFault>;
+      observed: ObservedCall;
     }
-  | { response: null; error: unknown; fault: ReturnType<typeof asHostFault> }
+  | {
+      response: null;
+      error: unknown;
+      fault: ReturnType<typeof asHostFault>;
+      observed: ObservedCall | null;
+    }
 > =>
   input.call.then(
-    (response) => ({
+    ({ response, observed }) => ({
       response,
       error: null,
       fault: asHostFault({ response, expectsJson: input.expectsJson }),
+      observed,
     }),
     (error: unknown) => ({
       response: null,
       error,
       fault: asHostFault({ error }),
+      observed: error instanceof HostFaultError ? error.observed : null,
     }),
   );
 
 /**
- * .what = walks the qualified endpoints in queue order, one admitted alone per hop
+ * .what = one hop's line, as a link-check refusal shows it
+ * .why = each cancelled hop names its outcome and what was observed
+ */
+const asAttemptLine = (input: { attempt: FloorAttempt }): string => {
+  const { attempt } = input;
+  const observed = attempt.observed;
+  const figures = observed
+    ? ` · observed first token ${observed.firstTokenMs === null ? 'none' : `${(observed.firstTokenMs / 1000).toFixed(1)}s`}, ${observed.speedTps ?? '—'} tok/s, widest gap ${(observed.widestGapMs / 1000).toFixed(1)}s, ${(observed.totalMs / 1000).toFixed(1)}s total`
+    : '';
+  return `  ${attempt.outcome.padEnd(9)} ${attempt.tag}${figures}`;
+};
+
+/**
+ * .what = the error for a cancel the link check blamed on another layer than the host
+ * .why = no supplier is blamed for the caller's own network, nor for openrouter's
+ *        edge; the caller sees which layer failed (F23)
+ */
+const asLinkLayerError = (input: {
+  model: string;
+  attempts: FloorAttempt[];
+  layer: 'openrouter' | 'caller-network';
+}): ConstraintError | MalfunctionError => {
+  const lines = input.attempts.map((attempt) => asAttemptLine({ attempt }));
+  if (input.layer === 'caller-network')
+    return new ConstraintError(
+      [
+        `the call to ${input.model} went silent, and neither openrouter nor a neutral host answered. the caller's own network is down. no supplier is blamed.`,
+        '',
+        ...lines,
+        '',
+        "fix: check this machine's network, then retry.",
+      ].join('\n'),
+      { model: input.model, attempts: input.attempts, layer: input.layer },
+    );
+  return new MalfunctionError(
+    [
+      `openrouter's api is unreachable while a neutral host answers. the fault is openrouter's, not the supplier's.`,
+      '',
+      ...lines,
+      '',
+      'fix: wait a few minutes and retry.',
+    ].join('\n'),
+    { model: input.model, attempts: input.attempts, layer: input.layer },
+  );
+};
+
+/**
+ * .what = whether a walk that ran out of hosts may wait out a throttle and send again
+ * .why = a 429 never bills; a walk whose every send was throttled, under 3 sends,
+ *        waits openrouter's `retry-after` (≤ 30s) and sends again (F22)
+ */
+const isThrottleRetryOwed = (input: {
+  attempts: FloorAttempt[];
+  retryAfter: string | null;
+}): boolean => {
+  const allThrottled =
+    input.attempts.length > 0 &&
+    input.attempts.every((attempt) => attempt.outcome === 'throttled');
+  const retryAfterSec = Number(input.retryAfter ?? 1);
+  return (
+    allThrottled &&
+    input.attempts.length < THROTTLE_ATTEMPTS_MIN &&
+    Number.isFinite(retryAfterSec) &&
+    retryAfterSec <= THROTTLE_WAIT_MAX.seconds
+  );
+};
+
+/**
+ * .what = walks the qualified endpoints in queue order, one admitted alone per hop,
+ *         each call streamed and held to the live guard's clocks
  * .why = `floor` must land on the first qualified endpoint that serves now; each host
  *        fault `asHostFault` names (throttle, refusal, a marked 400, 502/503/504, a
- *        failed reply, prose or 0 chars where json was owed, cut body, stall) steps to
- *        the next in queue order, never to a host openrouter picks
+ *        failed reply, prose or 0 chars where json was owed, cut body, a cancel)
+ *        steps to the next in queue order, never to a host openrouter picks
  *
- * .note = the queue order is the slug's: cheapest input first, or fastest first under
- *         `sort=throughput` (getAllQualifiedEndpoints)
+ * .note = the queue order is the slug's: least expected cost first, or fastest first
+ *         under `sort=throughput` (getAllQualifiedEndpoints)
  * .note = what each fault proves about the cache is `setHostFaultNoted`'s call
+ * .note = a cancel runs the link check first: the caller's network → a
+ *         ConstraintError; openrouter → a MalfunctionError; else the host is at
+ *         fault, and the ask gets one fallback (F22, F23)
+ * .note = every hop leaves a mark in this process's host record (F25), save a
+ *         refusal and a cancel the link check blamed on another layer
  * .note = a reply cut at the output limit is no host fault, so it never steps:
  *         another host would spend the same thought again
  * .note = the serve itself is recorded by the caller, once for both supply modes
@@ -71,7 +174,9 @@ export const getOneFloorCompletion = async (
     request: ChatRequest;
     filters: SupplyFilters;
     expectsJson: boolean;
+    clocks: ReturnType<typeof asStreamClocks>;
     queue: OpenRouterEndpoint[];
+    qualified: OpenRouterEndpoint[]; // the whole ranked list, for a throttle retry
     attempts: FloorAttempt[];
     retryAfter: string | null; // the latest throttle's `retry-after`, seconds
     faultLast: Error | null; // the last step's own error, for the refusal; null when the last host threw none
@@ -83,18 +188,34 @@ export const getOneFloorCompletion = async (
       SdkOpenRouterEndpoints,
       'delForModel' | 'setJsonIgnoredTag'
     >;
+    daoHostRecord: Pick<DaoHostRecord, 'set'>;
+    getOneLinkVerdict: () => Promise<'host' | 'openrouter' | 'caller-network'>;
   },
 ): Promise<{
   response: OpenAI.ChatCompletion;
   admitted: OpenRouterEndpoint[]; // the one endpoint that served, admitted alone
   attempts: FloorAttempt[];
+  observed: ObservedCall; // what the served call showed
 }> => {
-  // every qualified endpoint was tried and none served
+  // every qualified endpoint was tried and none served; a throttled walk may wait and send again
   const [endpoint, ...rest] = input.queue;
+  if (!endpoint && isThrottleRetryOwed(input)) {
+    await sleep({ seconds: Number(input.retryAfter ?? 1) });
+    return getOneFloorCompletion(
+      {
+        ...input,
+        queue: input.qualified.slice(
+          0,
+          THROTTLE_ATTEMPTS_MIN - input.attempts.length,
+        ),
+      },
+      context,
+    );
+  }
   if (!endpoint) throw getOneFloorExhaustedError({ ...input, untried: 0 });
 
-  // enough hosts stalled to signal trouble beyond one host: stop, name the rest
-  if (getOneStallCount({ attempts: input.attempts }) >= STALLS_PER_WALK_MAX)
+  // a second cancel signals trouble beyond one host: stop, name the rest
+  if (getOneCancelCount({ attempts: input.attempts }) >= CANCELS_PER_WALK_MAX)
     throw getOneFloorExhaustedError({ ...input, untried: input.queue.length });
 
   // admit this endpoint alone, with no fallback; read the host's verdict
@@ -104,6 +225,7 @@ export const getOneFloorCompletion = async (
         request: input.request,
         filters: input.filters,
         endpoint,
+        clocks: input.clocks,
         bound: input.bound,
       },
       context,
@@ -111,29 +233,69 @@ export const getOneFloorCompletion = async (
     expectsJson: input.expectsJson,
   });
 
-  // the host served, or failed in a way the walk cannot step past: the caller's, untouched
+  // record one hop's mark in this process's host record
+  const setMark = (attempt: FloorAttempt): void => {
+    const grade = asCallMarkGrade({
+      attempt,
+      speedFloorTps: asSpeedFloorTps({ filters: input.filters }),
+    });
+    if (grade === 'none') return;
+    context.daoHostRecord.set({
+      mark: {
+        model: input.model,
+        tag: attempt.tag,
+        at: now({ precision: 'milli.x10^-3' }),
+        bad: grade === 'bad',
+        speedTps:
+          attempt.outcome === 'served'
+            ? (attempt.observed?.speedTps ?? null)
+            : null,
+      },
+    });
+  };
+
+  // the host served: mark it, good or bad by what was observed
   const { fault } = hop;
-  if (fault === null && hop.response !== null)
+  if (fault === null && hop.response !== null) {
+    setMark({ tag: endpoint.tag, outcome: 'served', observed: hop.observed });
     return {
       response: hop.response,
       admitted: [endpoint],
       attempts: input.attempts,
+      observed: hop.observed,
     };
+  }
+
+  // a failure the walk cannot step past is the caller's, untouched
   if (fault === null) throw hop.error;
 
-  // the host faulted: note what the fault proves, then step to the next
+  // a cancel: the link check names the layer before any host is blamed
+  const attempt: FloorAttempt = {
+    tag: endpoint.tag,
+    outcome: fault.outcome,
+    observed: hop.observed,
+  };
+  if (isHostFaultCancel(attempt)) {
+    const layer = await context.getOneLinkVerdict();
+    if (layer !== 'host')
+      throw asLinkLayerError({
+        model: input.model,
+        attempts: [...input.attempts, attempt],
+        layer,
+      });
+  }
+
+  // the host faulted: note what the fault proves, mark it, then step to the next
   await setHostFaultNoted(
     { fault: fault.outcome, model: input.model, tag: endpoint.tag },
     context,
   );
+  setMark(attempt);
   return getOneFloorCompletion(
     {
       ...input,
       queue: rest,
-      attempts: [
-        ...input.attempts,
-        { tag: endpoint.tag, outcome: fault.outcome },
-      ],
+      attempts: [...input.attempts, attempt],
       retryAfter: asRetryAfter({ error: hop.error }) ?? input.retryAfter,
       faultLast: hop.error instanceof Error ? hop.error : null, // a reply fault threw no error; an earlier host's is not the last
     },

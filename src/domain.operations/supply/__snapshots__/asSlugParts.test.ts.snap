@@ -5,7 +5,10 @@ exports[`asSlugParts a filter segment with a bad word is refused at parse: openr
 
 valid words, joined by '&' in any order:
   - floor
-  - speed=min{N}tps · speed.min={N}tps
+  - speed=min{N}tps · speed.min={N}tps · speed.p50=min{N}tps
+  - speed.p75|p90|p99=min{N}tps
+  - latency=max{N}s (p99) · latency.p50|p75|p90|p99=max{N}s
+  - uptime=min{N}pct
   - region=usa
   - precision=int4|int8|fp4|fp6|fp8|fp16|bf16|fp32
   - privacy=full
@@ -22,7 +25,10 @@ exports[`asSlugParts a filter segment with a bad word is refused at parse: openr
 
 valid words, joined by '&' in any order:
   - floor
-  - speed=min{N}tps · speed.min={N}tps
+  - speed=min{N}tps · speed.min={N}tps · speed.p50=min{N}tps
+  - speed.p75|p90|p99=min{N}tps
+  - latency=max{N}s (p99) · latency.p50|p75|p90|p99=max{N}s
+  - uptime=min{N}pct
   - region=usa
   - precision=int4|int8|fp4|fp6|fp8|fp16|bf16|fp32
   - privacy=full
@@ -39,7 +45,10 @@ exports[`asSlugParts a filter segment with a bad word is refused at parse: openr
 
 valid words, joined by '&' in any order:
   - floor
-  - speed=min{N}tps · speed.min={N}tps
+  - speed=min{N}tps · speed.min={N}tps · speed.p50=min{N}tps
+  - speed.p75|p90|p99=min{N}tps
+  - latency=max{N}s (p99) · latency.p50|p75|p90|p99=max{N}s
+  - uptime=min{N}pct
   - region=usa
   - precision=int4|int8|fp4|fp6|fp8|fp16|bf16|fp32
   - privacy=full

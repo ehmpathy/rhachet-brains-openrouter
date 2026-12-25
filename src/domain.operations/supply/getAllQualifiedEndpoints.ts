@@ -1,7 +1,49 @@
 import type { OpenRouterEndpoint } from '../../domain.objects/OpenRouterEndpoint';
 import type { SupplySort } from '../../domain.objects/SupplySort';
-import type { SupplyFilters } from './asSupplyFilters';
+import {
+  SUPPLY_PERCENTILES,
+  type SupplyFilters,
+  type SupplySpeedTailPercentile,
+} from './asSupplyFilters';
+import type { HostFigureRead } from './daoHostFigures';
+import { getOneHostSlide } from './getOneHostSlide';
+import type { getOneHostView } from './getOneHostView';
 import { getOneNoQualifiedEndpointError } from './getOneNoQualifiedEndpointError';
+
+/**
+ * .what = what this process's own calls say about one host
+ * .why = the speed tail words, the record skip, and the rank read it
+ */
+type HostView = ReturnType<typeof getOneHostView>;
+
+/**
+ * .what = how many observed calls a host needs before `speed.pN` reads them
+ * .why = below 10, a tenth percentile is one call; the reported p50 stands in (F24)
+ */
+const OBSERVED_CALLS_MIN = 10;
+
+/**
+ * .what = how many bad calls inside the record window skip a host
+ * .why = one bad call is a blip; a second inside 15 min is a pattern (F25)
+ */
+const RECORD_SKIP_BAD_MIN = 2;
+
+/**
+ * .what = the prior of good calls the rank's bad-call share holds
+ * .why = a fixed prior lets the share fall toward 0 as a host's counts decay (F25)
+ */
+const RANK_PRIOR_GOOD = 2;
+
+/**
+ * .what = an empty host view
+ * .why = a host this process never called carries no marks
+ */
+const HOST_VIEW_NONE: HostView = {
+  badWithinWindow: 0,
+  badDecayed: 0,
+  goodDecayed: 0,
+  speedsTps: [],
+};
 
 /**
  * .what = is this endpoint tag in a usa region
@@ -36,6 +78,21 @@ const asSortableCost = (estUsd: number): number =>
   Number.isFinite(estUsd) ? estUsd : Number.POSITIVE_INFINITY;
 
 /**
+ * .what = the stream speed that a given share of observed calls meets or beats
+ * .why = `speed.p90` asks that 90% of calls stream at ≥ N, so it reads the 10th
+ *        percentile from the slow end of our own calls
+ */
+const asObservedSlowEnd = (input: {
+  speedsTps: number[];
+  percentile: SupplySpeedTailPercentile;
+}): number => {
+  const sorted = [...input.speedsTps].sort((a, b) => a - b);
+  const share = 1 - Number(input.percentile.slice(1)) / 100;
+  const at = Math.min(sorted.length - 1, Math.floor(share * sorted.length));
+  return sorted[at] ?? 0;
+};
+
+/**
  * .what = one promise, as a check an endpoint keeps or fails, with the fix where it empties the set
  * .why = the same list drives the filter, the funnel, each exclusion reason, and the
  *        refusal's fix line, so a fix can never drift from the step it names
@@ -48,6 +105,12 @@ type PromiseCheck = {
 
 // the fix where no host survives a filter word of the slug
 const FIX_FILTER = 'fix: drop or loosen the promise where the count reaches 0';
+
+// the fix where no host survives a bound on a figure: loosen it in the direction it bounds
+const FIX_BOUND_LATENCY =
+  'fix: raise the latency bound where the count reaches 0, or drop it';
+const FIX_BOUND_FLOOR =
+  'fix: lower the bound where the count reaches 0, or drop it';
 
 /**
  * .what = the fix line where no host lists one param the ask needs
@@ -88,7 +151,8 @@ const asThoughtBudgetFix = (input: {
 
 /**
  * .what = the checks implied by the slug's filters and the ask's params
- * .why = each filter word becomes one named check, in a fixed order
+ * .why = each filter word becomes one named check, in a fixed order; each label
+ *        names the source of the figure it reads (F16)
  */
 const getAllPromiseChecks = (input: {
   endpoints: OpenRouterEndpoint[];
@@ -96,8 +160,11 @@ const getAllPromiseChecks = (input: {
   paramsRequired: string[];
   tagsJsonIgnored: string[];
   tokensThoughtBudget: number | null;
+  hostViews: Record<string, HostView>;
 }): PromiseCheck[] => {
   const { filters } = input;
+  const asView = (tag: string): HostView =>
+    input.hostViews[tag] ?? HOST_VIEW_NONE;
   // .note = one check per param, so the step that empties the funnel names the one param no host lists
   const checks: (PromiseCheck | null)[] = [
     ...input.paramsRequired.map((param) => ({
@@ -127,11 +194,51 @@ const getAllPromiseChecks = (input: {
       : null,
     filters.speedMinTps !== null
       ? {
-          promise: `speed>=${filters.speedMinTps}tps`,
+          promise: `speed>=${filters.speedMinTps}tps (reported)`,
           keep: (e) =>
             e.throughputTps !== null &&
             e.throughputTps >= (filters.speedMinTps ?? 0),
-          fix: FIX_FILTER,
+          fix: FIX_BOUND_FLOOR,
+        }
+      : null,
+    ...(['p75', 'p90', 'p99'] as const).map((percentile) => {
+      const minTps = filters.speedTailMinTps[percentile];
+      if (minTps === null) return null;
+      return {
+        promise: `speed.${percentile}>=${minTps}tps (observed, else reported p50 under ${OBSERVED_CALLS_MIN} calls)`,
+        keep: (e: OpenRouterEndpoint) => {
+          const view = asView(e.tag);
+          if (view.speedsTps.length >= OBSERVED_CALLS_MIN)
+            return (
+              asObservedSlowEnd({ speedsTps: view.speedsTps, percentile }) >=
+              minTps
+            );
+          return e.throughputTps !== null && e.throughputTps >= minTps;
+        },
+        fix: FIX_BOUND_FLOOR,
+      };
+    }),
+    ...SUPPLY_PERCENTILES.map((percentile) => {
+      const maxSec = filters.latencyMaxSec[percentile];
+      if (maxSec === null) return null;
+      return {
+        promise: `latency.${percentile}<=${maxSec}s (reported)`,
+        keep: (e: OpenRouterEndpoint) => {
+          const latencyMs = e.latencyMs[percentile];
+          return latencyMs !== null && latencyMs <= maxSec * 1000;
+        },
+        fix: FIX_BOUND_LATENCY,
+      };
+    }),
+    filters.uptimeMinPct !== null
+      ? {
+          promise: `uptime>=${filters.uptimeMinPct}pct (reported 5m · 30m)`,
+          keep: (e) =>
+            e.uptimePct.last5m !== null &&
+            e.uptimePct.last30m !== null &&
+            e.uptimePct.last5m >= (filters.uptimeMinPct ?? 0) &&
+            e.uptimePct.last30m >= (filters.uptimeMinPct ?? 0),
+          fix: FIX_BOUND_FLOOR,
         }
       : null,
     filters.precision !== null
@@ -171,8 +278,40 @@ const getAllPromiseChecks = (input: {
 };
 
 /**
- * .what = each endpoint graded and ranked: its input estimate, and the first promise it fails
- * .why = the floor walks this list cheapest-first; among equal cost, fastest
+ * .what = why a qualified host sits this ask out, if it does
+ * .why = the record skip (two bad calls in 15 min, F25) and the slide (a reported
+ *        p50 ≥ 10% under its 30-min high, F26) each move a host aside
+ */
+const asSkipReason = (input: {
+  endpoint: OpenRouterEndpoint;
+  view: HostView;
+  reads: HostFigureRead[];
+}): string | null => {
+  if (input.view.badWithinWindow >= RECORD_SKIP_BAD_MIN)
+    return `skip: record (observed ${input.view.badWithinWindow} bad calls in 15 min)`;
+  const slide = getOneHostSlide({
+    reads: input.reads,
+    throughputTpsNow: input.endpoint.throughputTps,
+  });
+  if (slide)
+    return `skip: slide (reported p50 ${slide.highTps} → ${slide.nowTps}, −${Math.round(slide.dropFraction * 100)}%)`;
+  return null;
+};
+
+/**
+ * .what = the rank's multiplier: one plus the host's observed bad-call share
+ * .why = a host that fails us costs a re-sent prompt; the share prices that in,
+ *        and its fixed prior lets it fall toward 0 as the record decays (F25)
+ */
+const asBadShareFactor = (input: { view: HostView }): number =>
+  1 +
+  input.view.badDecayed /
+    (input.view.badDecayed + input.view.goodDecayed + RANK_PRIOR_GOOD);
+
+/**
+ * .what = each endpoint graded and ranked: its input estimate, the first promise
+ *         it fails, and why it sits this ask out
+ * .why = the floor walks this list by expected cost; among equal cost, fastest
  *        first (F3). `failed` is null for an endpoint that keeps every promise
  */
 const getAllRankedVerdicts = (input: {
@@ -180,20 +319,47 @@ const getAllRankedVerdicts = (input: {
   checks: PromiseCheck[];
   tokens: { input: number };
   sort: SupplySort | null;
-}): { endpoint: OpenRouterEndpoint; estUsd: number; failed: string | null }[] =>
+  hostViews: Record<string, HostView>;
+  hostReads: Record<string, HostFigureRead[]>;
+}): {
+  endpoint: OpenRouterEndpoint;
+  estUsd: number;
+  expectedUsd: number;
+  failed: string | null;
+  skipped: string | null;
+}[] =>
   input.endpoints
-    .map((endpoint) => ({
-      endpoint,
-      estUsd: getOneEndpointCostEstimate({ endpoint, tokens: input.tokens }),
-      failed:
-        input.checks.find((check) => !check.keep(endpoint))?.promise ?? null,
-    }))
+    .map((endpoint) => {
+      const view = input.hostViews[endpoint.tag] ?? HOST_VIEW_NONE;
+      const estUsd = getOneEndpointCostEstimate({
+        endpoint,
+        tokens: input.tokens,
+      });
+      const failed =
+        input.checks.find((check) => !check.keep(endpoint))?.promise ?? null;
+      return {
+        endpoint,
+        estUsd,
+        expectedUsd: estUsd * asBadShareFactor({ view }),
+        failed,
+        skipped:
+          failed === null
+            ? asSkipReason({
+                endpoint,
+                view,
+                reads: input.hostReads[endpoint.tag] ?? [],
+              })
+            : null,
+      };
+    })
     .sort(asVerdictComparator({ sort: input.sort }));
 
 /**
  * .what = the order verdicts rank in, per the slug's sort word
  * .why = `sort=throughput` tries the fastest qualified host first; every other
- *        sort, and none, keeps the floor's order: cheapest input first, then fastest
+ *        sort, and none, keeps the floor's order: least expected cost first, then
+ *        fastest. expected cost is the input estimate priced up by the host's
+ *        observed bad-call share (F25)
  *
  * .note = `latency` reaches here only without floor, where openrouter orders the
  *         admitted set itself; the local rank then only shapes the report
@@ -203,10 +369,11 @@ const getAllRankedVerdicts = (input: {
 const asVerdictComparator =
   (input: { sort: SupplySort | null }) =>
   (
-    a: { endpoint: OpenRouterEndpoint; estUsd: number },
-    b: { endpoint: OpenRouterEndpoint; estUsd: number },
+    a: { endpoint: OpenRouterEndpoint; expectedUsd: number },
+    b: { endpoint: OpenRouterEndpoint; expectedUsd: number },
   ): number => {
-    const byCost = asSortableCost(a.estUsd) - asSortableCost(b.estUsd);
+    const byCost =
+      asSortableCost(a.expectedUsd) - asSortableCost(b.expectedUsd);
     const bySpeed =
       (b.endpoint.throughputTps ?? 0) - (a.endpoint.throughputTps ?? 0);
     if (input.sort === 'throughput') return bySpeed || byCost;
@@ -250,12 +417,15 @@ const getOneEmptyFunnelFix = (input: {
 };
 
 /**
- * .what = the qualified endpoints, cheapest-first for this ask, plus why
- * .why = a filtered ask may only admit endpoints in this set; the
- *        funnel and per-endpoint verdicts let the caller see why each lost
+ * .what = the qualified endpoints, by expected cost for this ask, plus why
+ * .why = a filtered ask may only admit endpoints in this set; the funnel and
+ *        per-endpoint verdicts let the caller see why each lost or sat out
  *
  * .note = an empty set is refused with the funnel — each promise and how many
  *         endpoints it left — so the caller sees which promise emptied it
+ * .note = the record skip and the slide never empty the set: when every
+ *         qualified host would sit out, they all return, ranked, and
+ *         `skipsLifted` says so
  */
 export const getAllQualifiedEndpoints = (input: {
   model: string;
@@ -265,14 +435,19 @@ export const getAllQualifiedEndpoints = (input: {
   tagsJsonIgnored: string[]; // hosts this machine saw answer prose where json was owed
   tokens: { input: number };
   tokensThoughtBudget: number | null; // the ask's effort.budget.tokens; null = no budget
+  hostViews: Record<string, HostView>; // this process's own calls, by tag
+  hostReads: Record<string, HostFigureRead[]>; // this process's reads of reported p50, by tag
 }): {
   qualified: OpenRouterEndpoint[];
   funnel: { promise: string; left: number }[];
   verdicts: {
     endpoint: OpenRouterEndpoint;
     estUsd: number;
+    expectedUsd: number;
     failed: string | null;
+    skipped: string | null;
   }[];
+  skipsLifted: boolean;
 } => {
   const checks = getAllPromiseChecks(input);
 
@@ -282,14 +457,14 @@ export const getAllQualifiedEndpoints = (input: {
     checks,
     tokens: input.tokens,
     sort: input.filters.sort,
+    hostViews: input.hostViews,
+    hostReads: input.hostReads,
   });
   const funnel = getAllFunnelSteps({ endpoints: input.endpoints, checks });
-  const qualified = verdicts
-    .filter((v) => v.failed === null)
-    .map((v) => v.endpoint);
+  const keptByWords = verdicts.filter((v) => v.failed === null);
 
   // refuse an empty set, with the step that emptied it
-  if (qualified.length === 0)
+  if (keptByWords.length === 0)
     throw getOneNoQualifiedEndpointError({
       model: input.model,
       filters: input.filters,
@@ -298,5 +473,11 @@ export const getAllQualifiedEndpoints = (input: {
       fix: getOneEmptyFunnelFix({ checks, funnel }),
     });
 
-  return { qualified, funnel, verdicts };
+  // the skips move hosts aside, but never empty the set
+  const keptBySkips = keptByWords.filter((v) => v.skipped === null);
+  const skipsLifted = keptBySkips.length === 0;
+  const qualified = (skipsLifted ? keptByWords : keptBySkips).map(
+    (v) => v.endpoint,
+  );
+  return { qualified, funnel, verdicts, skipsLifted };
 };

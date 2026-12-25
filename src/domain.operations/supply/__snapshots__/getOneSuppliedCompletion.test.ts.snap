@@ -4,6 +4,7 @@ exports[`getOneSuppliedCompletion a filtered ask with no floor admits the whole 
 {
   "attempts": [
     {
+      "observed": null,
       "outcome": "served",
       "tag": "dear",
     },
@@ -40,6 +41,7 @@ exports[`getOneSuppliedCompletion a filtered ask with no floor admits the whole 
   },
   "generationId": "gen-fake",
   "provider": "Dear",
+  "time": null,
 }
 `;
 
@@ -47,6 +49,13 @@ exports[`getOneSuppliedCompletion a floor ask admits the cheapest qualified endp
 {
   "attempts": [
     {
+      "observed": {
+        "firstTokenMs": "<measured>",
+        "outputTokensEst": "<measured>",
+        "speedTps": null,
+        "totalMs": "<measured>",
+        "widestGapMs": "<measured>",
+      },
       "outcome": "served",
       "tag": "cheap",
     },
@@ -79,6 +88,35 @@ exports[`getOneSuppliedCompletion a floor ask admits the cheapest qualified endp
   },
   "generationId": "gen-fake",
   "provider": "Cheap",
+  "time": {
+    "cause": "within",
+    "estimated": {
+      "expectedMs": "<measured>",
+    },
+    "observed": {
+      "firstTokenMs": "<measured>",
+      "speedTps": null,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "reason": null,
+      },
+      "totalMs": "<measured>",
+      "walkMs": "<measured>",
+      "widestGapMs": "<measured>",
+    },
+    "reported": {
+      "latencyMs": {
+        "p50": 800,
+        "p99": 5000,
+      },
+      "throughputTps": 90,
+      "uptimePct": {
+        "last30m": 99.8,
+        "last5m": 99.5,
+      },
+    },
+  },
 }
 `;
 
@@ -101,6 +139,10 @@ exports[`getOneSuppliedCompletion the request body for a budget matches snapshot
   "reasoning": {
     "max_tokens": 600,
   },
+  "stream": true,
+  "stream_options": {
+    "include_usage": true,
+  },
 }
 `;
 
@@ -122,6 +164,10 @@ exports[`getOneSuppliedCompletion the request body for a level matches snapshot 
   },
   "reasoning": {
     "effort": "low",
+  },
+  "stream": true,
+  "stream_options": {
+    "include_usage": true,
   },
 }
 `;
@@ -165,6 +211,10 @@ exports[`getOneSuppliedCompletion the request body for a sort by price matches s
     "require_parameters": true,
     "sort": "price",
   },
+  "stream": true,
+  "stream_options": {
+    "include_usage": true,
+  },
 }
 `;
 
@@ -207,6 +257,10 @@ exports[`getOneSuppliedCompletion the request body for a sort matches snapshot 1
     "require_parameters": true,
     "sort": "throughput",
   },
+  "stream": true,
+  "stream_options": {
+    "include_usage": true,
+  },
 }
 `;
 
@@ -226,6 +280,10 @@ exports[`getOneSuppliedCompletion the request body for unset matches snapshot 1`
     ],
     "require_parameters": true,
   },
+  "stream": true,
+  "stream_options": {
+    "include_usage": true,
+  },
 }
 `;
 
@@ -233,10 +291,12 @@ exports[`getOneSuppliedCompletion, a host fault on the admitted set (#21) given:
 {
   "attempts": [
     {
+      "observed": null,
       "outcome": "throttled",
       "tag": "cheap",
     },
     {
+      "observed": null,
       "outcome": "served",
       "tag": "dear",
     },
@@ -273,6 +333,7 @@ exports[`getOneSuppliedCompletion, a host fault on the admitted set (#21) given:
   },
   "generationId": "gen-dear",
   "provider": "Dear",
+  "time": null,
 }
 `;
 
@@ -280,10 +341,18 @@ exports[`getOneSuppliedCompletion, a host fault on the admitted set (#21) given:
 {
   "attempts": [
     {
+      "observed": null,
       "outcome": "throttled",
       "tag": "cheap",
     },
     {
+      "observed": {
+        "firstTokenMs": "<measured>",
+        "outputTokensEst": "<measured>",
+        "speedTps": null,
+        "totalMs": "<measured>",
+        "widestGapMs": "<measured>",
+      },
       "outcome": "served",
       "tag": "dear",
     },
@@ -316,11 +385,40 @@ exports[`getOneSuppliedCompletion, a host fault on the admitted set (#21) given:
   },
   "generationId": "gen-dear",
   "provider": "Dear",
+  "time": {
+    "cause": "within",
+    "estimated": {
+      "expectedMs": "<measured>",
+    },
+    "observed": {
+      "firstTokenMs": "<measured>",
+      "speedTps": null,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "reason": null,
+      },
+      "totalMs": "<measured>",
+      "walkMs": "<measured>",
+      "widestGapMs": "<measured>",
+    },
+    "reported": {
+      "latencyMs": {
+        "p50": 800,
+        "p99": 5000,
+      },
+      "throughputTps": 90,
+      "uptimePct": {
+        "last30m": 99.8,
+        "last5m": 99.5,
+      },
+    },
+  },
 }
 `;
 
 exports[`getOneSuppliedCompletion, a host fault on the admitted set (#21) given: [case2] every admitted host faults, the last on the request itself when: [t0] the error is named as \`brain.ask\` names it then: the message the caller sees matches snapshot 1`] = `
-"💥 MalfunctionError: openrouter served no qualified endpoint of deepseek/deepseek-v4.1-flash: each was rate limited, refused, failed (mid-reply or with its own error), cut its body, stalled, or answered prose or 0 chars where json was owed. no answer was returned.
+"💥 MalfunctionError: openrouter served no qualified endpoint of deepseek/deepseek-v4.1-flash: each was rate limited, refused, failed (mid-reply or with its own error), cut its body, stalled, too slow to start, too slow to stream, or answered prose or 0 chars where json was owed. no answer was returned.
 
   throttled cheap
   failed    dear
@@ -334,11 +432,13 @@ fix: if the last host fault names your request (e.g. a context limit), fix the r
   "attempts": [
     {
       "tag": "cheap",
-      "outcome": "throttled"
+      "outcome": "throttled",
+      "observed": null
     },
     {
       "tag": "dear",
-      "outcome": "failed"
+      "outcome": "failed",
+      "observed": null
     }
   ],
   "retryAfter": "7",

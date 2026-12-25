@@ -38,7 +38,11 @@ const LENGTH_MS = 10_000;
 export const asSupplyTime = (input: {
   served: OpenRouterEndpoint | null;
   attempts: FloorAttempt[];
-  tokens: { input: number | null; output: number | null; reason: number | null };
+  tokens: {
+    input: number | null;
+    output: number | null;
+    reason: number | null;
+  };
   speedFloorTps: number | null;
 }): SupplyTime | null => {
   const servedAttempt = [...input.attempts]
@@ -56,7 +60,8 @@ export const asSupplyTime = (input: {
   const readMs = ((input.tokens.input ?? 0) / READ_TOKENS_PER_SEC) * 1000;
   const lengthMs =
     reportedTps && reportedTps > 0
-      ? ((input.tokens.output ?? observedServed.outputTokensEst) / reportedTps) *
+      ? ((input.tokens.output ?? observedServed.outputTokensEst) /
+          reportedTps) *
         1000
       : null;
   const expectedMs =
@@ -72,26 +77,27 @@ export const asSupplyTime = (input: {
       totalMs > Math.max(SLOW_RATIO * expectedMs, expectedMs + SLOW_FLOOR_MS);
     if (isSlow) {
       const firstTokenMs = observedServed.firstTokenMs ?? 0;
-      const terms = {
-        walk: walkMs,
-        latent: Math.max(0, firstTokenMs - ((reportedP50Ms ?? 0) + readMs)),
-        stall:
-          observedServed.widestGapMs > STALL_GAP_MS
-            ? observedServed.widestGapMs
-            : 0,
-        crawl: Math.max(
-          0,
-          observedServed.totalMs -
-            firstTokenMs -
-            (observedServed.widestGapMs > STALL_GAP_MS
-              ? observedServed.widestGapMs
-              : 0) -
-            (lengthMs ?? 0),
-        ),
-      };
-      const [top] = (Object.entries(terms) as [keyof typeof terms, number][])
-        .sort(([, a], [, b]) => b - a);
-      return top?.[0] ?? 'within';
+      const gapMs =
+        observedServed.widestGapMs > STALL_GAP_MS
+          ? observedServed.widestGapMs
+          : 0;
+      const terms: { cause: SupplyTime['cause']; ms: number }[] = [
+        { cause: 'walk', ms: walkMs },
+        {
+          cause: 'latent',
+          ms: Math.max(0, firstTokenMs - ((reportedP50Ms ?? 0) + readMs)),
+        },
+        { cause: 'stalled', ms: gapMs },
+        {
+          cause: 'crawl',
+          ms: Math.max(
+            0,
+            observedServed.totalMs - firstTokenMs - gapMs - (lengthMs ?? 0),
+          ),
+        },
+      ];
+      const [top] = [...terms].sort((a, b) => b.ms - a.ms);
+      return top?.cause ?? 'within';
     }
     const isUnderFloor =
       input.speedFloorTps !== null &&

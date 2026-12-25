@@ -1,8 +1,10 @@
-import { getError } from 'test-fns';
+import { asIsoTimeStamp } from 'iso-time';
+import { getError, given, then, when } from 'test-fns';
 
 import type { OpenRouterEndpoint } from '../../domain.objects/OpenRouterEndpoint';
 import type { SupplyFilters } from './asSupplyFilters';
 import { getAllQualifiedEndpoints } from './getAllQualifiedEndpoints';
+import type { getOneHostView } from './getOneHostView';
 
 const MODEL = 'deepseek/deepseek-v4.1-flash';
 
@@ -18,6 +20,8 @@ const genEndpoint = (input: {
   params: string[];
   zdr?: boolean;
   maxCompletionTokens?: number | null;
+  latencyMs?: OpenRouterEndpoint['latencyMs'];
+  uptimePct?: OpenRouterEndpoint['uptimePct'];
 }): OpenRouterEndpoint => ({
   providerName: input.tag,
   tag: input.tag,
@@ -27,6 +31,8 @@ const genEndpoint = (input: {
   priceCompletionUsdPerToken: input.completionPerMillion / 1e6,
   throughputTps: input.tps,
   maxCompletionTokens: input.maxCompletionTokens ?? null,
+  latencyMs: input.latencyMs ?? { p50: 800, p75: 1200, p90: 2000, p99: 5000 },
+  uptimePct: input.uptimePct ?? { last5m: 99.5, last30m: 99.8 },
   zdr: input.zdr ?? true,
 });
 
@@ -60,6 +66,9 @@ const endpointSlow = genEndpoint({
 const FILTERS_FLOOR: SupplyFilters = {
   floor: true,
   speedMinTps: 50,
+  speedTailMinTps: { p75: null, p90: null, p99: null },
+  latencyMaxSec: { p50: null, p75: null, p90: null, p99: null },
+  uptimeMinPct: null,
   region: null,
   precision: null,
   privacy: null,
@@ -97,6 +106,8 @@ describe('getAllQualifiedEndpoints', () => {
     test(thisCase.description, () => {
       const result = getAllQualifiedEndpoints({
         model: MODEL,
+        hostViews: {},
+        hostReads: {},
         tagsJsonIgnored: [],
         tokensThoughtBudget: null,
         endpoints: ENDPOINTS,
@@ -141,6 +152,8 @@ describe('getAllQualifiedEndpoints', () => {
       tokens: { input: 22000 },
     };
     const sorted = getAllQualifiedEndpoints({
+      hostViews: {},
+      hostReads: {},
       ...given,
       filters: { ...FILTERS_FLOOR, sort: 'throughput' },
     });
@@ -150,6 +163,8 @@ describe('getAllQualifiedEndpoints', () => {
       'a-cheap',
     ]);
     const unsorted = getAllQualifiedEndpoints({
+      hostViews: {},
+      hostReads: {},
       ...given,
       filters: FILTERS_FLOOR,
     });
@@ -170,6 +185,8 @@ describe('getAllQualifiedEndpoints', () => {
     });
     const result = getAllQualifiedEndpoints({
       model: MODEL,
+      hostViews: {},
+      hostReads: {},
       tagsJsonIgnored: [],
       tokensThoughtBudget: null,
       endpoints: [endpointUnpriced, endpointOutputCheap, endpointInputCheap],
@@ -201,6 +218,8 @@ describe('getAllQualifiedEndpoints', () => {
     });
     const result = getAllQualifiedEndpoints({
       model: MODEL,
+      hostViews: {},
+      hostReads: {},
       tagsJsonIgnored: [],
       tokensThoughtBudget: null,
       endpoints: [endpointTwinSlow, endpointTwinFast],
@@ -225,6 +244,8 @@ describe('getAllQualifiedEndpoints', () => {
     });
     const result = getAllQualifiedEndpoints({
       model: MODEL,
+      hostViews: {},
+      hostReads: {},
       tagsJsonIgnored: [],
       tokensThoughtBudget: null,
       endpoints: [endpointRetains, endpointInputCheap],
@@ -258,6 +279,8 @@ describe('getAllQualifiedEndpoints', () => {
     );
     const result = getAllQualifiedEndpoints({
       model: MODEL,
+      hostViews: {},
+      hostReads: {},
       tagsJsonIgnored: [],
       tokensThoughtBudget: null,
       endpoints,
@@ -287,6 +310,8 @@ describe('getAllQualifiedEndpoints', () => {
     };
     const result = getAllQualifiedEndpoints({
       model: MODEL,
+      hostViews: {},
+      hostReads: {},
       tagsJsonIgnored: [],
       tokensThoughtBudget: null,
       endpoints: [endpointFp4, endpointInputCheap],
@@ -304,6 +329,8 @@ describe('getAllQualifiedEndpoints', () => {
     // .why = relace's input is under the bound, its output is over it
     const result = getAllQualifiedEndpoints({
       model: MODEL,
+      hostViews: {},
+      hostReads: {},
       tagsJsonIgnored: [],
       tokensThoughtBudget: null,
       endpoints: [endpointInputCheap, endpointOutputCheap],
@@ -320,6 +347,8 @@ describe('getAllQualifiedEndpoints', () => {
   test('every cheaper loser names the promise it failed', () => {
     const result = getAllQualifiedEndpoints({
       model: MODEL,
+      hostViews: {},
+      hostReads: {},
       tagsJsonIgnored: [],
       tokensThoughtBudget: null,
       endpoints: ENDPOINTS,
@@ -329,7 +358,7 @@ describe('getAllQualifiedEndpoints', () => {
     });
     const verdictOf = (tag: string) =>
       result.verdicts.find((v) => v.endpoint.tag === tag)?.failed;
-    expect(verdictOf('crawl')).toEqual('speed>=50tps');
+    expect(verdictOf('crawl')).toEqual('speed>=50tps (reported)');
     expect(verdictOf('relace')).toEqual('supports(response_format)');
     expect(verdictOf('dekallm')).toBeNull();
   });
@@ -339,6 +368,8 @@ describe('getAllQualifiedEndpoints', () => {
   test('a host this machine saw answer prose is skipped, and names the step', () => {
     const result = getAllQualifiedEndpoints({
       model: MODEL,
+      hostViews: {},
+      hostReads: {},
       tagsJsonIgnored: ['dekallm'],
       tokensThoughtBudget: null,
       endpoints: [endpointOutputCheap, endpointSlow],
@@ -359,6 +390,8 @@ describe('getAllQualifiedEndpoints', () => {
     const error = await getError(async () =>
       getAllQualifiedEndpoints({
         model: MODEL,
+        hostViews: {},
+        hostReads: {},
         tagsJsonIgnored: ['dekallm'],
         tokensThoughtBudget: null,
         endpoints: [endpointOutputCheap],
@@ -378,6 +411,8 @@ describe('getAllQualifiedEndpoints', () => {
     const error = await getError(async () =>
       getAllQualifiedEndpoints({
         model: MODEL,
+        hostViews: {},
+        hostReads: {},
         tagsJsonIgnored: [],
         tokensThoughtBudget: null,
         endpoints: [endpointInputCheap],
@@ -402,6 +437,8 @@ describe('getAllQualifiedEndpoints', () => {
     const error = await getError(async () =>
       getAllQualifiedEndpoints({
         model: MODEL,
+        hostViews: {},
+        hostReads: {},
         tagsJsonIgnored: [],
         tokensThoughtBudget: null,
         endpoints: [endpointToolless],
@@ -420,6 +457,8 @@ describe('getAllQualifiedEndpoints', () => {
     const error = await getError(async () =>
       getAllQualifiedEndpoints({
         model: MODEL,
+        hostViews: {},
+        hostReads: {},
         tagsJsonIgnored: [],
         tokensThoughtBudget: null,
         endpoints: [endpointSlow],
@@ -428,8 +467,10 @@ describe('getAllQualifiedEndpoints', () => {
         tokens: { input: 100 },
       }),
     );
-    expect(error.message).toContain('0 ← speed>=50tps');
-    expect(error.message).toContain('drop or loosen the promise');
+    expect(error.message).toContain('0 ← speed>=50tps (reported)');
+    expect(error.message).toContain(
+      'lower the bound where the count reaches 0',
+    );
     expect(error.message).not.toContain('z.string()');
   });
 
@@ -437,6 +478,8 @@ describe('getAllQualifiedEndpoints', () => {
     const error = await getError(async () =>
       getAllQualifiedEndpoints({
         model: MODEL,
+        hostViews: {},
+        hostReads: {},
         tagsJsonIgnored: [],
         tokensThoughtBudget: null,
         endpoints: ENDPOINTS,
@@ -451,7 +494,8 @@ describe('getAllQualifiedEndpoints', () => {
     expect(rows).toHaveLength(3);
     expect(rows[0]).toContain('$0.01/M');
     expect(rows[0]).toContain('crawl');
-    expect(rows[0]).toContain('speed>=500tps');
+    expect(rows[0]).toContain('speed>=500tps (reported)');
+    expect(rows[0]).toContain('p50 12tps');
     expect(rows[2]).toContain('dekallm');
     expect(error.message).toMatchSnapshot();
   });
@@ -459,6 +503,8 @@ describe('getAllQualifiedEndpoints', () => {
   test('a refusal under sort=throughput names its rows fastest first', async () => {
     const error = await getError(async () =>
       getAllQualifiedEndpoints({
+        hostViews: {},
+        hostReads: {},
         model: MODEL,
         tagsJsonIgnored: [],
         tokensThoughtBudget: null,
@@ -472,7 +518,7 @@ describe('getAllQualifiedEndpoints', () => {
       .split('\n')
       .filter((line) => line.includes(' ✗ '));
     expect(error.message).toContain(
-      'each endpoint, fastest first, and the promise it fails:',
+      'each endpoint, fastest first, its reported figures, and the promise it fails:',
     );
     expect(error.message).not.toContain('cheapest input rate first');
     expect(rows[0]).not.toContain('crawl');
@@ -505,6 +551,8 @@ describe('getAllQualifiedEndpoints', () => {
       params: [],
     });
     const result = getAllQualifiedEndpoints({
+      hostViews: {},
+      hostReads: {},
       model: MODEL,
       tagsJsonIgnored: [],
       tokensThoughtBudget: 8_000,
@@ -540,6 +588,8 @@ describe('getAllQualifiedEndpoints', () => {
     });
     const error = await getError(async () =>
       getAllQualifiedEndpoints({
+        hostViews: {},
+        hostReads: {},
         model: MODEL,
         tagsJsonIgnored: [],
         tokensThoughtBudget: 9_000,
@@ -567,6 +617,8 @@ describe('getAllQualifiedEndpoints', () => {
     });
     const error = await getError(async () =>
       getAllQualifiedEndpoints({
+        hostViews: {},
+        hostReads: {},
         model: MODEL,
         tagsJsonIgnored: [],
         tokensThoughtBudget: 9_000,
@@ -587,6 +639,8 @@ describe('getAllQualifiedEndpoints', () => {
   test('a reasoning step that empties the set names the drop-the-effort fix (case=6)', async () => {
     const error = await getError(async () =>
       getAllQualifiedEndpoints({
+        hostViews: {},
+        hostReads: {},
         model: MODEL,
         tagsJsonIgnored: [],
         tokensThoughtBudget: 4_000,
@@ -606,6 +660,8 @@ describe('getAllQualifiedEndpoints', () => {
   test('a json ask with an effort, on hosts with json and no reasoning, names the reasoning step, never the json one', async () => {
     const error = await getError(async () =>
       getAllQualifiedEndpoints({
+        hostViews: {},
+        hostReads: {},
         model: MODEL,
         tagsJsonIgnored: [],
         tokensThoughtBudget: 4_000,
@@ -621,4 +677,371 @@ describe('getAllQualifiedEndpoints', () => {
     expect(error.message).not.toContain('ask for a z.string() reply');
     expect(error.message).toMatchSnapshot();
   });
+
+  /**
+   * .what = a host view fixture: what this process's own calls say of one host
+   * .why = each case sets only the counts it is about
+   */
+  const genView = (input: {
+    badWithinWindow?: number;
+    badDecayed?: number;
+    goodDecayed?: number;
+    speedsTps?: number[];
+  }): ReturnType<typeof getOneHostView> => ({
+    badWithinWindow: input.badWithinWindow ?? 0,
+    badDecayed: input.badDecayed ?? 0,
+    goodDecayed: input.goodDecayed ?? 0,
+    speedsTps: input.speedsTps ?? [],
+  });
+
+  const FILTERS_BARE: SupplyFilters = { ...FILTERS_FLOOR, speedMinTps: null };
+
+  given('[case1] a latency word bounds the reported p99', () => {
+    const endpoints = [
+      genEndpoint({
+        tag: 'fast',
+        promptPerMillion: 0.2,
+        completionPerMillion: 0.2,
+        tps: 80,
+        params: [],
+        latencyMs: { p50: 500, p75: 900, p90: 2000, p99: 5000 },
+      }),
+      genEndpoint({
+        tag: 'tail',
+        promptPerMillion: 0.01,
+        completionPerMillion: 0.01,
+        tps: 80,
+        params: [],
+        latencyMs: { p50: 800, p75: 2000, p90: 9000, p99: 30000 },
+      }),
+      genEndpoint({
+        tag: 'unmeasured',
+        promptPerMillion: 0.01,
+        completionPerMillion: 0.01,
+        tps: 80,
+        params: [],
+        latencyMs: { p50: null, p75: null, p90: null, p99: null },
+      }),
+    ];
+    when('[t0] the slug writes latency=max21s', () => {
+      const result = getAllQualifiedEndpoints({
+        tokensThoughtBudget: null,
+        model: MODEL,
+        hostViews: {},
+        hostReads: {},
+        tagsJsonIgnored: [],
+        endpoints,
+        filters: {
+          ...FILTERS_BARE,
+          latencyMaxSec: { p50: null, p75: null, p90: null, p99: 21 },
+        },
+        paramsRequired: [],
+        tokens: { input: 1000 },
+      });
+      then('only the host whose p99 sits under the bound qualifies', () => {
+        expect(result.qualified.map((e) => e.tag)).toEqual(['fast']);
+      });
+      then(
+        'a p99 over the bound fails the latency word, labeled reported',
+        () => {
+          expect(
+            result.verdicts.find((v) => v.endpoint.tag === 'tail')?.failed,
+          ).toEqual('latency.p99<=21s (reported)');
+        },
+      );
+      then('an unreported p99 fails too, never read as fast', () => {
+        expect(
+          result.verdicts.find((v) => v.endpoint.tag === 'unmeasured')?.failed,
+        ).toEqual('latency.p99<=21s (reported)');
+      });
+    });
+  });
+
+  given(
+    '[case2] an uptime word reads both the 5-min and 30-min windows',
+    () => {
+      const genUptimeEndpoint = (input: {
+        tag: string;
+        uptimePct: OpenRouterEndpoint['uptimePct'];
+      }) =>
+        genEndpoint({
+          tag: input.tag,
+          promptPerMillion: 0.1,
+          completionPerMillion: 0.1,
+          tps: 80,
+          params: [],
+          uptimePct: input.uptimePct,
+        });
+      const endpoints = [
+        genUptimeEndpoint({
+          tag: 'steady',
+          uptimePct: { last5m: 99, last30m: 99.5 },
+        }),
+        genUptimeEndpoint({
+          tag: 'dip5m',
+          uptimePct: { last5m: 90, last30m: 99 },
+        }),
+        genUptimeEndpoint({
+          tag: 'dip30m',
+          uptimePct: { last5m: 99, last30m: 95 },
+        }),
+        genUptimeEndpoint({
+          tag: 'unmeasured',
+          uptimePct: { last5m: null, last30m: 99 },
+        }),
+      ];
+      when('[t0] the slug writes uptime=min98pct', () => {
+        const result = getAllQualifiedEndpoints({
+          tokensThoughtBudget: null,
+          model: MODEL,
+          hostViews: {},
+          hostReads: {},
+          tagsJsonIgnored: [],
+          endpoints,
+          filters: { ...FILTERS_BARE, uptimeMinPct: 98 },
+          paramsRequired: [],
+          tokens: { input: 1000 },
+        });
+        then('only the host over the bound in both windows qualifies', () => {
+          expect(result.qualified.map((e) => e.tag)).toEqual(['steady']);
+        });
+        then('each other host fails the uptime word', () => {
+          const failedOf = (tag: string) =>
+            result.verdicts.find((v) => v.endpoint.tag === tag)?.failed;
+          ['dip5m', 'dip30m', 'unmeasured'].forEach((tag) =>
+            expect(failedOf(tag)).toEqual('uptime>=98pct (reported 5m · 30m)'),
+          );
+        });
+      });
+    },
+  );
+
+  given(
+    '[case3] a speed.p90 word reads observed calls once there are enough',
+    () => {
+      const endpointHost = genEndpoint({
+        tag: 'host',
+        promptPerMillion: 0.01,
+        completionPerMillion: 0.01,
+        tps: 80,
+        params: [],
+      });
+      const endpointBackup = genEndpoint({
+        tag: 'backup',
+        promptPerMillion: 0.2,
+        completionPerMillion: 0.2,
+        tps: 80,
+        params: [],
+      });
+      const filters: SupplyFilters = {
+        ...FILTERS_BARE,
+        speedTailMinTps: { p75: null, p90: 50, p99: null },
+      };
+      const PROMISE =
+        'speed.p90>=50tps (observed, else reported p50 under 10 calls)';
+      const asResult = (speedsTps: number[]) =>
+        getAllQualifiedEndpoints({
+          tokensThoughtBudget: null,
+          model: MODEL,
+          hostViews: { host: genView({ speedsTps }) },
+          hostReads: {},
+          tagsJsonIgnored: [],
+          endpoints: [endpointHost, endpointBackup],
+          filters,
+          paramsRequired: [],
+          tokens: { input: 1000 },
+        });
+      when('[t0] the host has 9 slow observed calls', () => {
+        const result = asResult([20, 20, 20, 20, 20, 20, 20, 20, 20]);
+        then('the reported p50 stands in, and the host qualifies', () => {
+          expect(result.qualified[0]?.tag).toEqual('host');
+        });
+      });
+      when('[t1] the host has 10 calls whose 10th percentile is slow', () => {
+        const result = asResult([10, 20, 60, 60, 60, 60, 60, 60, 60, 60]);
+        then('the observed slow end fails the word', () => {
+          expect(
+            result.verdicts.find((v) => v.endpoint.tag === 'host')?.failed,
+          ).toEqual(PROMISE);
+          expect(result.qualified.map((e) => e.tag)).toEqual(['backup']);
+        });
+      });
+      when('[t2] the host has 10 calls whose 10th percentile is fast', () => {
+        const result = asResult([55, 60, 60, 60, 60, 60, 60, 60, 60, 60]);
+        then('the observed slow end keeps the word', () => {
+          expect(
+            result.verdicts.find((v) => v.endpoint.tag === 'host')?.failed,
+          ).toBeNull();
+          expect(result.qualified[0]?.tag).toEqual('host');
+        });
+      });
+    },
+  );
+
+  given('[case4] a host with two bad calls inside 15 min', () => {
+    when('[t0] another host is clean', () => {
+      const result = getAllQualifiedEndpoints({
+        tokensThoughtBudget: null,
+        model: MODEL,
+        hostViews: { relace: genView({ badWithinWindow: 2, badDecayed: 2 }) },
+        hostReads: {},
+        tagsJsonIgnored: [],
+        endpoints: [endpointInputCheap, endpointOutputCheap],
+        filters: FILTERS_FLOOR,
+        paramsRequired: [],
+        tokens: { input: 1000 },
+      });
+      const relace = () =>
+        result.verdicts.find((v) => v.endpoint.tag === 'relace');
+      then('the host sits the ask out', () => {
+        expect(result.qualified.map((e) => e.tag)).toEqual(['dekallm']);
+        expect(result.skipsLifted).toEqual(false);
+      });
+      then('its verdict names the record skip, and it failed no word', () => {
+        expect(relace()?.failed).toBeNull();
+        expect(relace()?.skipped).toEqual(
+          'skip: record (observed 2 bad calls in 15 min)',
+        );
+      });
+    });
+    when('[t1] one bad call is all it has', () => {
+      const result = getAllQualifiedEndpoints({
+        tokensThoughtBudget: null,
+        model: MODEL,
+        hostViews: { relace: genView({ badWithinWindow: 1, badDecayed: 1 }) },
+        hostReads: {},
+        tagsJsonIgnored: [],
+        endpoints: [endpointInputCheap, endpointOutputCheap],
+        filters: FILTERS_FLOOR,
+        paramsRequired: [],
+        tokens: { input: 1000 },
+      });
+      then('a blip skips naught', () => {
+        expect(result.qualified.map((e) => e.tag)).toContain('relace');
+      });
+    });
+  });
+
+  given('[case5] a host whose reported p50 slid under its recent high', () => {
+    const at = asIsoTimeStamp('2026-12-25T12:00:00.000Z');
+    const asResult = (throughputTps: number) =>
+      getAllQualifiedEndpoints({
+        tokensThoughtBudget: null,
+        model: MODEL,
+        hostViews: {},
+        hostReads: { relace: [{ at, throughputTps: 100 }] },
+        tagsJsonIgnored: [],
+        endpoints: [
+          { ...endpointInputCheap, throughputTps },
+          endpointOutputCheap,
+        ],
+        filters: FILTERS_FLOOR,
+        paramsRequired: [],
+        tokens: { input: 1000 },
+      });
+    when('[t0] the p50 fell 15%', () => {
+      const result = asResult(85);
+      then('the host sits the ask out, and names the slide', () => {
+        expect(result.qualified.map((e) => e.tag)).toEqual(['dekallm']);
+        expect(
+          result.verdicts.find((v) => v.endpoint.tag === 'relace')?.skipped,
+        ).toEqual('skip: slide (reported p50 100 → 85, −15%)');
+      });
+    });
+    when('[t1] the p50 fell 7%', () => {
+      const result = asResult(93);
+      then('a healthy wobble skips naught', () => {
+        expect(result.qualified[0]?.tag).toEqual('relace');
+      });
+    });
+  });
+
+  given('[case6] every qualified host would sit out', () => {
+    when('[t0] both hosts carry a bad record', () => {
+      const result = getAllQualifiedEndpoints({
+        tokensThoughtBudget: null,
+        model: MODEL,
+        hostViews: {
+          relace: genView({ badWithinWindow: 2 }),
+          dekallm: genView({ badWithinWindow: 3 }),
+        },
+        hostReads: {},
+        tagsJsonIgnored: [],
+        endpoints: [endpointInputCheap, endpointOutputCheap],
+        filters: FILTERS_FLOOR,
+        paramsRequired: [],
+        tokens: { input: 1000 },
+      });
+      then('the skips lift, and every host returns in rank', () => {
+        expect(result.skipsLifted).toEqual(true);
+        expect(result.qualified.map((e) => e.tag)).toEqual([
+          'relace',
+          'dekallm',
+        ]);
+      });
+    });
+  });
+
+  given(
+    '[case7] the rank reads expected cost, input price × bad-call share',
+    () => {
+      when('[t0] a host with one bad call is far cheaper', () => {
+        const result = getAllQualifiedEndpoints({
+          tokensThoughtBudget: null,
+          model: MODEL,
+          hostViews: { relace: genView({ badWithinWindow: 1, badDecayed: 1 }) },
+          hostReads: {},
+          tagsJsonIgnored: [],
+          endpoints: [endpointOutputCheap, endpointInputCheap],
+          filters: FILTERS_FLOOR,
+          paramsRequired: [],
+          tokens: { input: 1000 },
+        });
+        then('it still heads the rank', () => {
+          expect(result.qualified.map((e) => e.tag)).toEqual([
+            'relace',
+            'dekallm',
+          ]);
+        });
+        then('its expected cost carries the share: 1 + 1 ÷ (1 + 0 + 2)', () => {
+          const relace = result.verdicts.find(
+            (v) => v.endpoint.tag === 'relace',
+          );
+          expect(relace?.expectedUsd).toBeCloseTo(
+            (relace?.estUsd ?? 0) * (4 / 3),
+          );
+        });
+      });
+      when('[t1] a host with one bad call is only a little cheaper', () => {
+        const endpointBlip = genEndpoint({
+          tag: 'blip',
+          promptPerMillion: 0.1,
+          completionPerMillion: 0.1,
+          tps: 80,
+          params: [],
+        });
+        const endpointClean = genEndpoint({
+          tag: 'clean',
+          promptPerMillion: 0.12,
+          completionPerMillion: 0.12,
+          tps: 80,
+          params: [],
+        });
+        const result = getAllQualifiedEndpoints({
+          tokensThoughtBudget: null,
+          model: MODEL,
+          hostViews: { blip: genView({ badWithinWindow: 1, badDecayed: 1 }) },
+          hostReads: {},
+          tagsJsonIgnored: [],
+          endpoints: [endpointBlip, endpointClean],
+          filters: FILTERS_FLOOR,
+          paramsRequired: [],
+          tokens: { input: 1000 },
+        });
+        then('the clean host heads, since its expected cost is lower', () => {
+          expect(result.qualified.map((e) => e.tag)).toEqual(['clean', 'blip']);
+        });
+      });
+    },
+  );
 });

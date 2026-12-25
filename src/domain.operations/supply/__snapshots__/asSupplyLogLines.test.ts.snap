@@ -1,0 +1,17 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asSupplyLogLines given: [case2] a walk with each cancel kind, a throttle, and a slow served ask when: [t0] the lines are built then: the lines match the snapshot 1`] = `
+[
+  "hop cancelled: wafer · latent — observed first token —, — tok/s, widest gap — · link: healthy (observed) → next",
+  "hop cancelled: relace · crawl — observed first token 0.9s, 11 tok/s, widest gap 1.2s · link: healthy (observed) → next",
+  "hop cancelled: morph · stalled — observed first token 1.5s, — tok/s, widest gap 15.0s · link: healthy (observed) → next",
+  "slow ask: observed 25.2s vs expected 3.3s (estimated) · first token 0.4s · 210 tok/s · widest gap 0.3s · cause: walk",
+]
+`;
+
+exports[`asSupplyLogLines given: [case3] skipped hosts when: [t0] the skips held then: the lines match the snapshot 1`] = `
+[
+  "host skipped: wafer · 2 bad calls in 15 min (observed)",
+  "host skipped: phala · p50 slid 20% under its 30-min high (reported)",
+]
+`;

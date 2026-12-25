@@ -1,13 +1,13 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`getOneFloorExhaustedError a walk stopped on stalls names the stalls and the hosts left untried 1`] = `
-"💥 MalfunctionError: openrouter served no qualified endpoint of deepseek/deepseek-v4.1-flash: the walk stopped after 2 stalled hosts, with 3 untried. no answer was returned.
+exports[`getOneFloorExhaustedError a walk stopped on cancels names the cancels and the hosts left untried 1`] = `
+"💥 MalfunctionError: openrouter served no qualified endpoint of deepseek/deepseek-v4.1-flash: the walk stopped after 2 cancelled hosts, with 3 untried. no answer was returned.
 
   stalled   cheap/fp8
   stalled   mid/fp8
 
 fix: retry later; 3 qualified hosts were left untried, so a looser promise would not help.
-a stalled host sent no whole reply inside 10m. the bound ends a dead host;
+a cancelled host sent no first token in time, streamed under half the speed floor, or went silent (15s with no chunk, or no whole reply inside 10m);
 if answers are slow rather than dead, cap thought (effort on the ask), never a longer bound.
 
 {
@@ -15,11 +15,13 @@ if answers are slow rather than dead, cap thought (effort on the ask), never a l
   "attempts": [
     {
       "tag": "cheap/fp8",
-      "outcome": "stalled"
+      "outcome": "stalled",
+      "observed": null
     },
     {
       "tag": "mid/fp8",
-      "outcome": "stalled"
+      "outcome": "stalled",
+      "observed": null
     }
   ],
   "retryAfter": null,
@@ -32,7 +34,7 @@ if answers are slow rather than dead, cap thought (effort on the ask), never a l
 `;
 
 exports[`getOneFloorExhaustedError a walk whose last host 400 named the caller's request shows that reason, and says to fix the request 1`] = `
-"💥 MalfunctionError: openrouter served no qualified endpoint of deepseek/deepseek-v4.1-flash: each was rate limited, refused, failed (mid-reply or with its own error), cut its body, stalled, or answered prose or 0 chars where json was owed. no answer was returned.
+"💥 MalfunctionError: openrouter served no qualified endpoint of deepseek/deepseek-v4.1-flash: each was rate limited, refused, failed (mid-reply or with its own error), cut its body, stalled, too slow to start, too slow to stream, or answered prose or 0 chars where json was owed. no answer was returned.
 
   throttled cheap/fp8
   refused   mid/fp8
@@ -47,15 +49,18 @@ fix: if the last host fault names your request (e.g. a context limit), fix the r
   "attempts": [
     {
       "tag": "cheap/fp8",
-      "outcome": "throttled"
+      "outcome": "throttled",
+      "observed": null
     },
     {
       "tag": "mid/fp8",
-      "outcome": "refused"
+      "outcome": "refused",
+      "observed": null
     },
     {
       "tag": "dear/bf16",
-      "outcome": "failed"
+      "outcome": "failed",
+      "observed": null
     }
   ],
   "retryAfter": "7",
@@ -68,7 +73,7 @@ fix: if the last host fault names your request (e.g. a context limit), fix the r
 `;
 
 exports[`getOneFloorExhaustedError a walk whose last host throttled shows its reason, and never blames the request 1`] = `
-"💥 MalfunctionError: openrouter served no qualified endpoint of deepseek/deepseek-v4.1-flash: each was rate limited, refused, failed (mid-reply or with its own error), cut its body, stalled, or answered prose or 0 chars where json was owed. no answer was returned.
+"💥 MalfunctionError: openrouter served no qualified endpoint of deepseek/deepseek-v4.1-flash: each was rate limited, refused, failed (mid-reply or with its own error), cut its body, stalled, too slow to start, too slow to stream, or answered prose or 0 chars where json was owed. no answer was returned.
 
   throttled cheap/fp8
   refused   mid/fp8
@@ -83,15 +88,18 @@ fix: retry after 7s (openrouter's retry-after), or loosen a promise so more endp
   "attempts": [
     {
       "tag": "cheap/fp8",
-      "outcome": "throttled"
+      "outcome": "throttled",
+      "observed": null
     },
     {
       "tag": "mid/fp8",
-      "outcome": "refused"
+      "outcome": "refused",
+      "observed": null
     },
     {
       "tag": "dear/bf16",
-      "outcome": "failed"
+      "outcome": "failed",
+      "observed": null
     }
   ],
   "retryAfter": "7",
@@ -104,7 +112,7 @@ fix: retry after 7s (openrouter's retry-after), or loosen a promise so more endp
 `;
 
 exports[`getOneFloorExhaustedError a walk with a throttle names the wait openrouter asked for 1`] = `
-"💥 MalfunctionError: openrouter served no qualified endpoint of deepseek/deepseek-v4.1-flash: each was rate limited, refused, failed (mid-reply or with its own error), cut its body, stalled, or answered prose or 0 chars where json was owed. no answer was returned.
+"💥 MalfunctionError: openrouter served no qualified endpoint of deepseek/deepseek-v4.1-flash: each was rate limited, refused, failed (mid-reply or with its own error), cut its body, stalled, too slow to start, too slow to stream, or answered prose or 0 chars where json was owed. no answer was returned.
 
   throttled cheap/fp8
   refused   mid/fp8
@@ -117,15 +125,18 @@ fix: retry after 7s (openrouter's retry-after), or loosen a promise so more endp
   "attempts": [
     {
       "tag": "cheap/fp8",
-      "outcome": "throttled"
+      "outcome": "throttled",
+      "observed": null
     },
     {
       "tag": "mid/fp8",
-      "outcome": "refused"
+      "outcome": "refused",
+      "observed": null
     },
     {
       "tag": "dear/bf16",
-      "outcome": "failed"
+      "outcome": "failed",
+      "observed": null
     }
   ],
   "retryAfter": "7",
@@ -138,7 +149,7 @@ fix: retry after 7s (openrouter's retry-after), or loosen a promise so more endp
 `;
 
 exports[`getOneFloorExhaustedError a walk with no throttle says to retry later 1`] = `
-"💥 MalfunctionError: openrouter served no qualified endpoint of deepseek/deepseek-v4.1-flash: each was rate limited, refused, failed (mid-reply or with its own error), cut its body, stalled, or answered prose or 0 chars where json was owed. no answer was returned.
+"💥 MalfunctionError: openrouter served no qualified endpoint of deepseek/deepseek-v4.1-flash: each was rate limited, refused, failed (mid-reply or with its own error), cut its body, stalled, too slow to start, too slow to stream, or answered prose or 0 chars where json was owed. no answer was returned.
 
   throttled cheap/fp8
   refused   mid/fp8
@@ -151,15 +162,18 @@ fix: retry later, or loosen a promise so more endpoints qualify.
   "attempts": [
     {
       "tag": "cheap/fp8",
-      "outcome": "throttled"
+      "outcome": "throttled",
+      "observed": null
     },
     {
       "tag": "mid/fp8",
-      "outcome": "refused"
+      "outcome": "refused",
+      "observed": null
     },
     {
       "tag": "dear/bf16",
-      "outcome": "failed"
+      "outcome": "failed",
+      "observed": null
     }
   ],
   "retryAfter": null,
@@ -172,7 +186,7 @@ fix: retry later, or loosen a promise so more endpoints qualify.
 `;
 
 exports[`getOneFloorExhaustedError a walk with no throttle whose last host 400 named the request says to fix it, else retry later 1`] = `
-"💥 MalfunctionError: openrouter served no qualified endpoint of deepseek/deepseek-v4.1-flash: each was rate limited, refused, failed (mid-reply or with its own error), cut its body, stalled, or answered prose or 0 chars where json was owed. no answer was returned.
+"💥 MalfunctionError: openrouter served no qualified endpoint of deepseek/deepseek-v4.1-flash: each was rate limited, refused, failed (mid-reply or with its own error), cut its body, stalled, too slow to start, too slow to stream, or answered prose or 0 chars where json was owed. no answer was returned.
 
   throttled cheap/fp8
   refused   mid/fp8
@@ -187,15 +201,18 @@ fix: if the last host fault names your request (e.g. a context limit), fix the r
   "attempts": [
     {
       "tag": "cheap/fp8",
-      "outcome": "throttled"
+      "outcome": "throttled",
+      "observed": null
     },
     {
       "tag": "mid/fp8",
-      "outcome": "refused"
+      "outcome": "refused",
+      "observed": null
     },
     {
       "tag": "dear/bf16",
-      "outcome": "failed"
+      "outcome": "failed",
+      "observed": null
     }
   ],
   "retryAfter": null,

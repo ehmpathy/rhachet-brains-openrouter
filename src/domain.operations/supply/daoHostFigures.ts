@@ -46,7 +46,9 @@ export const daoHostFigures = {
       const kept = (readsByHost.get(key) ?? []).filter(
         (prior) =>
           toMilliseconds(
-            getDuration({ of: { range: { since: prior.at, until: input.at } } }),
+            getDuration({
+              of: { range: { since: prior.at, until: input.at } },
+            }),
           ) < keptMs,
       );
       readsByHost.set(key, [

@@ -33,10 +33,15 @@ const isAddressUp = async (input: {
     return true;
   } catch (error) {
     // a network failure or a timeout never reached the address: that is the answer
-    const isUnreached =
-      error instanceof TypeError ||
-      (error instanceof Error &&
-        (error.name === 'TimeoutError' || error.name === 'AbortError'));
+    // .note = read by name, never `instanceof`: node's fetch raises its errors in
+    //         node's own realm, so they fail `instanceof` in any other (isBodyCutError)
+    const name =
+      typeof error === 'object' && error !== null && 'name' in error
+        ? error.name
+        : null;
+    const isUnreached = ['TypeError', 'TimeoutError', 'AbortError'].includes(
+      String(name),
+    );
     if (isUnreached) return false;
     throw error;
   }

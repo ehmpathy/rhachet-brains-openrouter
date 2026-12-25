@@ -4,6 +4,7 @@ import { asRankedReport } from './asRankedReport';
 const genVerdict = (input: {
   tag: string;
   failed: string | null;
+  skipped?: string;
   tps?: number;
 }) => ({
   endpoint: {
@@ -15,10 +16,13 @@ const genVerdict = (input: {
     priceCompletionUsdPerToken: 0.0000005,
     throughputTps: input.tps ?? 80,
     maxCompletionTokens: null,
+    latencyMs: { p50: 800, p75: 1200, p90: 2000, p99: 5000 },
+    uptimePct: { last5m: 99.5, last30m: 99.8 },
     zdr: true,
   } satisfies OpenRouterEndpoint,
   estUsd: 0.0000123456,
   failed: input.failed,
+  skipped: input.skipped ?? null,
 });
 
 const VERDICTS = [
@@ -28,7 +32,11 @@ const VERDICTS = [
   genVerdict({ tag: 'c', failed: null }),
   genVerdict({ tag: 'd', failed: null }),
   genVerdict({ tag: 'e', failed: null }),
-  genVerdict({ tag: 'f', failed: null }),
+  genVerdict({
+    tag: 'f',
+    failed: null,
+    skipped: 'skip: record (observed 2 bad calls in 15 min)',
+  }),
 ];
 
 describe('asRankedReport', () => {
@@ -74,6 +82,13 @@ describe('asRankedReport', () => {
     });
     expect(loser?.verdict).toEqual('speed 12tps < min 50tps');
     expect(winner?.verdict).toEqual('qualified');
+  });
+
+  test('a host that sits the ask out names its skip', () => {
+    const ranked = asRankedReport({ verdicts: VERDICTS, servedTag: 'e' });
+    expect(ranked.find((row) => row.tag === 'f')?.verdict).toEqual(
+      'skip: record (observed 2 bad calls in 15 min)',
+    );
   });
 
   test('the estimate is rounded to three significant figures', () => {

@@ -3,6 +3,10 @@ import OpenAI from 'openai';
 import { getError, given, then, useBeforeAll, useThen, when } from 'test-fns';
 
 import { createServer, type IncomingMessage, type Server } from 'node:http';
+import { asChatSseFromReply } from '../../.test/assets/asChatStreamFake';
+import { asTimingsMasked } from '../../.test/assets/asTimingsMasked';
+import { genSupplyRecordFake } from '../../.test/assets/genSupplyRecordFake';
+import { STREAM_CLOCKS_OFF } from '../../.test/assets/STREAM_CLOCKS_OFF';
 import { HostFaultError } from '../../domain.objects/HostFaultError';
 import type { OpenRouterEndpoint } from '../../domain.objects/OpenRouterEndpoint';
 import type { SupplyFilters } from './asSupplyFilters';
@@ -55,7 +59,7 @@ const genCompletionBody = (input: {
  */
 const asRequestBody = async (
   req: IncomingMessage,
-): Promise<{ provider?: { only?: string[] } }> => {
+): Promise<{ provider?: { only?: string[] }; stream?: boolean }> => {
   const chunks: Buffer[] = [];
   for await (const chunk of req) chunks.push(Buffer.from(chunk));
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
@@ -78,6 +82,14 @@ const genFakeOpenRouter = (): Promise<{
       const behavior = body.provider?.only?.[0]; // the admitted tag names the behavior
       sends.push(behavior ?? '(none)');
 
+      // a stream that dies mid-event: one event begun, then the socket dies
+      if (behavior === 'cut' && body.stream) {
+        res.writeHead(200, { 'content-type': 'text/event-stream' });
+        res.write('data: {"id":"gen-socket-test","choices":[{"delta":{"cont');
+        setTimeout(() => res.socket?.destroy(), 20);
+        return;
+      }
+
       // a body that ends mid-json: headers promise more, then the socket dies
       if (behavior === 'cut') {
         res.writeHead(200, {
@@ -91,7 +103,11 @@ const genFakeOpenRouter = (): Promise<{
 
       // a body that never comes: headers sent, then silence
       if (behavior === 'stall') {
-        res.writeHead(200, { 'content-type': 'application/json' });
+        res.writeHead(200, {
+          'content-type': body.stream
+            ? 'text/event-stream'
+            : 'application/json',
+        });
         return;
       }
 
@@ -104,35 +120,38 @@ const genFakeOpenRouter = (): Promise<{
         return;
       }
 
-      // a reply spent whole on thought, or a whole answer
-      res.writeHead(200, { 'content-type': 'application/json' });
-      res.end(
-        JSON.stringify(
-          behavior === 'empty'
+      // a reply spent whole on thought, or a whole answer; streamed when asked
+      const reply =
+        behavior === 'empty'
+          ? genCompletionBody({
+              provider: 'empty',
+              content: '',
+              finishReason: 'stop',
+              tokensOutput: 2400,
+              tokensThought: 2400,
+            })
+          : behavior === 'allthought'
             ? genCompletionBody({
-                provider: 'empty',
+                provider: 'allthought',
                 content: '',
-                finishReason: 'stop',
-                tokensOutput: 2400,
-                tokensThought: 2400,
+                finishReason: 'length',
+                tokensOutput: 200,
+                tokensThought: 200,
               })
-            : behavior === 'allthought'
-              ? genCompletionBody({
-                  provider: 'allthought',
-                  content: '',
-                  finishReason: 'length',
-                  tokensOutput: 200,
-                  tokensThought: 200,
-                })
-              : genCompletionBody({
-                  provider: 'serve',
-                  content: '{"verdict":"yes"}',
-                  finishReason: 'stop',
-                  tokensOutput: 12,
-                  tokensThought: 4,
-                }),
-        ),
-      );
+            : genCompletionBody({
+                provider: 'serve',
+                content: '{"verdict":"yes"}',
+                finishReason: 'stop',
+                tokensOutput: 12,
+                tokensThought: 4,
+              });
+      if (body.stream) {
+        res.writeHead(200, { 'content-type': 'text/event-stream' });
+        res.end(asChatSseFromReply({ reply }));
+        return;
+      }
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify(reply));
     });
     server.listen(0, '127.0.0.1', () => {
       const address = server.address();
@@ -157,12 +176,17 @@ const genEndpoint = (input: {
   priceCompletionUsdPerToken: 0.2 / 1e6,
   throughputTps: 90,
   maxCompletionTokens: null,
+  latencyMs: { p50: 800, p75: 1200, p90: 2000, p99: 5000 },
+  uptimePct: { last5m: 99.5, last30m: 99.8 },
   zdr: true,
 });
 
 const FILTERS_FLOOR: SupplyFilters = {
   floor: true,
   speedMinTps: null,
+  speedTailMinTps: { p75: null, p90: null, p99: null },
+  latencyMaxSec: { p50: null, p75: null, p90: null, p99: null },
+  uptimeMinPct: null,
   region: null,
   precision: null,
   privacy: null,
@@ -219,12 +243,18 @@ describe('getOneFloorCompletion.socket.integration', () => {
                 genEndpoint({ tag: 'down', promptPerMillion: 0.03 }),
                 genEndpoint({ tag: 'serve', promptPerMillion: 0.04 }),
               ],
+              clocks: STREAM_CLOCKS_OFF,
+              qualified: [], // .note = no throttle retry here
               attempts: [],
               retryAfter: null,
               faultLast: null,
               bound: { seconds: 6 },
             },
-            { openai, sdkOpenRouterEndpoints: cache.sdkOpenRouterEndpoints },
+            {
+              ...genSupplyRecordFake(),
+              openai,
+              sdkOpenRouterEndpoints: cache.sdkOpenRouterEndpoints,
+            },
           );
           return { result, marks: cache.marks };
         });
@@ -232,7 +262,12 @@ describe('getOneFloorCompletion.socket.integration', () => {
         then(
           'each faulted host is named by the fault its socket showed',
           () => {
-            expect(walked.result.attempts).toEqual([
+            expect(
+              walked.result.attempts.map(({ tag, outcome }) => ({
+                tag,
+                outcome,
+              })), // .note = observed timings vary per run
+            ).toEqual([
               { tag: 'cut', outcome: 'body-cut' },
               { tag: 'stall', outcome: 'stalled' },
               { tag: 'down', outcome: 'failed' },
@@ -273,21 +308,27 @@ describe('getOneFloorCompletion.socket.integration', () => {
               genEndpoint({ tag: 'down', promptPerMillion: 0.01 }),
               genEndpoint({ tag: 'serve', promptPerMillion: 0.02 }),
             ],
+            clocks: STREAM_CLOCKS_OFF,
+            qualified: [], // .note = no throttle retry here
             attempts: [],
             retryAfter: null,
             faultLast: null,
             bound: { seconds: 6 },
           },
-          { openai, sdkOpenRouterEndpoints: cache.sdkOpenRouterEndpoints },
+          {
+            ...genSupplyRecordFake(),
+            openai,
+            sdkOpenRouterEndpoints: cache.sdkOpenRouterEndpoints,
+          },
         );
         return { result, sends: fake.sends.slice(sendsBefore) };
       });
 
       then('the 502 host gets one send, and the next host serves', () => {
         expect(walked.sends).toEqual(['down', 'serve']);
-        expect(walked.result.attempts).toEqual([
-          { tag: 'down', outcome: 'failed' },
-        ]);
+        expect(
+          walked.result.attempts.map(({ tag, outcome }) => ({ tag, outcome })), // .note = observed timings vary per run
+        ).toEqual([{ tag: 'down', outcome: 'failed' }]);
       });
     });
 
@@ -304,12 +345,17 @@ describe('getOneFloorCompletion.socket.integration', () => {
               filters: { ...FILTERS_FLOOR, floor: false },
               expectsJson: true,
               qualified: [genEndpoint({ tag: 'down', promptPerMillion: 0.01 })],
+              clocks: STREAM_CLOCKS_OFF,
               attempts: [],
               retryAfter: null,
               faultLast: null,
               bound: { seconds: 6 },
             },
-            { openai, sdkOpenRouterEndpoints: cache.sdkOpenRouterEndpoints },
+            {
+              ...genSupplyRecordFake(),
+              openai,
+              sdkOpenRouterEndpoints: cache.sdkOpenRouterEndpoints,
+            },
           ),
         );
         return { error, sends: fake.sends.slice(sendsBefore) };
@@ -324,7 +370,7 @@ describe('getOneFloorCompletion.socket.integration', () => {
 
   given('[case2] a floor of only stalled hosts', () => {
     when('[t0] the walk runs over real sockets', () => {
-      then('it stops after two stalls, and names the bound', async () => {
+      then('it stops after two cancels, and names the bound', async () => {
         const openai = new OpenAI({ apiKey: 'test', baseURL: fake.baseURL });
         const cache = genCacheFake({ endpoints: [] });
         const error = await getError(
@@ -339,17 +385,26 @@ describe('getOneFloorCompletion.socket.integration', () => {
                 genEndpoint({ tag: 'stall', promptPerMillion: 0.02 }),
                 genEndpoint({ tag: 'stall', promptPerMillion: 0.03 }),
               ],
+              clocks: STREAM_CLOCKS_OFF,
+              qualified: [], // .note = no throttle retry here
               attempts: [],
               retryAfter: null,
               faultLast: null,
               bound: { milliseconds: 300 },
             },
-            { openai, sdkOpenRouterEndpoints: cache.sdkOpenRouterEndpoints },
+            {
+              ...genSupplyRecordFake(),
+              openai,
+              sdkOpenRouterEndpoints: cache.sdkOpenRouterEndpoints,
+            },
           ),
         );
         expect(error).toBeInstanceOf(MalfunctionError);
         expect(error.message).toContain('inside 300ms');
-        expect(error.message).toMatchSnapshot();
+        expect(error.message).toContain(
+          'the walk stopped after 2 cancelled hosts',
+        );
+        expect(asTimingsMasked({ value: error.message })).toMatchSnapshot();
       });
     });
   });
@@ -382,6 +437,7 @@ describe('getOneFloorCompletion.socket.integration', () => {
                   reasoning: null,
                 },
                 {
+                  ...genSupplyRecordFake(),
                   openai,
                   sdkOpenRouterEndpoints: cache.sdkOpenRouterEndpoints,
                 },
@@ -419,20 +475,29 @@ describe('getOneFloorCompletion.socket.integration', () => {
                 genEndpoint({ tag: 'empty', promptPerMillion: 0.01 }),
                 genEndpoint({ tag: 'serve', promptPerMillion: 0.02 }),
               ],
+              clocks: STREAM_CLOCKS_OFF,
+              qualified: [], // .note = no throttle retry here
               attempts: [],
               retryAfter: null,
               faultLast: null,
               bound: { seconds: 6 },
             },
-            { openai, sdkOpenRouterEndpoints: cache.sdkOpenRouterEndpoints },
+            {
+              ...genSupplyRecordFake(),
+              openai,
+              sdkOpenRouterEndpoints: cache.sdkOpenRouterEndpoints,
+            },
           );
           return { result, marks: cache.marks };
         });
 
         then('the walk steps past the empty host to one that serves', () => {
-          expect(walked.result.attempts).toEqual([
-            { tag: 'empty', outcome: 'empty' },
-          ]); // .note = the caller appends the served row
+          expect(
+            walked.result.attempts.map(({ tag, outcome }) => ({
+              tag,
+              outcome,
+            })), // .note = observed timings vary per run
+          ).toEqual([{ tag: 'empty', outcome: 'empty' }]); // .note = the caller appends the served row
         });
 
         then('the empty host is marked, cap or no cap', () => {
@@ -472,6 +537,7 @@ describe('getOneFloorCompletion.socket.integration', () => {
                   model: MODEL,
                   request: REQUEST,
                   expectsJson: true,
+                  clocks: STREAM_CLOCKS_OFF,
                   attempts: [],
                   retryAfter: null,
                   faultLast: null,
@@ -485,6 +551,7 @@ describe('getOneFloorCompletion.socket.integration', () => {
                   bound: { milliseconds: 300 },
                 },
                 {
+                  ...genSupplyRecordFake(),
                   openai,
                   sdkOpenRouterEndpoints: cache.sdkOpenRouterEndpoints,
                 },

@@ -265,7 +265,8 @@ export const genBrainAtom = (input: {
               sdkOpenRouterEndpoints,
               daoHostRecord,
               daoHostFigures,
-              getOneLinkVerdict: () => getOneLinkVerdict({}, { fetchFn: fetch }),
+              getOneLinkVerdict: () =>
+                getOneLinkVerdict({}, { fetchFn: fetch }),
               log: console, // .note = the package has no log context; one channel, as `getAllZdrTagsByModel` uses
             },
           );

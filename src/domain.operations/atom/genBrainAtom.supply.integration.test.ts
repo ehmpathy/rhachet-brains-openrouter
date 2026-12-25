@@ -145,7 +145,7 @@ describe('genBrainAtom.supply.integration', () => {
         const supply = asSupply(result);
         expect(supply.provider).toBeTruthy();
         expect(supply.choice?.funnel.map((f) => f.promise)).toContain(
-          'speed>=50tps',
+          'speed>=50tps (reported)',
         );
       });
 
@@ -156,8 +156,8 @@ describe('genBrainAtom.supply.integration', () => {
   });
 
   // 🔴 .why = wisher ruled 2026-10-02 (F31): a slug with no filters of its own
-  //           takes our default supply filters — floor, ≥ 50 tps, full privacy —
-  //           never openrouter's balancer
+  //           takes our default supply filters — floor, speed, latency, uptime,
+  //           full privacy — never openrouter's balancer
   given('[case3] the bare slug, via the default supply filters', () => {
     const atom = genBrainAtom({ slug: 'openrouter/deepseek/flash' });
 
@@ -174,13 +174,17 @@ describe('genBrainAtom.supply.integration', () => {
       });
 
       then(
-        'the supply walks the floor, under the speed and privacy promises',
+        'the supply walks the floor, under the speed, latency, uptime, and privacy promises',
         () => {
           const supply = asSupply(result);
           const promises = supply.choice?.funnel.map((f) => f.promise) ?? [];
           expect(supply.provider).toBeTruthy();
           expect(supply.attempts.at(-1)?.outcome).toEqual('served');
-          expect(promises).toContain('speed>=50tps');
+          expect(promises).toContain(
+            'speed.p90>=50tps (observed, else reported p50 under 10 calls)',
+          );
+          expect(promises).toContain('latency.p99<=21s (reported)');
+          expect(promises).toContain('uptime>=98pct (reported 5m · 30m)');
           expect(promises).toContain('privacy=full (zdr list)');
         },
       );

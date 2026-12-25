@@ -13,4 +13,5 @@ export const asSupplyAttemptsOfFault = (input: {
   input.endpoints.map((endpoint) => ({
     tag: endpoint.tag,
     outcome: input.outcome,
+    observed: null, // the admitted set never streams
   }));

@@ -121,12 +121,12 @@ describe('getOneFloorExhaustedError', () => {
   );
 
   // .why = a walk that stopped on stalls names how many it waited out and left untried
-  test('a walk stopped on stalls names the stalls and the hosts left untried', () => {
+  test('a walk stopped on cancels names the cancels and the hosts left untried', () => {
     const error = getOneFloorExhaustedError({
       model: 'deepseek/deepseek-v4.1-flash',
       attempts: [
-        { tag: 'cheap/fp8', outcome: 'stalled' },
-        { tag: 'mid/fp8', outcome: 'stalled' },
+        { tag: 'cheap/fp8', outcome: 'stalled', observed: null },
+        { tag: 'mid/fp8', outcome: 'stalled', observed: null },
       ],
       retryAfter: null,
       faultLast: null,
@@ -134,7 +134,7 @@ describe('getOneFloorExhaustedError', () => {
       bound: { minutes: 10 },
     });
     expect(error.message).toContain(
-      'the walk stopped after 2 stalled hosts, with 3 untried',
+      'the walk stopped after 2 cancelled hosts, with 3 untried',
     );
     expect(error.message).toMatchSnapshot();
   });
@@ -143,7 +143,7 @@ describe('getOneFloorExhaustedError', () => {
   test('a walk with a stall names the bound and the thought cap', () => {
     const error = getOneFloorExhaustedError({
       model: 'deepseek/deepseek-v4.1-flash',
-      attempts: [{ tag: 'cheap/fp8', outcome: 'stalled' }],
+      attempts: [{ tag: 'cheap/fp8', outcome: 'stalled', observed: null }],
       retryAfter: null,
       faultLast: null,
       untried: 0,

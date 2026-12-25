@@ -14,6 +14,7 @@ fix: add 'floor' to the slug's filters, so the walk steps past a faulted host, o
   "bound": {
     "milliseconds": 50
   },
+  "observed": null,
   "hint": "a transport fault on one host; another host may serve"
 }"
 `;
@@ -21,7 +22,7 @@ fix: add 'floor' to the slug's filters, so the walk steps past a faulted host, o
 exports[`getOneCompletionWithinBound given: [case3] a host that sends no whole body inside the bound when: [t0] the call runs then: the message a caller reads matches snapshot 1`] = `
 "💥 HostFaultError: openrouter's host sent no whole reply inside 50ms
 
-fix: add 'floor' to the slug's filters, so the walk steps past a dead host; if answers are slow rather than dead, cap thought (effort on the ask)
+fix: add 'floor' to the slug's filters, so the walk steps past a slow or dead host; if answers are slow rather than dead, cap thought (effort on the ask)
 
 {
   "fault": "stalled",
@@ -32,6 +33,7 @@ fix: add 'floor' to the slug's filters, so the walk steps past a dead host; if a
   "bound": {
     "milliseconds": 50
   },
-  "hint": "a dead host is bounded here; a slow answer is bounded by a thought cap (effort on the ask)"
+  "observed": null,
+  "hint": "a slow or dead host is bounded here; a slow answer is bounded by a thought cap (effort on the ask)"
 }"
 `;

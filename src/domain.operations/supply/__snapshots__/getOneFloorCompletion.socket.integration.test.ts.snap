@@ -1,13 +1,13 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`getOneFloorCompletion.socket.integration given: [case2] a floor of only stalled hosts when: [t0] the walk runs over real sockets then: it stops after two stalls, and names the bound 1`] = `
-"💥 MalfunctionError: openrouter served no qualified endpoint of deepseek/deepseek-v4.1-flash: the walk stopped after 2 stalled hosts, with 1 untried. no answer was returned.
+exports[`getOneFloorCompletion.socket.integration given: [case2] a floor of only stalled hosts when: [t0] the walk runs over real sockets then: it stops after two cancels, and names the bound 1`] = `
+"💥 MalfunctionError: openrouter served no qualified endpoint of deepseek/deepseek-v4.1-flash: the walk stopped after 2 cancelled hosts, with 1 untried. no answer was returned.
 
-  stalled   stall
-  stalled   stall
+  stalled   stall · observed first token none, — tok/s, widest gap <measured>, <measured> total
+  stalled   stall · observed first token none, — tok/s, widest gap <measured>, <measured> total
 
 fix: retry later; 1 qualified host was left untried, so a looser promise would not help.
-a stalled host sent no whole reply inside 300ms. the bound ends a dead host;
+a cancelled host sent no first token in time, streamed under half the speed floor, or went silent (15s with no chunk, or no whole reply inside 300ms);
 if answers are slow rather than dead, cap thought (effort on the ask), never a longer bound.
 
 {
@@ -15,11 +15,25 @@ if answers are slow rather than dead, cap thought (effort on the ask), never a l
   "attempts": [
     {
       "tag": "stall",
-      "outcome": "stalled"
+      "outcome": "stalled",
+      "observed": {
+        "totalMs": "<measured>",
+        "firstTokenMs": null,
+        "speedTps": null,
+        "widestGapMs": "<measured>",
+        "outputTokensEst": "<measured>"
+      }
     },
     {
       "tag": "stall",
-      "outcome": "stalled"
+      "outcome": "stalled",
+      "observed": {
+        "totalMs": "<measured>",
+        "firstTokenMs": null,
+        "speedTps": null,
+        "widestGapMs": "<measured>",
+        "outputTokensEst": "<measured>"
+      }
     }
   ],
   "retryAfter": null,
@@ -66,6 +80,7 @@ fix: add 'floor' to the slug's filters, so the walk steps past a faulted host, o
   "bound": {
     "milliseconds": 300
   },
+  "observed": null,
   "hint": "a transport fault on one host; another host may serve"
 }"
 `;
@@ -73,7 +88,7 @@ fix: add 'floor' to the slug's filters, so the walk steps past a faulted host, o
 exports[`getOneFloorCompletion.socket.integration given: [case6] a no-floor ask whose admitted host stalls its body when: [t0] the ask runs over a real socket then: it ends in a HostFaultError that names the fault and the host 1`] = `
 "💥 HostFaultError: openrouter's host sent no whole reply inside 300ms
 
-fix: add 'floor' to the slug's filters, so the walk steps past a dead host; if answers are slow rather than dead, cap thought (effort on the ask)
+fix: add 'floor' to the slug's filters, so the walk steps past a slow or dead host; if answers are slow rather than dead, cap thought (effort on the ask)
 
 {
   "fault": "stalled",
@@ -83,6 +98,7 @@ fix: add 'floor' to the slug's filters, so the walk steps past a dead host; if a
   "bound": {
     "milliseconds": 300
   },
-  "hint": "a dead host is bounded here; a slow answer is bounded by a thought cap (effort on the ask)"
+  "observed": null,
+  "hint": "a slow or dead host is bounded here; a slow answer is bounded by a thought cap (effort on the ask)"
 }"
 `;

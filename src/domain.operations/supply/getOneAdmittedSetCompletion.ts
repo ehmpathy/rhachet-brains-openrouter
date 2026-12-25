@@ -2,12 +2,15 @@ import type { IsoDuration } from 'iso-time';
 import type OpenAI from 'openai';
 
 import type { FloorAttempt } from '../../domain.objects/FloorAttempt';
+import type { ObservedCall } from '../../domain.objects/ObservedCall';
 import type { OpenRouterEndpoint } from '../../domain.objects/OpenRouterEndpoint';
 import { asEndpointsSplitByProvider } from './asEndpointsSplitByProvider';
 import { asHostFault } from './asHostFault';
 import { asRetryAfter } from './asRetryAfter';
+import type { asStreamClocks } from './asStreamClocks';
 import { asSupplyAttemptsOfFault } from './asSupplyAttemptsOfFault';
 import type { SupplyFilters } from './asSupplyFilters';
+import type { DaoHostRecord } from './daoHostRecord';
 import { getOneCompletionFromEndpoints } from './getOneCompletionFromEndpoints';
 import { getOneFloorCompletion } from './getOneFloorCompletion';
 import { getOneFloorExhaustedError } from './getOneFloorExhaustedError';
@@ -43,7 +46,8 @@ type ChatRequest = OpenAI.ChatCompletionCreateParamsNonStreaming; // .note = the
  *         ask that meets a prose reply there steps past it and records that host
  *         as json-ignored for 7 days, as a floor walk does (F31)
  * .note = the output matches the floor walk's, so the caller reads one shape;
- *         `admitted` is the final set, which the served check reads
+ *         `admitted` is the final set, which the served check reads; `observed` is
+ *         null for a serve of the whole set, which does not stream
  */
 export const getOneAdmittedSetCompletion = async (
   input: {
@@ -51,6 +55,7 @@ export const getOneAdmittedSetCompletion = async (
     request: ChatRequest;
     filters: SupplyFilters;
     expectsJson: boolean; // for the floor walk this path falls back to
+    clocks: ReturnType<typeof asStreamClocks>; // for the floor walk this path falls back to
     qualified: OpenRouterEndpoint[];
     attempts: FloorAttempt[];
     retryAfter: string | null; // the latest throttle's `retry-after`, seconds
@@ -63,11 +68,14 @@ export const getOneAdmittedSetCompletion = async (
       SdkOpenRouterEndpoints,
       'delForModel' | 'setJsonIgnoredTag'
     >;
+    daoHostRecord: Pick<DaoHostRecord, 'set'>;
+    getOneLinkVerdict: () => Promise<'host' | 'openrouter' | 'caller-network'>;
   },
 ): Promise<{
   response: OpenAI.ChatCompletion;
   admitted: OpenRouterEndpoint[];
   attempts: FloorAttempt[];
+  observed: ObservedCall | null;
 }> => {
   // every qualified endpoint faulted and none served
   if (input.qualified.length === 0)
@@ -91,7 +99,12 @@ export const getOneAdmittedSetCompletion = async (
       },
       context,
     );
-    return { response, admitted: input.qualified, attempts: input.attempts };
+    return {
+      response,
+      admitted: input.qualified,
+      attempts: input.attempts,
+      observed: null,
+    };
   } catch (error) {
     // a failure that is not the host's is the caller's to see, untouched
     const fault = asHostFault({ error });
@@ -128,7 +141,9 @@ export const getOneAdmittedSetCompletion = async (
           request: input.request,
           filters: input.filters,
           expectsJson: input.expectsJson,
+          clocks: input.clocks,
           queue: input.qualified,
+          qualified: input.qualified,
           attempts: input.attempts,
           retryAfter,
           faultLast,

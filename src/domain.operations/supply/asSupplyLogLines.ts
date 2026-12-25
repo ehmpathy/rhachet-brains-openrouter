@@ -1,4 +1,5 @@
 import type { FloorAttempt } from '../../domain.objects/FloorAttempt';
+import { isHostFaultCancel } from '../../domain.objects/HostFault';
 import type { SupplyTime } from '../../domain.objects/SupplyTime';
 
 /**
@@ -22,7 +23,7 @@ export const asSupplyLogLines = (input: {
   time: SupplyTime | null;
 }): string[] => {
   const cancels = input.attempts
-    .filter((attempt) => ['latent', 'crawl', 'stall'].includes(attempt.outcome))
+    .filter((attempt) => isHostFaultCancel(attempt))
     .map((attempt) => {
       const observed = attempt.observed;
       return `hop cancelled: ${attempt.tag} · ${attempt.outcome} — observed first token ${asSec(observed?.firstTokenMs ?? null)}, ${observed?.speedTps ?? '—'} tok/s, widest gap ${asSec(observed?.widestGapMs ?? null)} · link: healthy (observed) → next`;

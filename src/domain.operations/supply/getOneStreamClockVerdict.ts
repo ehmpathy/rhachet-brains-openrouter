@@ -18,7 +18,7 @@ export type StreamProgress = {
  *        first; a deadline passed is a cancel
  *
  * .note = latent: no first token by the latency bound plus read time (F18)
- * .note = stall: no chunk for 15s after the first token (F20)
+ * .note = stalled: no chunk for 15s after the first token (F20)
  * .note = crawl: after the probe window, observed speed under half the floor,
  *         only while output is under the 15% mark (F19)
  */
@@ -26,7 +26,7 @@ export const getOneStreamClockVerdict = (input: {
   clocks: StreamClocks;
   progress: StreamProgress;
   nowMs: number;
-}): { fire: 'latent' | 'crawl' | 'stall' | null; waitMs: number | null } => {
+}): { fire: 'latent' | 'crawl' | 'stalled' | null; waitMs: number | null } => {
   const { clocks, progress, nowMs } = input;
 
   // before the first token, only the latent clock runs
@@ -37,8 +37,9 @@ export const getOneStreamClockVerdict = (input: {
   }
 
   // after it, the stall clock reads the time since the last chunk
-  const stallAtMs = (progress.lastChunkMs ?? progress.firstTokenMs) + clocks.stallMs;
-  if (nowMs >= stallAtMs) return { fire: 'stall', waitMs: null };
+  const stallAtMs =
+    (progress.lastChunkMs ?? progress.firstTokenMs) + clocks.stallMs;
+  if (nowMs >= stallAtMs) return { fire: 'stalled', waitMs: null };
 
   // the crawl clock judges once the probe window has run, while output is early
   const probeEndMs = progress.firstTokenMs + clocks.crawlProbeMs;
@@ -53,6 +54,9 @@ export const getOneStreamClockVerdict = (input: {
   }
 
   // wait for the next chunk, the stall deadline, or the probe's end
-  const deadlines = [stallAtMs, ...(crawlOpen && nowMs < probeEndMs ? [probeEndMs] : [])];
+  const deadlines = [
+    stallAtMs,
+    ...(crawlOpen && nowMs < probeEndMs ? [probeEndMs] : []),
+  ];
   return { fire: null, waitMs: Math.min(...deadlines) - nowMs };
 };

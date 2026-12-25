@@ -2,10 +2,13 @@ import { MalfunctionError } from 'helpful-errors';
 import { asDurationInWords, type IsoDuration } from 'iso-time';
 
 import type { FloorAttempt } from '../../domain.objects/FloorAttempt';
-import type { HostFault } from '../../domain.objects/HostFault';
+import {
+  type HostFault,
+  isHostFaultCancel,
+} from '../../domain.objects/HostFault';
 import { asHostFault } from './asHostFault';
 import { asHostFaultReason } from './asHostFaultReason';
-import { getOneStallCount } from './getOneStallCount';
+import { getOneCancelCount } from './getOneCancelCount';
 
 /**
  * .what = how the headline names each host fault
@@ -18,6 +21,8 @@ const PHRASE_BY_FAULT: Record<HostFault, string> = {
   failed: 'failed (mid-reply or with its own error)',
   'body-cut': 'cut its body',
   stalled: 'stalled',
+  latent: 'too slow to start',
+  crawl: 'too slow to stream',
   prose: 'answered prose or 0 chars where json was owed',
   empty: 'answered prose or 0 chars where json was owed',
 };
@@ -31,6 +36,21 @@ const OUTCOME_COLUMN = Math.max(
 );
 
 /**
+ * .what = what a streamed hop showed before it ended, as a line suffix
+ * .why = a cancel names the figures that ended it, each labeled observed (F16);
+ *        any other fault is named by its outcome alone
+ */
+const asObservedSuffix = (input: { attempt: FloorAttempt }): string => {
+  const observed = input.attempt.observed;
+  if (!observed || !isHostFaultCancel(input.attempt)) return '';
+  const firstToken =
+    observed.firstTokenMs === null
+      ? 'none'
+      : `${(observed.firstTokenMs / 1000).toFixed(1)}s`;
+  return ` · observed first token ${firstToken}, ${observed.speedTps ?? '—'} tok/s, widest gap ${(observed.widestGapMs / 1000).toFixed(1)}s, ${(observed.totalMs / 1000).toFixed(1)}s total`;
+};
+
+/**
  * .what = every fault phrase, once each, as one english list
  * .why = the headline must name each way a host can fail, and stay true as one is added
  */
@@ -42,8 +62,8 @@ const asFaultPhraseList = (): string => {
 /**
  * .what = the fix line for a supply that served no answer
  * .why = three cases, each with its own lever:
- *        - a walk cut short by stalls left hosts untried, so a looser promise only
- *          adds hosts to stall on
+ *        - a walk cut short by cancels left hosts untried, so a looser promise only
+ *          adds hosts to cancel
  *        - a last host 400 may name the request itself (a prompt over the context
  *          window), so the request is named before a retry
  *        - all else is a retry by openrouter's clock, or a looser promise
@@ -75,10 +95,10 @@ const asFix = (input: {
  *         body stay readable; the message names the class a caller branches on
  * .note = the request is named in the fix only after a host 400 (`failed`): a
  *         throttle or a refusal never blames the request
- * .note = a stall names the bound and the thought cap: the lever for a slow answer
+ * .note = a cancel names the thought cap: the lever for a slow answer
  *         is a cap on thought, never a longer bound (case=9)
  * .note = `untried` counts the qualified hosts the walk never reached: it stops after
- *         two stalls, since each costs a full per-hop bound
+ *         two cancels, since each re-sends the whole prompt (F22)
  */
 export const getOneFloorExhaustedError = (input: {
   model: string;
@@ -107,18 +127,18 @@ export const getOneFloorExhaustedError = (input: {
     isRequestNamed,
   });
 
-  // a stall names its bound, and the lever for a slow answer
-  const stalls = getOneStallCount({ attempts: input.attempts });
+  // a cancel names its bounds, and the lever for a slow answer
+  const cancels = getOneCancelCount({ attempts: input.attempts });
   const fixStall =
-    stalls > 0
+    cancels > 0
       ? [
-          `a stalled host sent no whole reply inside ${asDurationInWords(input.bound)}. the bound ends a dead host;`,
+          `a cancelled host sent no first token in time, streamed under half the speed floor, or went silent (15s with no chunk, or no whole reply inside ${asDurationInWords(input.bound)});`,
           'if answers are slow rather than dead, cap thought (effort on the ask), never a longer bound.',
         ]
       : [];
   const headline =
     input.untried > 0
-      ? `openrouter served no qualified endpoint of ${input.model}: the walk stopped after ${stalls} stalled hosts, with ${input.untried} untried. no answer was returned.`
+      ? `openrouter served no qualified endpoint of ${input.model}: the walk stopped after ${cancels} cancelled hosts, with ${input.untried} untried. no answer was returned.`
       : `openrouter served no qualified endpoint of ${input.model}: each was ${asFaultPhraseList()}. no answer was returned.`;
 
   return new MalfunctionError(
@@ -127,7 +147,7 @@ export const getOneFloorExhaustedError = (input: {
       '',
       ...input.attempts.map(
         (attempt) =>
-          `  ${attempt.outcome.padEnd(OUTCOME_COLUMN)} ${attempt.tag}`,
+          `  ${attempt.outcome.padEnd(OUTCOME_COLUMN)} ${attempt.tag}${asObservedSuffix({ attempt })}`,
       ),
       '',
       ...(faultReasonLast ? [`last host fault: ${faultReasonLast}`, ''] : []),

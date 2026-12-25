@@ -10,11 +10,28 @@ import type { SupplyFilters } from './asSupplyFilters';
  */
 const asVerdictTableHeading = (input: { sort: SupplySort | null }): string =>
   input.sort === 'throughput'
-    ? 'each endpoint, fastest first, and the promise it fails:'
-    : 'each endpoint, cheapest input rate first, and the promise it fails:';
+    ? 'each endpoint, fastest first, its reported figures, and the promise it fails:'
+    : 'each endpoint, cheapest input rate first, its reported figures, and the promise it fails:';
 
 /**
- * .what = one row of the refusal table: an endpoint, its input rate, the promise it fails
+ * .what = an endpoint's reported figures, in one short cell
+ * .why = a refusal row shows each host's speed, latency, and uptime beside the
+ *        promise it failed, so the caller sees how far off it sat
+ */
+const asFiguresCell = (input: { endpoint: OpenRouterEndpoint }): string => {
+  const { endpoint } = input;
+  const p99 = endpoint.latencyMs.p99;
+  const tps = endpoint.throughputTps;
+  const up5m = endpoint.uptimePct.last5m;
+  return [
+    `p50 ${tps === null ? '—' : `${tps}tps`}`,
+    `p99 ${p99 === null ? '—' : `${(p99 / 1000).toFixed(1)}s`}`,
+    `up5m ${up5m === null ? '—' : `${up5m.toFixed(1)}%`}`,
+  ].join(' · ');
+};
+
+/**
+ * .what = one row of the refusal table: an endpoint, its input rate, its figures, the promise it fails
  * .why = case=4 owes the caller each endpoint and why it lost, in rank order
  */
 const asVerdictRow = (input: {
@@ -25,7 +42,7 @@ const asVerdictRow = (input: {
   const rate = Number.isFinite(ratePerMillion)
     ? `$${Number(ratePerMillion.toPrecision(3))}/M`
     : 'no rate';
-  return `  ${rate.padEnd(10)} ${input.endpoint.tag.padEnd(28)} ✗ ${input.failed}`;
+  return `  ${rate.padEnd(10)} ${input.endpoint.tag.padEnd(28)} ${asFiguresCell(input).padEnd(36)} ✗ ${input.failed}`;
 };
 
 /**

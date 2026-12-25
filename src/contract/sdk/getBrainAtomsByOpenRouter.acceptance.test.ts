@@ -200,6 +200,20 @@ const SCHEMA_OUTPUT_SUPPLY = z.object({
         ranked: z.array(z.record(z.string(), z.unknown())),
       }),
       attempts: z.array(z.object({ outcome: z.string() })),
+      time: z
+        .object({
+          estimated: z.object({ expectedMs: z.number().nullable() }),
+          observed: z.object({ totalMs: z.number() }),
+          cause: z.enum([
+            'within',
+            'walk',
+            'length',
+            'latent',
+            'crawl',
+            'stalled',
+          ]),
+        })
+        .nullable(), // null for an ask that took no floor walk
     })
     .strict(),
 });
@@ -227,6 +241,8 @@ const asStableSupply = (input: {
       })),
     ranked: `(live rows, keys: ${Object.keys(input.supply.choice.ranked[0] ?? {}).join(', ')})`,
   },
+  // .note = the cause moves with the live host, so only the record's presence is pinned
+  time: input.supply.time === null ? null : '(live record)',
 });
 
 /**
@@ -716,7 +732,10 @@ describe('getBrainAtomsByOpenRouter.acceptance', () => {
         const { supply } = SCHEMA_OUTPUT_SUPPLY.parse(result);
         const promises = supply.choice.funnel.map((step) => step.promise);
         expect(promises).toContain('privacy=full (zdr list)');
-        expect(promises).toContain('speed>=50tps');
+        expect(promises).toContain(
+          'speed.p90>=50tps (observed, else reported p50 under 10 calls)',
+        );
+        expect(promises).toContain('latency.p99<=21s (reported)');
         expect(supply.choice.sort).toEqual('throughput');
         expect(supply.attempts.at(-1)?.outcome).toEqual('served');
       });
