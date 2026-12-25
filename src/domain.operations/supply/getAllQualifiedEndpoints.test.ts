@@ -361,7 +361,9 @@ describe('getAllQualifiedEndpoints', () => {
       }),
     );
     expect(error.message).toContain('0 ← cache — not flagged');
-    expect(error.message).toContain('repo=openrouter/role=any/cache');
+    expect(error.message).toContain(
+      'repo=openrouter/role=any/cache/openrouter.cache-evidence.*',
+    );
     expect(error.message).toMatchSnapshot();
   });
 

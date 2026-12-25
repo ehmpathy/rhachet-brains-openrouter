@@ -313,8 +313,9 @@ const supply = (result as unknown as { supply: SupplyReport }).supply; // not in
 // supply.attempts       each host tried, in order
 // supply.choice         hosts left after each filter, each rate, and the sort
 // supply.cache          { family, tokens: { prompt, cached }, hit, warm, flagged, recorded }
-//                       what the reply read from cache. warm: this machine served the same
-//                       head on that host before the ask was sent, within 5 min. flagged:
+//                       what the reply read from cache. hit: the share of the prompt read
+//                       from cache, cached ÷ prompt, 0 to 1. warm: this machine served the
+//                       same head on that host before the ask was sent, within 5 min. flagged:
 //                       the host this reply flagged, else null. recorded: false when this
 //                       machine's disk could not hold the records — the reply still returns
 ```
@@ -363,7 +364,7 @@ machine. the api key never enters a cache key.
 
 an ask is warm only if its head was served on that host before the ask was sent, so a cold burst
 never flags a host. a wrong flag clears on the host's next read, after 7 days, or at once when you
-delete the cache dir.
+delete its file, `openrouter.cache-evidence.*` in the cache dir; the other records stay.
 
 ## tool use
 

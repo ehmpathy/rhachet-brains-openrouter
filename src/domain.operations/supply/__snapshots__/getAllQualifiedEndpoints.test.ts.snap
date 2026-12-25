@@ -39,7 +39,7 @@ exports[`getAllQualifiedEndpoints a flag step that empties the set names the fla
 each endpoint, cheapest input rate first, and the promise it fails:
   $0.1/M     lists-a-read                 ✗ cache — not flagged: read none on warm asks, 7d
 
-fix: each host that lists a cache read below its input rate read no cache on warm asks on this machine within 7 days. drop 'cache' from the slug, choose another model, or clear the flags under ~/.rhachet/storage/repo=openrouter/role=any/cache
+fix: each host that lists a cache read below its input rate read no cache on warm asks on this machine within 7 days. drop 'cache' from the slug, choose another model, or clear the flags: delete ~/.rhachet/storage/repo=openrouter/role=any/cache/openrouter.cache-evidence.*
 
 {
   "model": "deepseek/deepseek-v4.1-flash",
