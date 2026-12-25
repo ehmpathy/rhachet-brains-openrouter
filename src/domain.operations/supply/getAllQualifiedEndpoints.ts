@@ -203,7 +203,7 @@ const getAllPromiseChecks = (input: {
       ? {
           promise: 'cache — not flagged: read none on warm asks, 7d',
           keep: (e) => !input.tagsCacheFlagged.includes(e.tag),
-          fix: "fix: each host that lists a cache read below its input rate read no cache on warm asks on this machine within 7 days. drop 'cache' from the slug, choose another model, or clear the flags: delete ~/.rhachet/storage/repo=openrouter/role=any/cache/openrouter.cache-evidence.*",
+          fix: "fix: every host that lists a cache read was flagged on this machine: it read no cache on warm asks within 7 days. drop 'cache' from the slug, or choose another model. to clear the flags: rm ~/.rhachet/storage/repo=openrouter/role=any/cache/openrouter.cache-evidence.*",
         }
       : null,
   ];

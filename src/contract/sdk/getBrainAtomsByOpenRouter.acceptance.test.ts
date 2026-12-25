@@ -248,7 +248,7 @@ const asStableSupply = (input: {
   },
   cache: {
     family: '(live key)',
-    tokens: '(live counts)',
+    tokens: { prompt: '(live count)', cached: '(live count)' },
     hit: '(live share)',
     warm: '(live)',
     flagged: input.supply.cache.flagged === null ? null : '(live host)',
@@ -1730,9 +1730,19 @@ describe('getBrainAtomsByOpenRouter.acceptance', () => {
               // restore each host's record as it was before the plant
               await Promise.all(
                 keys.map((key, index) =>
-                  cacheOpenRouterOnDisk.set(key, priors[index], {
-                    expiration: { days: 7 },
-                  }),
+                  cacheOpenRouterOnDisk.set(
+                    key,
+                    // .note = a host with no prior record gets the empty record, which
+                    //         reads as absent; the store is never handed `undefined`
+                    priors[index] ??
+                      JSON.stringify({
+                        misses: 0,
+                        reads: 0,
+                        lastAt: null,
+                        flaggedUntil: null,
+                      }),
+                    { expiration: { days: 7 } },
+                  ),
                 ),
               );
             }

@@ -4,6 +4,7 @@ import { getSdkCredsFromBrainSupplies } from 'rhachet/brains';
 import { given, then, useThen, when } from 'test-fns';
 import { z } from 'zod';
 
+import type { HostFault } from '../../domain.objects/HostFault';
 import type { SupplyReport } from '../../domain.objects/SupplyReport';
 import { sdkOpenRouterEndpoints } from '../supply/sdkOpenRouterEndpoints';
 import type { BrainSuppliesOpenRouter } from './BrainAtom.config';
@@ -64,21 +65,40 @@ const asServed = (supply: SupplyReport) => ({
 });
 
 /**
- * .what = the host a fan fired after this warm-up goes to first
- * .why = the rank head, unless the warm-up taught this machine that the head
- *        answers prose where json is owed — then the head is skipped (F31), and
- *        the fan goes first to the next host the warm-up tried
+ * .what = the faults a walk may step past on its way to a host that serves, each one named
+ * .why = every fault the floor walk records — never a choice the caller did not make.
+ *        a `Record` over `HostFault`, so a fault added to the walk fails to compile here
+ *        rather than turn this live suite red on a documented fault
  */
-const asFanHeadAfter = (input: { warmup: SupplyReport }): string | null =>
-  input.warmup.attempts.find((attempt) => attempt.outcome !== 'prose')?.tag ??
-  null;
+const FAULTS_STEPPED_PAST = {
+  throttled: true,
+  refused: true,
+  failed: true,
+  prose: true,
+  empty: true,
+  'body-cut': true,
+  stalled: true,
+} satisfies Record<HostFault, true>;
+const OUTCOMES_STEPPED_PAST: string[] = Object.keys(FAULTS_STEPPED_PAST);
 
 /**
- * .what = the outcomes a walk may step past on its way to a host that serves
- * .why = a throttle, a refusal, a failed reply, and prose where json is owed;
- *        never a choice the caller did not make
+ * .what = the faults that quarantine a host from json asks on this machine
+ * .why = prose or a 0-char reply where json is owed (F31, #24): a fan fired after
+ *        the warm-up skips that host
  */
-const OUTCOMES_STEPPED_PAST = ['throttled', 'refused', 'failed', 'prose'];
+const FAULTS_QUARANTINED: HostFault[] = ['prose', 'empty'];
+
+/**
+ * .what = the host a fan fired after this warm-up goes to first
+ * .why = the rank head, unless the warm-up quarantined it — then the fan goes
+ *        first to the next host the warm-up tried
+ */
+const asFanHeadAfter = (input: { warmup: SupplyReport }): string | null =>
+  input.warmup.attempts.find(
+    (attempt) =>
+      attempt.outcome === 'served' ||
+      !FAULTS_QUARANTINED.includes(attempt.outcome),
+  )?.tag ?? null;
 
 /**
  * .what = one ask on an atom, with a lane that varies the prompt's tail

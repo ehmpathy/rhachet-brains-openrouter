@@ -858,272 +858,332 @@ describe('getOneSuppliedCompletion, a host fault on the admitted set (#21)', () 
 
   // .why = F7, F9 — every ask of a family sends one `session_id`, so openrouter
   //        sticks the family to one host, in set mode as in floor mode
-  test('two asks that share a head send one session_id, on both supply modes', async () => {
-    const HEAD = 'h'.repeat(5000);
-    for (const segment of ['floor', 'privacy=full']) {
-      const { openai, requests } = genOpenAiFake({ provider: 'Cheap' });
-      const sdk = genSdkFake();
-      for (const lane of ['lane a', 'lane b'])
-        await getOneSuppliedCompletion(
-          {
-            apiKey: 'fake',
-            model: REQUEST.model,
-            request: {
-              ...REQUEST,
-              messages: [{ role: 'user', content: `${HEAD} ${lane}` }],
-            },
-            filters: asSupplyFilters({ segment }),
-            paramsRequired: [],
-            expectsJson: false,
-            reasoning: null,
-          },
-          { openai, sdkOpenRouterEndpoints: sdk },
-        );
-      const [first, second] = requests;
-      expect(first?.session_id).toMatch(/^fam_[0-9a-f]{32}$/);
-      expect(second?.session_id).toEqual(first?.session_id);
-    }
+  given('[case1] two asks that share a long head', () => {
+    when('[t0] each is supplied, on the floor and in set mode', () => {
+      then('they send one session_id', async () => {
+        const HEAD = 'h'.repeat(5000);
+        for (const segment of ['floor', 'privacy=full']) {
+          const { openai, requests } = genOpenAiFake({ provider: 'Cheap' });
+          const sdk = genSdkFake();
+          for (const lane of ['lane a', 'lane b'])
+            await getOneSuppliedCompletion(
+              {
+                apiKey: 'fake',
+                model: REQUEST.model,
+                request: {
+                  ...REQUEST,
+                  messages: [{ role: 'user', content: `${HEAD} ${lane}` }],
+                },
+                filters: asSupplyFilters({ segment }),
+                paramsRequired: [],
+                expectsJson: false,
+                reasoning: null,
+              },
+              { openai, sdkOpenRouterEndpoints: sdk },
+            );
+          const [first, second] = requests;
+          expect(first?.session_id).toMatch(/^fam_[0-9a-f]{32}$/);
+          expect(second?.session_id).toEqual(first?.session_id);
+        }
+      });
+    });
   });
 
   // .why = openrouter turns stickiness off under `provider.order` (docs)
-  test('no ask sends provider.order', async () => {
-    const { openai, requests } = genOpenAiFake({ provider: 'Cheap' });
-    await getOneSuppliedCompletion(
-      {
-        apiKey: 'fake',
-        model: REQUEST.model,
-        request: REQUEST,
-        filters: asSupplyFilters({ segment: 'floor' }),
-        paramsRequired: [],
-        expectsJson: false,
-        reasoning: null,
-      },
-      { openai, sdkOpenRouterEndpoints: genSdkFake() },
-    );
-    expect(requests[0]?.provider).not.toHaveProperty('order');
+  given('[case2] a floor ask', () => {
+    when('[t0] it is supplied', () => {
+      then(
+        'it sends no provider.order, which would turn stickiness off',
+        async () => {
+          const { openai, requests } = genOpenAiFake({ provider: 'Cheap' });
+          await getOneSuppliedCompletion(
+            {
+              apiKey: 'fake',
+              model: REQUEST.model,
+              request: REQUEST,
+              filters: asSupplyFilters({ segment: 'floor' }),
+              paramsRequired: [],
+              expectsJson: false,
+              reasoning: null,
+            },
+            { openai, sdkOpenRouterEndpoints: genSdkFake() },
+          );
+          expect(requests[0]?.provider).not.toHaveProperty('order');
+        },
+      );
+    });
   });
 
   // .why = case=6 — every reply reports its cache read; the second ask of a
   //        family on one host is warm
-  test('each reply reports its cache read, and the second ask of a family is warm', async () => {
-    const { openai } = genOpenAiFake({
-      provider: 'Cheap',
-      usage: {
-        cost: 0.00001,
-        prompt_tokens: 13600,
-        prompt_tokens_details: { cached_tokens: 13568 },
-      },
-    });
-    const sdk = genSdkFake();
-    const ask = () =>
-      getOneSuppliedCompletion(
-        {
-          apiKey: 'fake',
-          model: REQUEST.model,
-          request: REQUEST,
-          filters: asSupplyFilters({ segment: 'floor' }),
-          paramsRequired: [],
-          expectsJson: false,
-          reasoning: null,
+  given('[case3] a host that reads the head', () => {
+    when('[t0] two asks of one family are supplied in turn', () => {
+      then(
+        'each reply reports its cache read, and the second is warm',
+        async () => {
+          const { openai } = genOpenAiFake({
+            provider: 'Cheap',
+            usage: {
+              cost: 0.00001,
+              prompt_tokens: 13600,
+              prompt_tokens_details: { cached_tokens: 13568 },
+            },
+          });
+          const sdk = genSdkFake();
+          const ask = () =>
+            getOneSuppliedCompletion(
+              {
+                apiKey: 'fake',
+                model: REQUEST.model,
+                request: REQUEST,
+                filters: asSupplyFilters({ segment: 'floor' }),
+                paramsRequired: [],
+                expectsJson: false,
+                reasoning: null,
+              },
+              { openai, sdkOpenRouterEndpoints: sdk },
+            );
+          const first = await ask();
+          await sleep({ milliseconds: 2 }); // .note = warm means served before the next send; two sends in one ms would tie
+          const second = await ask();
+          expect(first.supply.cache).toEqual({
+            family: expect.stringMatching(/^fam_[0-9a-f]{32}$/),
+            tokens: { prompt: 13600, cached: 13568 },
+            hit: 1,
+            warm: false,
+            flagged: null,
+            recorded: true,
+          });
+          expect(second.supply.cache.warm).toEqual(true);
+          expect(second.supply.cache.family).toEqual(first.supply.cache.family);
         },
-        { openai, sdkOpenRouterEndpoints: sdk },
       );
-    const first = await ask();
-    await sleep({ milliseconds: 2 }); // .note = warm means served before the next send; two sends in one ms would tie
-    const second = await ask();
-    expect(first.supply.cache).toEqual({
-      family: expect.stringMatching(/^fam_[0-9a-f]{32}$/),
-      tokens: { prompt: 13600, cached: 13568 },
-      hit: 1,
-      warm: false,
-      flagged: null,
-      recorded: true,
     });
-    expect(second.supply.cache.warm).toEqual(true);
-    expect(second.supply.cache.family).toEqual(first.supply.cache.family);
   });
 
   // .why = case=4, case=5 — `cache` skips a host this machine flagged
-  test('a cache ask skips a flagged host; a plain ask still lands on it', async () => {
-    const endpointsCacheable = [
-      { ...ENDPOINTS[0]!, priceCacheReadUsdPerToken: 0.01 / 1e6 },
-      { ...ENDPOINTS[1]!, priceCacheReadUsdPerToken: 0.09 / 1e6 },
-    ];
-    const askOn = async (input: { segment: string; provider: string }) => {
-      const { openai, requests } = genOpenAiFake({ provider: input.provider });
-      const sdk = {
-        ...genSdkFake({ tagsCacheFlagged: ['cheap'] }),
-        getAllForModel: async () => endpointsCacheable,
-      };
-      await getOneSuppliedCompletion(
-        {
-          apiKey: 'fake',
-          model: REQUEST.model,
-          request: REQUEST,
-          filters: asSupplyFilters({ segment: input.segment }),
-          paramsRequired: [],
-          expectsJson: false,
-          reasoning: null,
+  given('[case4] the cheaper cache host flagged on this machine', () => {
+    when('[t0] a cache ask and a plain ask are supplied', () => {
+      then(
+        'the cache ask skips it, and the plain ask still lands on it',
+        async () => {
+          const endpointsCacheable = [
+            { ...ENDPOINTS[0]!, priceCacheReadUsdPerToken: 0.01 / 1e6 },
+            { ...ENDPOINTS[1]!, priceCacheReadUsdPerToken: 0.09 / 1e6 },
+          ];
+          const askOn = async (input: {
+            segment: string;
+            provider: string;
+          }) => {
+            const { openai, requests } = genOpenAiFake({
+              provider: input.provider,
+            });
+            const sdk = {
+              ...genSdkFake({ tagsCacheFlagged: ['cheap'] }),
+              getAllForModel: async () => endpointsCacheable,
+            };
+            await getOneSuppliedCompletion(
+              {
+                apiKey: 'fake',
+                model: REQUEST.model,
+                request: REQUEST,
+                filters: asSupplyFilters({ segment: input.segment }),
+                paramsRequired: [],
+                expectsJson: false,
+                reasoning: null,
+              },
+              { openai, sdkOpenRouterEndpoints: sdk },
+            );
+            return requests[0]?.provider;
+          };
+          expect(
+            await askOn({ segment: 'floor&cache', provider: 'Dear' }),
+          ).toMatchObject({
+            only: ['dear'],
+          });
+          expect(
+            await askOn({ segment: 'floor', provider: 'Cheap' }),
+          ).toMatchObject({
+            only: ['cheap'],
+          });
         },
-        { openai, sdkOpenRouterEndpoints: sdk },
       );
-      return requests[0]?.provider;
-    };
-    expect(
-      await askOn({ segment: 'floor&cache', provider: 'Dear' }),
-    ).toMatchObject({
-      only: ['dear'],
-    });
-    expect(await askOn({ segment: 'floor', provider: 'Cheap' })).toMatchObject({
-      only: ['cheap'],
     });
   });
 
   // .why = case=2 — part of a fan is throttled; the throttled asks step together,
   //        to the one next host in the family's one rank
-  test('a fan whose head host throttles some asks steps each of them to the same next host', async () => {
-    // the head host serves its first ask, then throttles the rest
-    // .note = deliberate mutation: the counter is the fake host's state
-    const providerByTag: Record<string, string> = {
-      cheap: 'Cheap',
-      dear: 'Dear',
-    };
-    const servedOnCheap = { count: 0 };
-    const openai = {
-      chat: {
-        completions: {
-          create: async (request: { provider: { only: string[] } }) => {
-            const [tag] = request.provider.only;
-            if (tag === 'cheap' && servedOnCheap.count++ > 0)
-              throw new OpenAI.APIError(
-                429,
-                undefined,
-                '429 rate limited',
-                new Headers(),
-              );
-            return {
-              id: `gen-${tag}`,
-              provider: providerByTag[tag ?? ''],
-              usage: { cost: 0.00001 },
-              choices: [
-                {
-                  index: 0,
-                  finish_reason: 'stop',
-                  message: { role: 'assistant', content: 'ok' },
-                },
-              ],
-            };
-          },
-        },
-      },
-    } as unknown as OpenAI; // .note = only `chat.completions.create` is reached. removal: when the context declares that one method as its own structural type, the fake fits with no cast
-    const sdk = genSdkFake();
-    const fan = await Promise.all(
-      ['lane a', 'lane b', 'lane c', 'lane d'].map((lane) =>
-        getOneSuppliedCompletion(
-          {
-            apiKey: 'fake',
-            model: REQUEST.model,
-            request: {
-              ...REQUEST,
-              messages: [
-                { role: 'user', content: `${'h'.repeat(5000)} ${lane}` },
-              ],
+  given('[case5] a head host that serves one ask, then throttles', () => {
+    when('[t0] a fan of four is supplied at once', () => {
+      then('each throttled ask steps to the same next host', async () => {
+        // the head host serves its first ask, then throttles the rest
+        // .note = deliberate mutation: the counter is the fake host's state
+        const providerByTag: Record<string, string> = {
+          cheap: 'Cheap',
+          dear: 'Dear',
+        };
+        const servedOnCheap = { count: 0 };
+        const openai = {
+          chat: {
+            completions: {
+              create: async (request: { provider: { only: string[] } }) => {
+                const [tag] = request.provider.only;
+                if (tag === 'cheap' && servedOnCheap.count++ > 0)
+                  throw new OpenAI.APIError(
+                    429,
+                    undefined,
+                    '429 rate limited',
+                    new Headers(),
+                  );
+                return {
+                  id: `gen-${tag}`,
+                  provider: providerByTag[tag ?? ''],
+                  usage: { cost: 0.00001 },
+                  choices: [
+                    {
+                      index: 0,
+                      finish_reason: 'stop',
+                      message: { role: 'assistant', content: 'ok' },
+                    },
+                  ],
+                };
+              },
             },
-            filters: asSupplyFilters({ segment: 'floor' }),
-            paramsRequired: [],
-            expectsJson: false,
-            reasoning: null,
           },
-          { openai, sdkOpenRouterEndpoints: sdk },
-        ),
-      ),
-    );
-    const throttled = fan.filter((r) => r.supply.attempts.length > 1);
-    expect(throttled).toHaveLength(3);
-    for (const reply of throttled)
-      expect(reply.supply.attempts).toEqual([
-        { tag: 'cheap', outcome: 'throttled' },
-        { tag: 'dear', outcome: 'served' },
-      ]);
-    expect(new Set(fan.map((r) => r.supply.cache.family)).size).toEqual(1);
+        } as unknown as OpenAI; // .note = only `chat.completions.create` is reached. removal: when the context declares that one method as its own structural type, the fake fits with no cast
+        const sdk = genSdkFake();
+        const fan = await Promise.all(
+          ['lane a', 'lane b', 'lane c', 'lane d'].map((lane) =>
+            getOneSuppliedCompletion(
+              {
+                apiKey: 'fake',
+                model: REQUEST.model,
+                request: {
+                  ...REQUEST,
+                  messages: [
+                    { role: 'user', content: `${'h'.repeat(5000)} ${lane}` },
+                  ],
+                },
+                filters: asSupplyFilters({ segment: 'floor' }),
+                paramsRequired: [],
+                expectsJson: false,
+                reasoning: null,
+              },
+              { openai, sdkOpenRouterEndpoints: sdk },
+            ),
+          ),
+        );
+        const throttled = fan.filter((r) => r.supply.attempts.length > 1);
+        expect(throttled).toHaveLength(3);
+        for (const reply of throttled)
+          expect(reply.supply.attempts).toEqual([
+            { tag: 'cheap', outcome: 'throttled' },
+            { tag: 'dear', outcome: 'served' },
+          ]);
+        expect(new Set(fan.map((r) => r.supply.cache.family)).size).toEqual(1);
+      });
+    });
   });
 
   // .why = the wish's measured case: bhrain's lanes share ~2.4–3.8k chars, under
   //        the 4,096-char family head. each lane is its own family, so no ask
   //        is warm and none is counted — yet the floor rank alone still lands
   //        every lane on one host, which is what lets a host cache the share
-  test('a fan whose lanes share less than the family head lands on one host, one family per lane, none warm', async () => {
-    const { openai, requests } = genOpenAiFake({ provider: 'Cheap' });
-    const sdk = genSdkFake();
-    const HEAD_SHORT = 's'.repeat(3000); // .note = below the 4,096-char family head
-    const fan = await Promise.all(
-      ['lane a', 'lane b', 'lane c'].map((lane) =>
-        getOneSuppliedCompletion(
-          {
-            apiKey: 'fake',
-            model: REQUEST.model,
-            request: {
-              ...REQUEST,
-              messages: [
+  given('[case6] lanes that share less than the family head', () => {
+    when('[t0] a fan of three is supplied at once', () => {
+      then(
+        'they land on one host, one family per lane, none warm',
+        async () => {
+          const { openai, requests } = genOpenAiFake({ provider: 'Cheap' });
+          const sdk = genSdkFake();
+          const HEAD_SHORT = 's'.repeat(3000); // .note = below the 4,096-char family head
+          const fan = await Promise.all(
+            ['lane a', 'lane b', 'lane c'].map((lane) =>
+              getOneSuppliedCompletion(
                 {
-                  role: 'user',
-                  content: `${HEAD_SHORT} ${lane} ${'t'.repeat(2000)}`,
+                  apiKey: 'fake',
+                  model: REQUEST.model,
+                  request: {
+                    ...REQUEST,
+                    messages: [
+                      {
+                        role: 'user',
+                        content: `${HEAD_SHORT} ${lane} ${'t'.repeat(2000)}`,
+                      },
+                    ],
+                  },
+                  filters: asSupplyFilters({ segment: 'floor' }),
+                  paramsRequired: [],
+                  expectsJson: false,
+                  reasoning: null,
                 },
-              ],
-            },
-            filters: asSupplyFilters({ segment: 'floor' }),
-            paramsRequired: [],
-            expectsJson: false,
-            reasoning: null,
-          },
-          { openai, sdkOpenRouterEndpoints: sdk },
-        ),
-      ),
-    );
-    expect(
-      new Set(requests.map((r) => JSON.stringify(r.provider))).size,
-    ).toEqual(1);
-    expect(new Set(fan.map((r) => r.supply.cache.family)).size).toEqual(3);
-    expect(fan.map((r) => r.supply.cache.warm)).toEqual([false, false, false]);
-    expect(fan.map((r) => r.supply.cache.flagged)).toEqual([null, null, null]);
+                { openai, sdkOpenRouterEndpoints: sdk },
+              ),
+            ),
+          );
+          expect(
+            new Set(requests.map((r) => JSON.stringify(r.provider))).size,
+          ).toEqual(1);
+          expect(new Set(fan.map((r) => r.supply.cache.family)).size).toEqual(
+            3,
+          );
+          expect(fan.map((r) => r.supply.cache.warm)).toEqual([
+            false,
+            false,
+            false,
+          ]);
+          expect(fan.map((r) => r.supply.cache.flagged)).toEqual([
+            null,
+            null,
+            null,
+          ]);
+        },
+      );
+    });
   });
 
   // .why = case=9 [t3]: a set-mode ask (no `floor`) with `cache` admits, in one
   //        call, only the hosts that list a read below input and are not flagged
-  test('a set-mode cache ask admits only the hosts that keep cache', async () => {
-    const { openai, requests } = genOpenAiFake({ provider: 'Dear' });
-    const sdk = {
-      ...genSdkFake({ tagsCacheFlagged: ['flagged'] }),
-      getAllForModel: async () => [
-        {
-          ...ENDPOINTS[0]!,
-          tag: 'nodiscount',
-          providerName: 'NoDiscount',
-          priceCacheReadUsdPerToken: null,
-        },
-        {
-          ...ENDPOINTS[0]!,
-          tag: 'flagged',
-          providerName: 'Flagged',
-          priceCacheReadUsdPerToken: 0.01 / 1e6,
-        },
-        { ...ENDPOINTS[1]!, priceCacheReadUsdPerToken: 0.09 / 1e6 },
-      ],
-    };
-    await getOneSuppliedCompletion(
-      {
-        apiKey: 'fake',
-        model: REQUEST.model,
-        request: REQUEST,
-        filters: asSupplyFilters({ segment: 'privacy=full&cache' }),
-        paramsRequired: [],
-        expectsJson: false,
-        reasoning: null,
-      },
-      { openai, sdkOpenRouterEndpoints: sdk },
-    );
-    expect(requests).toHaveLength(1);
-    expect(requests[0]?.provider).toMatchObject({ only: ['dear'] });
-  });
+  given(
+    '[case7] a set-mode cache ask over a host with no discount, a flagged host, and a cacheable host',
+    () => {
+      when('[t0] it is supplied', () => {
+        then('it admits only the host that keeps cache', async () => {
+          const { openai, requests } = genOpenAiFake({ provider: 'Dear' });
+          const sdk = {
+            ...genSdkFake({ tagsCacheFlagged: ['flagged'] }),
+            getAllForModel: async () => [
+              {
+                ...ENDPOINTS[0]!,
+                tag: 'nodiscount',
+                providerName: 'NoDiscount',
+                priceCacheReadUsdPerToken: null,
+              },
+              {
+                ...ENDPOINTS[0]!,
+                tag: 'flagged',
+                providerName: 'Flagged',
+                priceCacheReadUsdPerToken: 0.01 / 1e6,
+              },
+              { ...ENDPOINTS[1]!, priceCacheReadUsdPerToken: 0.09 / 1e6 },
+            ],
+          };
+          await getOneSuppliedCompletion(
+            {
+              apiKey: 'fake',
+              model: REQUEST.model,
+              request: REQUEST,
+              filters: asSupplyFilters({ segment: 'privacy=full&cache' }),
+              paramsRequired: [],
+              expectsJson: false,
+              reasoning: null,
+            },
+            { openai, sdkOpenRouterEndpoints: sdk },
+          );
+          expect(requests).toHaveLength(1);
+          expect(requests[0]?.provider).toMatchObject({ only: ['dear'] });
+        });
+      });
+    },
+  );
 });

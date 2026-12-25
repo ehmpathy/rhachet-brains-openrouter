@@ -81,7 +81,7 @@ const VALID_WORDS = [
   'privacy=full',
   'price.max={N}usd/M',
   `sort=${SUPPLY_SORTS.join('|')}   (latency: only without floor)`,
-  'cache',
+  'cache   (no value: hosts that list a cache read)',
 ];
 
 /**

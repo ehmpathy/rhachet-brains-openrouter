@@ -11,7 +11,7 @@ valid words, joined by '&' in any order:
   - privacy=full
   - price.max={N}usd/M
   - sort=price|throughput|latency   (latency: only without floor)
-  - cache
+  - cache   (no value: hosts that list a cache read)
 
 {
   "word": "speed=min50tps&speed.min=50tps"
@@ -29,7 +29,7 @@ valid words, joined by '&' in any order:
   - privacy=full
   - price.max={N}usd/M
   - sort=price|throughput|latency   (latency: only without floor)
-  - cache
+  - cache   (no value: hosts that list a cache read)
 
 {
   "word": "cache=yes"
@@ -47,7 +47,7 @@ valid words, joined by '&' in any order:
   - privacy=full
   - price.max={N}usd/M
   - sort=price|throughput|latency   (latency: only without floor)
-  - cache
+  - cache   (no value: hosts that list a cache read)
 
 {
   "word": "cache&cache"
@@ -65,7 +65,7 @@ valid words, joined by '&' in any order:
   - privacy=full
   - price.max={N}usd/M
   - sort=price|throughput|latency   (latency: only without floor)
-  - cache
+  - cache   (no value: hosts that list a cache read)
 
 {
   "word": "floor=yes"
@@ -83,7 +83,7 @@ valid words, joined by '&' in any order:
   - privacy=full
   - price.max={N}usd/M
   - sort=price|throughput|latency   (latency: only without floor)
-  - cache
+  - cache   (no value: hosts that list a cache read)
 
 {
   "word": "privacy=some"
@@ -101,7 +101,7 @@ valid words, joined by '&' in any order:
   - privacy=full
   - price.max={N}usd/M
   - sort=price|throughput|latency   (latency: only without floor)
-  - cache
+  - cache   (no value: hosts that list a cache read)
 
 {
   "word": "region=eu"
@@ -124,7 +124,7 @@ valid words, joined by '&' in any order:
   - privacy=full
   - price.max={N}usd/M
   - sort=price|throughput|latency   (latency: only without floor)
-  - cache
+  - cache   (no value: hosts that list a cache read)
 
 {
   "word": "sort=latency"
@@ -142,7 +142,7 @@ valid words, joined by '&' in any order:
   - privacy=full
   - price.max={N}usd/M
   - sort=price|throughput|latency   (latency: only without floor)
-  - cache
+  - cache   (no value: hosts that list a cache read)
 
 {
   "word": "speed=min50"
@@ -160,7 +160,7 @@ valid words, joined by '&' in any order:
   - privacy=full
   - price.max={N}usd/M
   - sort=price|throughput|latency   (latency: only without floor)
-  - cache
+  - cache   (no value: hosts that list a cache read)
 
 {
   "word": "speed.min=min50tps"
@@ -178,7 +178,7 @@ valid words, joined by '&' in any order:
   - privacy=full
   - price.max={N}usd/M
   - sort=price|throughput|latency   (latency: only without floor)
-  - cache
+  - cache   (no value: hosts that list a cache read)
 
 {
   "word": "floor&"
@@ -196,7 +196,7 @@ valid words, joined by '&' in any order:
   - privacy=full
   - price.max={N}usd/M
   - sort=price|throughput|latency   (latency: only without floor)
-  - cache
+  - cache   (no value: hosts that list a cache read)
 
 {
   "word": "precision=fp9"
@@ -214,7 +214,7 @@ valid words, joined by '&' in any order:
   - privacy=full
   - price.max={N}usd/M
   - sort=price|throughput|latency   (latency: only without floor)
-  - cache
+  - cache   (no value: hosts that list a cache read)
 
 {
   "word": "sort=fastest"
@@ -232,7 +232,7 @@ valid words, joined by '&' in any order:
   - privacy=full
   - price.max={N}usd/M
   - sort=price|throughput|latency   (latency: only without floor)
-  - cache
+  - cache   (no value: hosts that list a cache read)
 
 {
   "word": "cheap"

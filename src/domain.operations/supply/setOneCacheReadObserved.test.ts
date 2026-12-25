@@ -133,7 +133,7 @@ describe('setOneCacheReadObserved', () => {
   });
 
   given(
-    '[case2] a head served on a host before each ask was sent (case=5)',
+    '[case2] a head served on a host before each ask was sent, the flag journey',
     () => {
       when('[t0] two warm misses', () => {
         const sdk = genSdkFake({
@@ -294,6 +294,9 @@ describe('setOneCacheReadObserved', () => {
       const report = useThen('it reports', () =>
         runObserve({ sdk, tokens: TOKENS_READ, sentAt: SENT_AT_WARM }),
       );
+      then('the report a caller reads on a cache read matches snapshot', () => {
+        expect(report).toMatchSnapshot();
+      });
       then('the report holds the family, the counts, and the hit', () => {
         expect(report).toEqual({
           family: FAMILY,
