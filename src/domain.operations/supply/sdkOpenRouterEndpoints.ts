@@ -64,11 +64,13 @@ const TIER_PICK_READ = 'tier-pick';
  * .what = the cache read name of a model's endpoints
  * .why = one name, shared by the read and the drop (case=21), so a drop never misses
  *
- * .note = 'endpoints.v3': an entry from a prior release — v1 with no
- *         `maxCompletionTokens`, v2 with no cache-read rate — must never
- *         deserialize as this shape
+ * .note = named for its shape, never a bare version: the disk is shared by every
+ *         worktree and every release on this machine, and two branches that each
+ *         bump to the next integer write two shapes under one key. an entry of a
+ *         prior shape — no `maxCompletionTokens`, or no cache-read rate — must
+ *         never deserialize as this one
  */
-const ENDPOINTS_READ = 'endpoints.v3';
+const ENDPOINTS_READ = 'endpoints.with-cache-read';
 const SCHEMA_TIER_PICK = z.object({ model: z.string() });
 
 /**

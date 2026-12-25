@@ -274,3 +274,11 @@
 {"stone":"5.1.execution.from_vision","status":"disputed","reviewer":"enroll-impl-behavior-intent","about":"nitpick.3","given":"5.1.execution.from_vision._.review.i005.9214088f7081474a1c.r010._.given.by_peer.enroll-impl-behavior-intent.md","fulcrum":".behavior/v2026_10_07.feat-prompt-cache-affinity/.fulcrums/inventory.of=fulcrums.case=F4-cache-none-after-two-warm-misses.md","reason":"disputed review.peer: enroll-impl-behavior-intent nitpick.3"}
 {"stone":"5.1.execution.from_vision","status":"absorbed","reason":"absorbed review.peer: enroll-impl-behavior-intent"}
 {"stone":"5.1.execution.from_vision","status":"absorbed","reason":"absorbed review.peer: enroll-impl-arch-defects"}
+{"stone":"5.1.execution.from_vision","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.1.execution.from_vision","status":"exhausted","reason":"an urgent concession earned a round (enroll-impl-arch-defects); peer reviewer budget exhausted: enroll-impl-behavior-intent, enroll-impl-arch-defects"}
+{"stone":"5.1.execution.from_vision","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.1.execution.from_vision","status":"exhausted","reason":"an urgent concession earned a round (enroll-impl-arch-defects); peer reviewer budget exhausted: enroll-impl-behavior-intent, enroll-impl-arch-defects"}
+{"stone":"5.1.execution.from_vision","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.1.execution.from_vision","status":"exhausted","reason":"an urgent concession earned a round (enroll-impl-arch-defects); peer reviewer budget exhausted: enroll-impl-behavior-intent, enroll-impl-arch-defects"}
+{"stone":"5.1.execution.from_vision","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.1.execution.from_vision","status":"passed"}
