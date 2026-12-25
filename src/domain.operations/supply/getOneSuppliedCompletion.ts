@@ -106,7 +106,11 @@ export const getOneSuppliedCompletion = async (
 
   // read what this process's own calls and prior reads say of each host, then add this read
   const asOf = now({ precision: 'milli.x10^-3' });
-  const marksByTag = context.daoHostRecord.getAll({ model: input.model, tags });
+  const marksByTag = context.daoHostRecord.getAll({
+    model: input.model,
+    tags,
+    asOf,
+  });
   const hostViews = getAllHostViews({ tags, marksByTag, asOf });
   const hostReads = context.daoHostFigures.getAll({
     model: input.model,

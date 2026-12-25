@@ -16,6 +16,12 @@ const genMark = (input: Partial<HostCallMark>): HostCallMark => ({
   ...input,
 });
 
+/**
+ * .what = the moment each read is judged against
+ * .why = the marks sit at 10:30 – 12:01; as of 12:05 each kept mark is inside the 2-hour window
+ */
+const AS_OF = asIsoTimeStamp('2026-12-25T12:05:00.000Z');
+
 describe('daoHostRecord', () => {
   beforeEach(() => daoHostRecord.del());
   afterAll(() => daoHostRecord.del());
@@ -23,7 +29,11 @@ describe('daoHostRecord', () => {
   given('[case1] an empty record', () => {
     when('[t0] the marks of a host are read', () => {
       const marks = useThen('it reads', async () =>
-        daoHostRecord.getAll({ model: MODEL_FLASH, tags: ['wafer'] }),
+        daoHostRecord.getAll({
+          model: MODEL_FLASH,
+          tags: ['wafer'],
+          asOf: AS_OF,
+        }),
       );
       then('the host holds no mark', () => {
         expect(marks).toEqual({ wafer: [] });
@@ -38,7 +48,11 @@ describe('daoHostRecord', () => {
         daoHostRecord.set({
           mark: genMark({ at: asIsoTimeStamp('2026-12-25T12:01:00.000Z') }),
         });
-        return daoHostRecord.getAll({ model: MODEL_FLASH, tags: ['wafer'] });
+        return daoHostRecord.getAll({
+          model: MODEL_FLASH,
+          tags: ['wafer'],
+          asOf: AS_OF,
+        });
       });
       then('both marks round trip, in the order set', () => {
         expect(marks).toEqual({
@@ -63,7 +77,11 @@ describe('daoHostRecord', () => {
         daoHostRecord.set({
           mark: genMark({ at: asIsoTimeStamp('2026-12-25T12:00:01.000Z') }),
         });
-        return daoHostRecord.getAll({ model: MODEL_FLASH, tags: ['wafer'] });
+        return daoHostRecord.getAll({
+          model: MODEL_FLASH,
+          tags: ['wafer'],
+          asOf: AS_OF,
+        });
       });
       then('the old mark is dropped and the newer ones kept', () => {
         expect(marks.wafer?.map((mark) => mark.at)).toEqual([
@@ -89,6 +107,7 @@ describe('daoHostRecord', () => {
         return daoHostRecord.getAll({
           model: MODEL_PRO,
           tags: ['wafer', 'phala'],
+          asOf: AS_OF,
         });
       });
       then('only that model’s marks are returned, per tag', () => {
@@ -105,7 +124,11 @@ describe('daoHostRecord', () => {
       const marks = useThen('it reads', async () => {
         daoHostRecord.set({ mark: genMark({}) });
         daoHostRecord.del();
-        return daoHostRecord.getAll({ model: MODEL_FLASH, tags: ['wafer'] });
+        return daoHostRecord.getAll({
+          model: MODEL_FLASH,
+          tags: ['wafer'],
+          asOf: AS_OF,
+        });
       });
       then('no mark remains', () => {
         expect(marks).toEqual({ wafer: [] });
@@ -119,10 +142,15 @@ describe('daoHostRecord', () => {
         const handed = daoHostRecord.getAll({
           model: MODEL_FLASH,
           tags: ['wafer'],
+          asOf: AS_OF,
         });
         handed.wafer?.push(genMark({ bad: true })); // .note = deliberate mutation: the hazard under test
         handed.wafer?.reverse(); // .note = deliberate mutation: the hazard under test
-        return daoHostRecord.getAll({ model: MODEL_FLASH, tags: ['wafer'] });
+        return daoHostRecord.getAll({
+          model: MODEL_FLASH,
+          tags: ['wafer'],
+          asOf: AS_OF,
+        });
       });
       then('the store is unchanged', () => {
         expect(marks).toEqual({ wafer: [genMark({})] });
