@@ -2,6 +2,9 @@ import { ConstraintError, MalfunctionError } from 'helpful-errors';
 import OpenAI from 'openai';
 import { getError, given, then, useThen, when } from 'test-fns';
 
+import { asOpenAiStreamable } from '../../.test/assets/asOpenAiStreamable';
+import { asTimingsMasked } from '../../.test/assets/asTimingsMasked';
+import { genSupplyRecordFake } from '../../.test/assets/genSupplyRecordFake';
 import type { OpenRouterEndpoint } from '../../domain.objects/OpenRouterEndpoint';
 import { getOneAskErrorNamed } from '../atom/getOneAskErrorNamed';
 import { asSupplyFilters } from './asSupplyFilters';
@@ -48,7 +51,7 @@ const genOpenAiFake = (input: {
       },
     },
   } as unknown as OpenAI;
-  return { openai, requests };
+  return { openai: asOpenAiStreamable({ openai }), requests };
 };
 
 /**
@@ -70,6 +73,13 @@ const genEndpoint = (input: {
   priceCompletionUsdPerToken: input.pricePerMillion / 1e6,
   throughputTps: input.tps ?? 90,
   maxCompletionTokens: null,
+  latency: {
+    p50: { milliseconds: 800 },
+    p75: { milliseconds: 1200 },
+    p90: { milliseconds: 2000 },
+    p99: { milliseconds: 5000 },
+  },
+  uptimePct: { last5m: 99.5, last30m: 99.8 },
   zdr: true,
 });
 
@@ -122,7 +132,7 @@ describe('getOneSuppliedCompletion', () => {
         reasoning: null,
         expectsJson: true,
       },
-      { openai, sdkOpenRouterEndpoints: sdk },
+      { ...genSupplyRecordFake(), openai, sdkOpenRouterEndpoints: sdk },
     );
     expect(sdk.reads).toEqual([['cheap', 'dear']]);
     expect(requests[0]?.provider).toMatchObject({ only: ['dear'] });
@@ -147,7 +157,7 @@ describe('getOneSuppliedCompletion', () => {
         reasoning: null,
         expectsJson: false,
       },
-      { openai, sdkOpenRouterEndpoints: sdk },
+      { ...genSupplyRecordFake(), openai, sdkOpenRouterEndpoints: sdk },
     );
     expect(sdk.reads).toEqual([]);
     expect(requests[0]?.provider).toMatchObject({ only: ['cheap'] });
@@ -165,7 +175,11 @@ describe('getOneSuppliedCompletion', () => {
         reasoning: null,
         expectsJson: false,
       },
-      { openai, sdkOpenRouterEndpoints: genSdkFake() },
+      {
+        ...genSupplyRecordFake(),
+        openai,
+        sdkOpenRouterEndpoints: genSdkFake(),
+      },
     );
     expect(requests).toHaveLength(1);
     expect(requests[0]?.provider).toMatchObject({
@@ -173,14 +187,14 @@ describe('getOneSuppliedCompletion', () => {
       allow_fallbacks: false,
       zdr: true,
     });
-    expect(result.supply.attempts).toEqual([
-      { tag: 'dear', outcome: 'served' },
-    ]); // the last attempt served, in both supply modes
+    expect(
+      result.supply.attempts.map(({ tag, outcome }) => ({ tag, outcome })),
+    ).toEqual([{ tag: 'dear', outcome: 'served' }]); // the last attempt served, in both supply modes
     expect(result.supply.choice?.ranked.map((row) => row.tag)).toEqual([
       'cheap',
       'dear',
     ]);
-    expect(result.supply).toMatchSnapshot(); // the report a caller audits, first-try serve, no floor
+    expect(asTimingsMasked({ value: result.supply })).toMatchSnapshot(); // the report a caller audits, first-try serve, no floor
   });
 
   test('a floor ask admits the cheapest qualified endpoint alone', async () => {
@@ -195,20 +209,152 @@ describe('getOneSuppliedCompletion', () => {
         reasoning: null,
         expectsJson: false,
       },
-      { openai, sdkOpenRouterEndpoints: genSdkFake() },
+      {
+        ...genSupplyRecordFake(),
+        openai,
+        sdkOpenRouterEndpoints: genSdkFake(),
+      },
     );
     expect(requests).toHaveLength(1);
     expect(requests[0]?.provider).toMatchObject({ only: ['cheap'] });
-    expect(result.supply.attempts).toEqual([
-      { tag: 'cheap', outcome: 'served' },
+    expect(
+      result.supply.attempts.map(({ tag, outcome }) => ({ tag, outcome })),
+    ).toEqual([{ tag: 'cheap', outcome: 'served' }]);
+    expect(asTimingsMasked({ value: result.supply })).toMatchSnapshot(); // the report a caller audits, first-try serve, floor
+  });
+
+  // .why = every call's outcome feeds the host record (F25), in both supply modes
+  test('a serve of the whole admitted set marks the served host good, once', async () => {
+    const { openai } = genOpenAiFake({ provider: 'Dear' });
+    const record = genSupplyRecordFake();
+    await getOneSuppliedCompletion(
+      {
+        apiKey: 'fake',
+        model: REQUEST.model,
+        request: REQUEST,
+        filters: asSupplyFilters({ segment: 'privacy=full' }),
+        paramsRequired: [],
+        reasoning: null,
+        expectsJson: false,
+      },
+      { ...record, openai, sdkOpenRouterEndpoints: genSdkFake() },
+    );
+    expect(
+      record.marks.map(({ model, tag, bad, speedTps }) => ({
+        model,
+        tag,
+        bad,
+        speedTps,
+      })),
+    ).toEqual([
+      { model: REQUEST.model, tag: 'dear', bad: false, speedTps: null },
     ]);
-    expect(result.supply).toMatchSnapshot(); // the report a caller audits, first-try serve, floor
+  });
+
+  test('a floor serve is marked once, by the walk, never again by the caller', async () => {
+    const { openai } = genOpenAiFake({ provider: 'Cheap' });
+    const record = genSupplyRecordFake();
+    await getOneSuppliedCompletion(
+      {
+        apiKey: 'fake',
+        model: REQUEST.model,
+        request: REQUEST,
+        filters: asSupplyFilters({ segment: 'floor' }),
+        paramsRequired: [],
+        reasoning: null,
+        expectsJson: false,
+      },
+      { ...record, openai, sdkOpenRouterEndpoints: genSdkFake() },
+    );
+    expect(record.marks.map(({ tag, bad }) => ({ tag, bad }))).toEqual([
+      { tag: 'cheap', bad: false },
+    ]);
+  });
+
+  // .why = a cancel hop is a caller-faced row of the report: its observed figures
+  //        and the link check's verdict must be pinned, timings masked
+  test('a floor ask whose cheapest host never answers reports the latent cancel, then the serve', async () => {
+    // .note = deliberate mutation: `requests` collects what the fake received, local to one case
+    const requests: { provider: { only: string[] } }[] = [];
+    const openai = asOpenAiStreamable({
+      openai: {
+        chat: {
+          completions: {
+            create: async (request: { provider: { only: string[] } }) => {
+              requests.push(request);
+              if (request.provider.only[0] === 'cheap')
+                return new Promise(() => undefined); // a host that never opens the stream
+              return {
+                id: 'gen-dear',
+                provider: 'Dear',
+                usage: { cost: 0.00001 },
+                choices: [
+                  {
+                    index: 0,
+                    finish_reason: 'stop',
+                    message: { role: 'assistant', content: '{"ok":true}' },
+                  },
+                ],
+              };
+            },
+          },
+        },
+      } as unknown as OpenAI, // .note = a fake with only the one method the supply calls. removal: when the context declares that one method as its own structural type
+    });
+    const latencyFast = {
+      p50: { milliseconds: 10 },
+      p75: { milliseconds: 12 },
+      p90: { milliseconds: 15 },
+      p99: { milliseconds: 20 },
+    };
+    const record = genSupplyRecordFake();
+    const result = await getOneSuppliedCompletion(
+      {
+        apiKey: 'fake',
+        model: REQUEST.model,
+        request: REQUEST,
+        filters: asSupplyFilters({ segment: 'floor&latency.p50=max0.05s' }),
+        paramsRequired: [],
+        reasoning: null,
+        expectsJson: false,
+      },
+      {
+        ...record,
+        openai,
+        sdkOpenRouterEndpoints: genSdkFake({
+          endpoints: ENDPOINTS.map((endpoint) => ({
+            ...endpoint,
+            latency: latencyFast,
+          })),
+        }),
+      },
+    );
+    expect(requests.map((r) => r.provider.only)).toEqual([['cheap'], ['dear']]);
+    expect(
+      result.supply.attempts.map(({ tag, outcome }) => ({ tag, outcome })),
+    ).toEqual([
+      { tag: 'cheap', outcome: 'latent' },
+      { tag: 'dear', outcome: 'served' },
+    ]);
+    expect(result.supply.attempts[0]?.observed).not.toEqual(null);
+    expect(result.supply.time?.observed.linkVerdict).toEqual('host');
+    expect(record.marks.map(({ tag, bad }) => ({ tag, bad }))).toEqual([
+      { tag: 'cheap', bad: true },
+      { tag: 'dear', bad: false },
+    ]);
+    expect(asTimingsMasked({ value: result.supply })).toMatchSnapshot(); // the report a caller audits, a latent cancel then a serve
   });
 
   // 🔴 .why = i002: a spread of the reply's extras leaked `errorMessage` into the
   //           report a caller reads. the report holds exactly `SupplyReport`
   //           the charge lives in metrics, so `costUsd` is absent here too
-  const SUPPLY_KEYS = ['attempts', 'choice', 'generationId', 'provider'];
+  const SUPPLY_KEYS = [
+    'attempts',
+    'choice',
+    'generationId',
+    'provider',
+    'time',
+  ];
   [
     { description: 'floor', filters: asSupplyFilters({ segment: 'floor' }) },
     {
@@ -228,7 +374,11 @@ describe('getOneSuppliedCompletion', () => {
           reasoning: null,
           expectsJson: false,
         },
-        { openai, sdkOpenRouterEndpoints: genSdkFake() },
+        {
+          ...genSupplyRecordFake(),
+          openai,
+          sdkOpenRouterEndpoints: genSdkFake(),
+        },
       );
       expect(Object.keys(result.supply).sort()).toEqual(SUPPLY_KEYS);
     }),
@@ -274,7 +424,11 @@ describe('getOneSuppliedCompletion', () => {
             reasoning: null,
             expectsJson: true,
           },
-          { openai, sdkOpenRouterEndpoints: genSdkFake() },
+          {
+            ...genSupplyRecordFake(),
+            openai,
+            sdkOpenRouterEndpoints: genSdkFake(),
+          },
         ),
       );
       expect(error).toBeInstanceOf(MalfunctionError);
@@ -302,7 +456,11 @@ describe('getOneSuppliedCompletion', () => {
           reasoning: null,
           expectsJson: true,
         },
-        { openai, sdkOpenRouterEndpoints: genSdkFake() },
+        {
+          ...genSupplyRecordFake(),
+          openai,
+          sdkOpenRouterEndpoints: genSdkFake(),
+        },
       ),
     );
     expect(requests).toHaveLength(1);
@@ -329,6 +487,7 @@ describe('getOneSuppliedCompletion', () => {
         expectsJson: false,
       },
       {
+        ...genSupplyRecordFake(),
         openai,
         sdkOpenRouterEndpoints: genSdkFake({
           endpoints: [
@@ -353,9 +512,9 @@ describe('getOneSuppliedCompletion', () => {
       only: ['quick'],
       sort: 'throughput',
     });
-    expect(result.supply.attempts).toEqual([
-      { tag: 'quick', outcome: 'served' },
-    ]);
+    expect(
+      result.supply.attempts.map(({ tag, outcome }) => ({ tag, outcome })),
+    ).toEqual([{ tag: 'quick', outcome: 'served' }]);
   });
 
   // .why = the cap arrives once: the supply adds it to the body and requires the
@@ -373,6 +532,7 @@ describe('getOneSuppliedCompletion', () => {
         expectsJson: false,
       },
       {
+        ...genSupplyRecordFake(),
         openai,
         sdkOpenRouterEndpoints: genSdkFake({
           endpoints: [
@@ -410,7 +570,11 @@ describe('getOneSuppliedCompletion', () => {
         reasoning: null,
         expectsJson: false,
       },
-      { openai, sdkOpenRouterEndpoints: genSdkFake() },
+      {
+        ...genSupplyRecordFake(),
+        openai,
+        sdkOpenRouterEndpoints: genSdkFake(),
+      },
     );
     expect('reasoning' in (requests[0] ?? {})).toEqual(false);
   });
@@ -460,6 +624,7 @@ describe('getOneSuppliedCompletion', () => {
           expectsJson: false,
         },
         {
+          ...genSupplyRecordFake(),
           openai,
           sdkOpenRouterEndpoints: genSdkFake({
             endpoints: [
@@ -540,7 +705,7 @@ const genOpenAiFakeByHost = (input: {
       },
     },
   } as unknown as OpenAI; // .note = a fake with only the one method the supply calls. removal: when the context declares that one method as its own structural type, the fake fits with no cast
-  return { openai, admits };
+  return { openai: asOpenAiStreamable({ openai }), admits };
 };
 
 describe('getOneSuppliedCompletion, a host fault on the admitted set (#21)', () => {
@@ -567,7 +732,11 @@ describe('getOneSuppliedCompletion, a host fault on the admitted set (#21)', () 
             expectsJson: false,
             reasoning: null,
           },
-          { openai, sdkOpenRouterEndpoints: genSdkFake() },
+          {
+            ...genSupplyRecordFake(),
+            openai,
+            sdkOpenRouterEndpoints: genSdkFake(),
+          },
         );
         return { supply: result.supply, admits };
       });
@@ -581,14 +750,16 @@ describe('getOneSuppliedCompletion, a host fault on the admitted set (#21)', () 
       });
 
       then('the report names the hop, then the serve', () => {
-        expect(scene.supply.attempts).toEqual([
+        expect(
+          scene.supply.attempts.map(({ tag, outcome }) => ({ tag, outcome })),
+        ).toEqual([
           { tag: 'cheap', outcome: 'throttled' },
           { tag: 'dear', outcome: 'served' },
         ]);
       });
 
       then('the supply report a caller audits matches snapshot', () => {
-        expect(scene.supply).toMatchSnapshot();
+        expect(asTimingsMasked({ value: scene.supply })).toMatchSnapshot();
       });
     });
   });
@@ -620,7 +791,11 @@ describe('getOneSuppliedCompletion, a host fault on the admitted set (#21)', () 
               expectsJson: false,
               reasoning: null,
             },
-            { openai, sdkOpenRouterEndpoints: genSdkFake() },
+            {
+              ...genSupplyRecordFake(),
+              openai,
+              sdkOpenRouterEndpoints: genSdkFake(),
+            },
           );
           return { supply: result.supply, admits };
         });
@@ -630,14 +805,16 @@ describe('getOneSuppliedCompletion, a host fault on the admitted set (#21)', () 
         });
 
         then('the report names the throttle, then the serve', () => {
-          expect(scene.supply.attempts).toEqual([
+          expect(
+            scene.supply.attempts.map(({ tag, outcome }) => ({ tag, outcome })),
+          ).toEqual([
             { tag: 'cheap', outcome: 'throttled' },
             { tag: 'dear', outcome: 'served' },
           ]);
         });
 
         then('the supply report a caller audits matches snapshot', () => {
-          expect(scene.supply).toMatchSnapshot();
+          expect(asTimingsMasked({ value: scene.supply })).toMatchSnapshot();
         });
       });
     },
@@ -695,7 +872,11 @@ describe('getOneSuppliedCompletion, a host fault on the admitted set (#21)', () 
               expectsJson: thisCase.expectsJson,
               reasoning: null,
             },
-            { openai, sdkOpenRouterEndpoints: genSdkFake() },
+            {
+              ...genSupplyRecordFake(),
+              openai,
+              sdkOpenRouterEndpoints: genSdkFake(),
+            },
           );
           return { supply: result.supply, admits };
         });
@@ -707,7 +888,12 @@ describe('getOneSuppliedCompletion, a host fault on the admitted set (#21)', () 
         then(
           `the report names the ${thisCase.outcome} step, then the serve`,
           () => {
-            expect(scene.supply.attempts).toEqual([
+            expect(
+              scene.supply.attempts.map(({ tag, outcome }) => ({
+                tag,
+                outcome,
+              })),
+            ).toEqual([
               { tag: 'cheap', outcome: thisCase.outcome },
               { tag: 'dear', outcome: 'served' },
             ]);
@@ -750,7 +936,11 @@ describe('getOneSuppliedCompletion, a host fault on the admitted set (#21)', () 
                 expectsJson: false,
                 reasoning: null,
               },
-              { openai, sdkOpenRouterEndpoints: genSdkFake() },
+              {
+                ...genSupplyRecordFake(),
+                openai,
+                sdkOpenRouterEndpoints: genSdkFake(),
+              },
             ),
           );
           const named = await getOneAskErrorNamed(

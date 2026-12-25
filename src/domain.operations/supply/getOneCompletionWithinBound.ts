@@ -3,12 +3,7 @@ import OpenAI from 'openai';
 
 import { HostFaultError } from '../../domain.objects/HostFaultError';
 import { isBodyCutError } from './isBodyCutError';
-
-/**
- * .what = how far the sdk's own timer sits past the bound
- * .why = the bound must always fire first, so a stall is named by this race
- */
-const SDK_TIMEOUT_MARGIN: IsoDuration = { minutes: 1 };
+import { SDK_TIMEOUT_MARGIN } from './SDK_TIMEOUT_MARGIN';
 
 /**
  * .what = one chat completion, bounded end to end, with transport faults named
@@ -38,6 +33,8 @@ export const getOneCompletionWithinBound = async (
           fault: 'stalled',
           tags: input.tags,
           bound: input.bound,
+          observed: null,
+          silentFor: null,
         }),
       ),
     ),
@@ -60,6 +57,8 @@ export const getOneCompletionWithinBound = async (
         fault: 'body-cut',
         tags: input.tags,
         bound: input.bound,
+        observed: null,
+        silentFor: null,
       });
 
     // a call the bound aborted, or the sdk's own timer ended, surfaces as a stall
@@ -70,6 +69,8 @@ export const getOneCompletionWithinBound = async (
         fault: 'stalled',
         tags: input.tags,
         bound: input.bound,
+        observed: null,
+        silentFor: null,
       });
     throw error;
   } finally {

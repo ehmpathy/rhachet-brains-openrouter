@@ -30,18 +30,21 @@ const TIER_PICK_READ = 'tier-pick';
  * .what = the cache read name of a model's endpoints
  * .why = one name, shared by the read and the drop (case=21), so a drop never misses
  *
- * .note = 'endpoints.v2', never 'endpoints': an entry from a prior release, with no
- *         `maxCompletionTokens`, must never deserialize as this shape
+ * .note = 'endpoints.v4': the disk cache is shared by every installed version on a
+ *         machine, so each shape change takes a version key no other shape has claimed;
+ *         the keys before it hold other shapes
  */
-const ENDPOINTS_READ = 'endpoints.v2';
+const ENDPOINTS_READ = 'endpoints.v4';
 const SCHEMA_TIER_PICK = z.object({ model: z.string() });
 
 /**
- * .what = the endpoints of one model, memoized 30 min in memory and on disk
- * .why = throughput is openrouter's p50 over the last 30 min, so a fresher read
- *        buys no fresher number; ~46KB per model
+ * .what = the endpoints of one model, memoized 5 min in memory and on disk
+ * .why = openrouter recomputes its 30-min figures about every 5 min; a 5-min
+ *        cache keeps each refresh, so a dip shows as a slide (F26); ~46KB per model
  *
  * .note = extendable, so a refused endpoint can drop its model's entry (case=21)
+ * .note = the disk cache is shared machine wide, across every installed version,
+ *         so each shape takes its own key (ENDPOINTS_READ)
  */
 const getAllEndpointsForModel = withExtendableCacheAsync(
   async (input: {
@@ -56,7 +59,7 @@ const getAllEndpointsForModel = withExtendableCacheAsync(
   },
   {
     cache: cacheOpenRouterOnDisk,
-    expiration: { minutes: 30 },
+    expiration: { minutes: 5 },
     serialize: {
       key: (input) =>
         asOpenRouterCacheKey({ read: ENDPOINTS_READ, model: input.model }),

@@ -1,11 +1,94 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`asSupplyFilters refuses: a dot-max latency form 1`] = `
+"✋ ConstraintError: invalid openrouter supply filter 'latency.max=10s': the bound sits in the value, never the key: write latency=max{N}s
+
+valid words, joined by '&' in any order:
+  - floor
+  - speed=min{N}tps · speed.min={N}tps · speed.p50=min{N}tps
+  - speed.p75|p90|p99=min{N}tps
+  - latency=max{N}s (p99) · latency.p50|p75|p90|p99=max{N}s
+  - uptime=min{N}pct
+  - region=usa
+  - precision=int4|int8|fp4|fp6|fp8|fp16|bf16|fp32
+  - privacy=full
+  - price.max={N}usd/M
+  - sort=price|throughput|latency   (latency: only without floor)
+
+{
+  "word": "latency.max=10s"
+}"
+`;
+
+exports[`asSupplyFilters refuses: a speed tail word as a ceiling 1`] = `
+"✋ ConstraintError: invalid openrouter supply filter 'speed.p90=max30tps': expected min{N}tps
+
+valid words, joined by '&' in any order:
+  - floor
+  - speed=min{N}tps · speed.min={N}tps · speed.p50=min{N}tps
+  - speed.p75|p90|p99=min{N}tps
+  - latency=max{N}s (p99) · latency.p50|p75|p90|p99=max{N}s
+  - uptime=min{N}pct
+  - region=usa
+  - precision=int4|int8|fp4|fp6|fp8|fp16|bf16|fp32
+  - privacy=full
+  - price.max={N}usd/M
+  - sort=price|throughput|latency   (latency: only without floor)
+
+{
+  "word": "speed.p90=max30tps"
+}"
+`;
+
+exports[`asSupplyFilters refuses: an unknown latency percentile 1`] = `
+"✋ ConstraintError: invalid openrouter supply filter 'latency.p95=max10s': unknown percentile 'p95'; expected p50 · p75 · p90 · p99
+
+valid words, joined by '&' in any order:
+  - floor
+  - speed=min{N}tps · speed.min={N}tps · speed.p50=min{N}tps
+  - speed.p75|p90|p99=min{N}tps
+  - latency=max{N}s (p99) · latency.p50|p75|p90|p99=max{N}s
+  - uptime=min{N}pct
+  - region=usa
+  - precision=int4|int8|fp4|fp6|fp8|fp16|bf16|fp32
+  - privacy=full
+  - price.max={N}usd/M
+  - sort=price|throughput|latency   (latency: only without floor)
+
+{
+  "word": "latency.p95=max10s"
+}"
+`;
+
+exports[`asSupplyFilters refuses: an unknown speed percentile 1`] = `
+"✋ ConstraintError: invalid openrouter supply filter 'speed.p95=min30tps': unknown percentile 'p95'; expected p50 · p75 · p90 · p99
+
+valid words, joined by '&' in any order:
+  - floor
+  - speed=min{N}tps · speed.min={N}tps · speed.p50=min{N}tps
+  - speed.p75|p90|p99=min{N}tps
+  - latency=max{N}s (p99) · latency.p50|p75|p90|p99=max{N}s
+  - uptime=min{N}pct
+  - region=usa
+  - precision=int4|int8|fp4|fp6|fp8|fp16|bf16|fp32
+  - privacy=full
+  - price.max={N}usd/M
+  - sort=price|throughput|latency   (latency: only without floor)
+
+{
+  "word": "speed.p95=min30tps"
+}"
+`;
+
 exports[`asSupplyFilters refuses: both speed forms at once 1`] = `
 "✋ ConstraintError: invalid openrouter supply filter 'speed=min50tps&speed.min=50tps': 'speed' written twice
 
 valid words, joined by '&' in any order:
   - floor
-  - speed=min{N}tps · speed.min={N}tps
+  - speed=min{N}tps · speed.min={N}tps · speed.p50=min{N}tps
+  - speed.p75|p90|p99=min{N}tps
+  - latency=max{N}s (p99) · latency.p50|p75|p90|p99=max{N}s
+  - uptime=min{N}pct
   - region=usa
   - precision=int4|int8|fp4|fp6|fp8|fp16|bf16|fp32
   - privacy=full
@@ -22,7 +105,10 @@ exports[`asSupplyFilters refuses: floor with a value 1`] = `
 
 valid words, joined by '&' in any order:
   - floor
-  - speed=min{N}tps · speed.min={N}tps
+  - speed=min{N}tps · speed.min={N}tps · speed.p50=min{N}tps
+  - speed.p75|p90|p99=min{N}tps
+  - latency=max{N}s (p99) · latency.p50|p75|p90|p99=max{N}s
+  - uptime=min{N}pct
   - region=usa
   - precision=int4|int8|fp4|fp6|fp8|fp16|bf16|fp32
   - privacy=full
@@ -34,12 +120,55 @@ valid words, joined by '&' in any order:
 }"
 `;
 
+exports[`asSupplyFilters refuses: latency as a floor 1`] = `
+"✋ ConstraintError: invalid openrouter supply filter 'latency=min5s': expected max{N}s
+
+valid words, joined by '&' in any order:
+  - floor
+  - speed=min{N}tps · speed.min={N}tps · speed.p50=min{N}tps
+  - speed.p75|p90|p99=min{N}tps
+  - latency=max{N}s (p99) · latency.p50|p75|p90|p99=max{N}s
+  - uptime=min{N}pct
+  - region=usa
+  - precision=int4|int8|fp4|fp6|fp8|fp16|bf16|fp32
+  - privacy=full
+  - price.max={N}usd/M
+  - sort=price|throughput|latency   (latency: only without floor)
+
+{
+  "word": "latency=min5s"
+}"
+`;
+
+exports[`asSupplyFilters refuses: latency p99 twice, bare and named 1`] = `
+"✋ ConstraintError: invalid openrouter supply filter 'latency=max21s&latency.p99=max30s': 'latency.p99' written twice
+
+valid words, joined by '&' in any order:
+  - floor
+  - speed=min{N}tps · speed.min={N}tps · speed.p50=min{N}tps
+  - speed.p75|p90|p99=min{N}tps
+  - latency=max{N}s (p99) · latency.p50|p75|p90|p99=max{N}s
+  - uptime=min{N}pct
+  - region=usa
+  - precision=int4|int8|fp4|fp6|fp8|fp16|bf16|fp32
+  - privacy=full
+  - price.max={N}usd/M
+  - sort=price|throughput|latency   (latency: only without floor)
+
+{
+  "word": "latency=max21s&latency.p99=max30s"
+}"
+`;
+
 exports[`asSupplyFilters refuses: privacy other than full 1`] = `
 "✋ ConstraintError: invalid openrouter supply filter 'privacy=some': unknown word or value
 
 valid words, joined by '&' in any order:
   - floor
-  - speed=min{N}tps · speed.min={N}tps
+  - speed=min{N}tps · speed.min={N}tps · speed.p50=min{N}tps
+  - speed.p75|p90|p99=min{N}tps
+  - latency=max{N}s (p99) · latency.p50|p75|p90|p99=max{N}s
+  - uptime=min{N}pct
   - region=usa
   - precision=int4|int8|fp4|fp6|fp8|fp16|bf16|fp32
   - privacy=full
@@ -56,7 +185,10 @@ exports[`asSupplyFilters refuses: region other than usa 1`] = `
 
 valid words, joined by '&' in any order:
   - floor
-  - speed=min{N}tps · speed.min={N}tps
+  - speed=min{N}tps · speed.min={N}tps · speed.p50=min{N}tps
+  - speed.p75|p90|p99=min{N}tps
+  - latency=max{N}s (p99) · latency.p50|p75|p90|p99=max{N}s
+  - uptime=min{N}pct
   - region=usa
   - precision=int4|int8|fp4|fp6|fp8|fp16|bf16|fp32
   - privacy=full
@@ -75,10 +207,15 @@ fix: let openrouter order by latency, with no floor —
   …/privacy=full&sort=latency   (a sort word alone keeps the default floor, so name a filter word)
 or keep the floor, ordered by throughput —
   …/floor&sort=throughput
+or bound the first token, which the floor checks per host —
+  …/floor&latency=max10s
 
 valid words, joined by '&' in any order:
   - floor
-  - speed=min{N}tps · speed.min={N}tps
+  - speed=min{N}tps · speed.min={N}tps · speed.p50=min{N}tps
+  - speed.p75|p90|p99=min{N}tps
+  - latency=max{N}s (p99) · latency.p50|p75|p90|p99=max{N}s
+  - uptime=min{N}pct
   - region=usa
   - precision=int4|int8|fp4|fp6|fp8|fp16|bf16|fp32
   - privacy=full
@@ -95,7 +232,10 @@ exports[`asSupplyFilters refuses: speed without unit 1`] = `
 
 valid words, joined by '&' in any order:
   - floor
-  - speed=min{N}tps · speed.min={N}tps
+  - speed=min{N}tps · speed.min={N}tps · speed.p50=min{N}tps
+  - speed.p75|p90|p99=min{N}tps
+  - latency=max{N}s (p99) · latency.p50|p75|p90|p99=max{N}s
+  - uptime=min{N}pct
   - region=usa
   - precision=int4|int8|fp4|fp6|fp8|fp16|bf16|fp32
   - privacy=full
@@ -112,7 +252,10 @@ exports[`asSupplyFilters refuses: speed.min with the min prefix 1`] = `
 
 valid words, joined by '&' in any order:
   - floor
-  - speed=min{N}tps · speed.min={N}tps
+  - speed=min{N}tps · speed.min={N}tps · speed.p50=min{N}tps
+  - speed.p75|p90|p99=min{N}tps
+  - latency=max{N}s (p99) · latency.p50|p75|p90|p99=max{N}s
+  - uptime=min{N}pct
   - region=usa
   - precision=int4|int8|fp4|fp6|fp8|fp16|bf16|fp32
   - privacy=full
@@ -129,7 +272,10 @@ exports[`asSupplyFilters refuses: stray & 1`] = `
 
 valid words, joined by '&' in any order:
   - floor
-  - speed=min{N}tps · speed.min={N}tps
+  - speed=min{N}tps · speed.min={N}tps · speed.p50=min{N}tps
+  - speed.p75|p90|p99=min{N}tps
+  - latency=max{N}s (p99) · latency.p50|p75|p90|p99=max{N}s
+  - uptime=min{N}pct
   - region=usa
   - precision=int4|int8|fp4|fp6|fp8|fp16|bf16|fp32
   - privacy=full
@@ -141,12 +287,35 @@ valid words, joined by '&' in any order:
 }"
 `;
 
+exports[`asSupplyFilters refuses: the median twice, bare and p50 1`] = `
+"✋ ConstraintError: invalid openrouter supply filter 'speed=min50tps&speed.p50=min40tps': 'speed' written twice
+
+valid words, joined by '&' in any order:
+  - floor
+  - speed=min{N}tps · speed.min={N}tps · speed.p50=min{N}tps
+  - speed.p75|p90|p99=min{N}tps
+  - latency=max{N}s (p99) · latency.p50|p75|p90|p99=max{N}s
+  - uptime=min{N}pct
+  - region=usa
+  - precision=int4|int8|fp4|fp6|fp8|fp16|bf16|fp32
+  - privacy=full
+  - price.max={N}usd/M
+  - sort=price|throughput|latency   (latency: only without floor)
+
+{
+  "word": "speed=min50tps&speed.p50=min40tps"
+}"
+`;
+
 exports[`asSupplyFilters refuses: unknown precision 1`] = `
 "✋ ConstraintError: invalid openrouter supply filter 'precision=fp9': unknown precision
 
 valid words, joined by '&' in any order:
   - floor
-  - speed=min{N}tps · speed.min={N}tps
+  - speed=min{N}tps · speed.min={N}tps · speed.p50=min{N}tps
+  - speed.p75|p90|p99=min{N}tps
+  - latency=max{N}s (p99) · latency.p50|p75|p90|p99=max{N}s
+  - uptime=min{N}pct
   - region=usa
   - precision=int4|int8|fp4|fp6|fp8|fp16|bf16|fp32
   - privacy=full
@@ -163,7 +332,10 @@ exports[`asSupplyFilters refuses: unknown sort 1`] = `
 
 valid words, joined by '&' in any order:
   - floor
-  - speed=min{N}tps · speed.min={N}tps
+  - speed=min{N}tps · speed.min={N}tps · speed.p50=min{N}tps
+  - speed.p75|p90|p99=min{N}tps
+  - latency=max{N}s (p99) · latency.p50|p75|p90|p99=max{N}s
+  - uptime=min{N}pct
   - region=usa
   - precision=int4|int8|fp4|fp6|fp8|fp16|bf16|fp32
   - privacy=full
@@ -180,7 +352,10 @@ exports[`asSupplyFilters refuses: unknown word 1`] = `
 
 valid words, joined by '&' in any order:
   - floor
-  - speed=min{N}tps · speed.min={N}tps
+  - speed=min{N}tps · speed.min={N}tps · speed.p50=min{N}tps
+  - speed.p75|p90|p99=min{N}tps
+  - latency=max{N}s (p99) · latency.p50|p75|p90|p99=max{N}s
+  - uptime=min{N}pct
   - region=usa
   - precision=int4|int8|fp4|fp6|fp8|fp16|bf16|fp32
   - privacy=full
@@ -189,5 +364,25 @@ valid words, joined by '&' in any order:
 
 {
   "word": "cheap"
+}"
+`;
+
+exports[`asSupplyFilters refuses: uptime as a ceiling 1`] = `
+"✋ ConstraintError: invalid openrouter supply filter 'uptime=max98pct': expected min{N}pct
+
+valid words, joined by '&' in any order:
+  - floor
+  - speed=min{N}tps · speed.min={N}tps · speed.p50=min{N}tps
+  - speed.p75|p90|p99=min{N}tps
+  - latency=max{N}s (p99) · latency.p50|p75|p90|p99=max{N}s
+  - uptime=min{N}pct
+  - region=usa
+  - precision=int4|int8|fp4|fp6|fp8|fp16|bf16|fp32
+  - privacy=full
+  - price.max={N}usd/M
+  - sort=price|throughput|latency   (latency: only without floor)
+
+{
+  "word": "uptime=max98pct"
 }"
 `;

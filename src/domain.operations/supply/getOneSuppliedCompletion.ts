@@ -1,20 +1,34 @@
+import { now } from 'iso-time';
 import type OpenAI from 'openai';
 
 import type { OpenRouterReasoning } from '../../domain.objects/OpenRouterReasoning';
 import type { SupplyReport } from '../../domain.objects/SupplyReport';
+import { asBadCallShare } from './asBadCallShare';
+import { asHostCallMark } from './asHostCallMark';
+import { asHostFigureReads } from './asHostFigureReads';
 import { asRankedReport } from './asRankedReport';
+import { asSkippedHosts } from './asSkippedHosts';
+import { asSpeedFloorTps } from './asSpeedFloorTps';
+import { asStreamClocks } from './asStreamClocks';
 import { asSupplyFactsFromReply } from './asSupplyFactsFromReply';
 import type { SupplyFilters } from './asSupplyFilters';
+import { asSupplyLogLines } from './asSupplyLogLines';
+import { asSupplyTime } from './asSupplyTime';
 import { asThoughtLevel } from './asThoughtLevel';
 import { asTokensThoughtBudget } from './asTokensThoughtBudget';
+import type { DaoHostFigures } from './daoHostFigures';
+import type { DaoHostRecord } from './daoHostRecord';
+import { getAllHostViews } from './getAllHostViews';
 import { getAllQualifiedEndpoints } from './getAllQualifiedEndpoints';
 import { getOneAdmittedSetCompletion } from './getOneAdmittedSetCompletion';
 import { getOneFloorCompletion } from './getOneFloorCompletion';
+import { getOneHostView } from './getOneHostView';
 import { getOneReplyDefectError } from './getOneReplyDefectError';
 import { getOneServedEndpoint } from './getOneServedEndpoint';
 import { getOneTokensEstimate } from './getOneTokensEstimate';
 import { HOP_STALL_BOUND } from './HOP_STALL_BOUND';
 import type { SdkOpenRouterEndpoints } from './sdkOpenRouterEndpoints';
+import { setSupplyLogLines } from './setSupplyLogLines';
 
 type ChatRequest = OpenAI.ChatCompletionCreateParamsNonStreaming; // .note = the openai sdk's own type name
 
@@ -31,6 +45,7 @@ type ChatRequest = OpenAI.ChatCompletionCreateParamsNonStreaming; // .note = the
  *         none can be sent without the others. it rides the request, it requires a host
  *         that lists `reasoning` (a host that does not could think to the limit, the harm
  *         the cap exists to stop, case=6), and it shapes the funnel and the all-thought fix
+ * .note = the host record and the reads memory are this process's own (F21, F26)
  */
 export const getOneSuppliedCompletion = async (
   input: {
@@ -51,6 +66,10 @@ export const getOneSuppliedCompletion = async (
       | 'getAllJsonIgnoredTags'
       | 'setJsonIgnoredTag'
     >;
+    daoHostRecord: Pick<DaoHostRecord, 'set' | 'getAll'>;
+    daoHostFigures: Pick<DaoHostFigures, 'setAll' | 'getAll'>;
+    getOneLinkVerdict: () => Promise<'host' | 'openrouter' | 'caller-network'>;
+    log: { warn: (line: string) => void };
   },
 ): Promise<{
   response: OpenAI.ChatCompletion;
@@ -75,36 +94,68 @@ export const getOneSuppliedCompletion = async (
     model: input.model,
     apiKey: input.apiKey,
   });
+  const tags = endpoints.map((endpoint) => endpoint.tag);
 
   // a json ask skips each host this machine saw answer prose in the last 7 days
   const tagsJsonIgnored = input.expectsJson
     ? await context.sdkOpenRouterEndpoints.getAllJsonIgnoredTags({
         model: input.model,
-        tags: endpoints.map((endpoint) => endpoint.tag),
+        tags,
       })
     : [];
 
-  // rank every endpoint by input cost, and keep only the qualified
-  const tokensEstimate = getOneTokensEstimate({ request });
-  const { qualified, funnel, verdicts } = getAllQualifiedEndpoints({
+  // read what this process's own calls and prior reads say of each host, then add this read
+  const asOf = now({ precision: 'milli.x10^-3' });
+  const marksByTag = context.daoHostRecord.getAll({
     model: input.model,
-    endpoints,
-    filters: input.filters,
-    paramsRequired,
-    tagsJsonIgnored,
-    tokens: tokensEstimate,
-    tokensThoughtBudget,
+    tags,
+    asOf,
+  });
+  const hostViews = getAllHostViews({ tags, marksByTag, asOf });
+  const hostReads = context.daoHostFigures.getAll({
+    model: input.model,
+    tags,
+    asOf,
+  });
+  context.daoHostFigures.setAll({
+    model: input.model,
+    at: asOf,
+    reads: asHostFigureReads({ endpoints }),
   });
 
-  // floor: walk cheapest-first, one endpoint admitted per hop; else admit the whole qualified set at once
-  const { response, admitted, attempts } = input.filters.floor
+  // rank every endpoint by expected cost, and keep only the qualified
+  const tokensEstimate = getOneTokensEstimate({ request });
+  const { qualified, funnel, verdicts, skipsLifted } = getAllQualifiedEndpoints(
+    {
+      model: input.model,
+      endpoints,
+      filters: input.filters,
+      paramsRequired,
+      tagsJsonIgnored,
+      tokens: tokensEstimate,
+      tokensThoughtBudget,
+      hostViews,
+      hostReads,
+    },
+  );
+
+  // floor: walk in rank, one endpoint admitted per hop, each held to the clocks;
+  // else admit the whole qualified set at once
+  const clocks = asStreamClocks({
+    filters: input.filters,
+    tokensInput: tokensEstimate.input,
+    maxTokens: request.max_tokens ?? null,
+  });
+  const { response, admitted, attempts, observed } = input.filters.floor
     ? await getOneFloorCompletion(
         {
           model: input.model,
           request,
           filters: input.filters,
           expectsJson: input.expectsJson,
+          clocks,
           queue: qualified,
+          qualified,
           attempts: [],
           retryAfter: null,
           faultLast: null,
@@ -118,6 +169,7 @@ export const getOneSuppliedCompletion = async (
           request,
           filters: input.filters,
           expectsJson: input.expectsJson,
+          clocks,
           qualified,
           attempts: [],
           retryAfter: null,
@@ -145,6 +197,47 @@ export const getOneSuppliedCompletion = async (
     generationId: facts.generationId,
   });
 
+  // a serve of the whole admitted set streamed naught to observe: mark its host
+  // good here; the floor walk marks its own serve
+  const markServed =
+    observed === null
+      ? asHostCallMark({
+          attempt: { tag: served.tag, outcome: 'served', observed: null },
+          model: input.model,
+          at: now({ precision: 'milli.x10^-3' }),
+          speedFloorTps: asSpeedFloorTps({ filters: input.filters }),
+        })
+      : null;
+  if (markServed) context.daoHostRecord.set({ mark: markServed });
+
+  // the ask's time and cause, and a line for each cancel, skip, and slow ask
+  const attemptsAll = [
+    ...attempts,
+    { tag: served.tag, outcome: 'served' as const, observed },
+  ];
+  const time = asSupplyTime({
+    served,
+    attempts: attemptsAll,
+    tokens: {
+      input: response.usage?.prompt_tokens ?? null,
+      output: response.usage?.completion_tokens ?? null,
+      reason:
+        response.usage?.completion_tokens_details?.reasoning_tokens ?? null,
+    },
+    speedFloorTps: asSpeedFloorTps({ filters: input.filters }),
+    badCallShareAtPick: asBadCallShare({
+      view: hostViews[served.tag] ?? getOneHostView({ marks: [], asOf }),
+    }),
+  });
+  const lines = asSupplyLogLines({
+    attempts: attemptsAll,
+    endpoints,
+    skipped: asSkippedHosts({ verdicts }),
+    skipsLifted,
+    time,
+  });
+  setSupplyLogLines({ lines }, context);
+
   // report the choice: each promise's toll, and why each cheaper endpoint lost
   return {
     response,
@@ -154,13 +247,18 @@ export const getOneSuppliedCompletion = async (
       provider: facts.provider,
       generationId: facts.generationId,
       // each endpoint tried, in order; the last one served, in both supply modes
-      attempts: [...attempts, { tag: served.tag, outcome: 'served' }],
+      attempts: attemptsAll,
       choice: {
         tokensEstimate,
         sort: input.filters.sort,
         funnel,
-        ranked: asRankedReport({ verdicts, servedTag: served.tag }),
+        ranked: asRankedReport({
+          verdicts,
+          servedTag: served.tag,
+          skipsLifted,
+        }),
       },
+      time,
     },
   };
 };

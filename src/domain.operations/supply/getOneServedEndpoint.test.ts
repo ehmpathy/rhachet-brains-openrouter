@@ -15,6 +15,13 @@ const ADMITTED: OpenRouterEndpoint[] = [
     priceCompletionUsdPerToken: 0.0000001,
     throughputTps: 90,
     maxCompletionTokens: null,
+    latency: {
+      p50: { milliseconds: 800 },
+      p75: { milliseconds: 1200 },
+      p90: { milliseconds: 2000 },
+      p99: { milliseconds: 5000 },
+    },
+    uptimePct: { last5m: 99.5, last30m: 99.8 },
     zdr: true,
   },
 ];

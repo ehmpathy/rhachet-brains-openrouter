@@ -1,7 +1,10 @@
 import { ConstraintError } from 'helpful-errors';
 import { getError, given, then, when } from 'test-fns';
 
-import { asSupplyFilters } from '../supply/asSupplyFilters';
+import {
+  asSupplyFilters,
+  SUPPLY_FILTERS_DEFAULT_SEGMENT,
+} from '../supply/asSupplyFilters';
 import { asAtomTarget } from './asAtomTarget';
 import { SPEC_ESTIMATE_BY_TIER } from './BrainAtom.config';
 import { SPEC_ESTIMATE_UNLISTED } from './slug/AtomSlug.unlisted';
@@ -59,7 +62,7 @@ describe('asAtomTarget', () => {
         });
         expect(target.filters).toEqual(
           asSupplyFilters({
-            segment: 'floor&speed=min50tps&privacy=full&sort=throughput',
+            segment: `${SUPPLY_FILTERS_DEFAULT_SEGMENT}&sort=throughput`,
           }),
         );
         expect(target.filterSuffix).toEqual('/sort=throughput');
@@ -117,12 +120,12 @@ describe('asAtomTarget', () => {
     //           choice, never openrouter's balancer
     when('[t1] it is cast with no filters', () => {
       then(
-        'it takes the default supply filters: floor, ≥ 50 tps, full privacy',
+        'it takes the default supply filters: floor, ≥ 50 tps on 90% of calls, first token within 5s on 90% of calls, 98% uptime, full privacy',
         () => {
           const target = asAtomTarget({ slug: 'openrouter/acme/new-model' });
           expect(target.model).toEqual('acme/new-model');
           expect(target.filters).toEqual(
-            asSupplyFilters({ segment: 'floor&speed=min50tps&privacy=full' }),
+            asSupplyFilters({ segment: SUPPLY_FILTERS_DEFAULT_SEGMENT }),
           );
           expect(target.filterSuffix).toEqual('');
         },

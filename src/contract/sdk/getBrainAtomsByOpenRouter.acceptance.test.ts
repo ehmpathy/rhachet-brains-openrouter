@@ -189,6 +189,13 @@ const TIERS: BrainAtomSlugOpenRouterBare[] = [
  *
  * .note = strict: the charge lives in `metrics.cost.cash.total`, never here
  */
+/**
+ * .what = an iso duration as the supply time record carries it
+ * .why = every duration in `supply.time` is measured in milliseconds; a drift to
+ *        another unit or shape must fail the parse
+ */
+const SCHEMA_DURATION = z.object({ milliseconds: z.number() }).strict();
+
 const SCHEMA_OUTPUT_SUPPLY = z.object({
   supply: z
     .object({
@@ -200,6 +207,58 @@ const SCHEMA_OUTPUT_SUPPLY = z.object({
         ranked: z.array(z.record(z.string(), z.unknown())),
       }),
       attempts: z.array(z.object({ outcome: z.string() })),
+      time: z
+        .object({
+          reported: z
+            .object({
+              latency: z
+                .object({
+                  p50: SCHEMA_DURATION.nullable(),
+                  p99: SCHEMA_DURATION.nullable(),
+                })
+                .strict(),
+              throughputTps: z.number().nullable(),
+              uptimePct: z
+                .object({
+                  last5m: z.number().nullable(),
+                  last30m: z.number().nullable(),
+                })
+                .strict(),
+            })
+            .strict()
+            .nullable(),
+          estimated: z
+            .object({ expected: SCHEMA_DURATION.nullable() })
+            .strict(),
+          observed: z
+            .object({
+              total: SCHEMA_DURATION,
+              firstToken: SCHEMA_DURATION.nullable(),
+              speedTps: z.number().nullable(),
+              widestGap: SCHEMA_DURATION,
+              walk: SCHEMA_DURATION,
+              tokens: z
+                .object({
+                  input: z.number().nullable(),
+                  output: z.number().nullable(),
+                  reason: z.number().nullable(),
+                })
+                .strict(),
+              linkVerdict: z.literal('host').nullable(),
+              badCallShareAtPick: z.number(),
+            })
+            .strict(),
+          cause: z.enum([
+            'within',
+            'walk',
+            'length',
+            'latent',
+            'crawl',
+            'stalled',
+          ]),
+        })
+        .strict()
+        .nullable(), // null for an ask that took no floor walk
     })
     .strict(),
 });
@@ -227,6 +286,8 @@ const asStableSupply = (input: {
       })),
     ranked: `(live rows, keys: ${Object.keys(input.supply.choice.ranked[0] ?? {}).join(', ')})`,
   },
+  // .note = the cause moves with the live host, so only the record's presence is pinned
+  time: input.supply.time === null ? null : '(live record)',
 });
 
 /**
@@ -245,6 +306,17 @@ const asStableZeroQualified = (input: { message: string }): string => {
     if (/^\s+\d+ ← /.test(line))
       return line.replace(/^\s+\d+ ← /, '    (live count) ← ');
     if (/^ {2}\$/.test(line)) return '  (a live endpoint row)';
+    // .note = the fastest host and the bound that admits it are live figures; the shape stays
+    if (line.startsWith('fastest first token seen: '))
+      return line.replace(
+        /^fastest first token seen: \S+, (p\d+) [\d.]+s/,
+        'fastest first token seen: (live host), $1 (live)s',
+      );
+    if (/^fix: \S+=(max|min)[\d.]+\w+ admits /.test(line))
+      return line.replace(
+        /=(max|min)[\d.]+(\w+) admits \S+, the best host seen \(.*\);/,
+        '=$1(live)$2 admits (live host), the best host seen (live figure);',
+      );
     return line;
   });
   return masked
@@ -716,7 +788,10 @@ describe('getBrainAtomsByOpenRouter.acceptance', () => {
         const { supply } = SCHEMA_OUTPUT_SUPPLY.parse(result);
         const promises = supply.choice.funnel.map((step) => step.promise);
         expect(promises).toContain('privacy=full (zdr list)');
-        expect(promises).toContain('speed>=50tps');
+        expect(promises).toContain(
+          'speed.p90>=50tps (observed, else reported p50 under 10 calls)',
+        );
+        expect(promises).toContain('latency.p90<=5s (reported)');
         expect(supply.choice.sort).toEqual('throughput');
         expect(supply.attempts.at(-1)?.outcome).toEqual('served');
       });

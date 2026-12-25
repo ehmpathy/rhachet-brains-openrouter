@@ -34,3 +34,55 @@ exports[`asRankedReport the ranked rows a caller audits match snapshot 1`] = `
   },
 ]
 `;
+
+exports[`asRankedReport the ranked rows with a record skip and a slide skip match snapshot 1`] = `
+[
+  {
+    "estUsd": 0.0000123,
+    "tag": "wafer",
+    "tps": 80,
+    "verdict": "skip: record (observed 2 bad calls in 15 min)",
+  },
+  {
+    "estUsd": 0.0000123,
+    "tag": "phala",
+    "tps": 85,
+    "verdict": "skip: slide (reported p50 100 → 85, −15%)",
+  },
+  {
+    "estUsd": 0.0000123,
+    "tag": "relace",
+    "tps": 80,
+    "verdict": "qualified",
+  },
+  {
+    "estUsd": 0.0000123,
+    "tag": "nebius",
+    "tps": 80,
+    "verdict": "qualified",
+  },
+]
+`;
+
+exports[`asRankedReport the ranked rows with every skip lifted read qualified, and match snapshot 1`] = `
+[
+  {
+    "estUsd": 0.0000123,
+    "tag": "wafer",
+    "tps": 80,
+    "verdict": "qualified (skip lifted: record (observed 2 bad calls in 15 min))",
+  },
+  {
+    "estUsd": 0.0000123,
+    "tag": "phala",
+    "tps": 85,
+    "verdict": "qualified (skip lifted: slide (reported p50 100 → 85, −15%))",
+  },
+  {
+    "estUsd": 0.0000123,
+    "tag": "relace",
+    "tps": 12,
+    "verdict": "speed 12tps < min 50tps",
+  },
+]
+`;

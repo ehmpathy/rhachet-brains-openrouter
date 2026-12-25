@@ -1,0 +1,864 @@
+{
+  "probedAt": "2026-10-05T15:06:17.153Z",
+  "prompt": "list 80 surf spots worldwide, one per line, names only, no commentary.",
+  "morphRows": [
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "morph/fp8",
+      "throughput": {
+        "p50": 34,
+        "p75": 50,
+        "p90": 70,
+        "p99": 119
+      },
+      "latency": {
+        "p50": 1029,
+        "p75": 2189,
+        "p90": 6085.200000000004,
+        "p99": 23689.530000000002
+      },
+      "workload": {
+        "text_generation": {
+          "latency": {
+            "p50": 1029,
+            "p75": 2189,
+            "p90": 6085.200000000004,
+            "p99": 23689.530000000002
+          },
+          "throughput": {
+            "p50": 34,
+            "p75": 50,
+            "p90": 70,
+            "p99": 119
+          },
+          "request_count": 63869
+        }
+      }
+    },
+    {
+      "model": "moonshotai/kimi-k3",
+      "tag": "morph/fp8",
+      "throughput": {
+        "p50": 31,
+        "p75": 37,
+        "p90": 41,
+        "p99": 47.02000000000001
+      },
+      "latency": {
+        "p50": 1259,
+        "p75": 1652,
+        "p90": 2110.4,
+        "p99": 13073.16000000007
+      },
+      "workload": {
+        "text_generation": {
+          "latency": {
+            "p50": 1259,
+            "p75": 1652,
+            "p90": 2110.4,
+            "p99": 13073.16000000007
+          },
+          "throughput": {
+            "p50": 31,
+            "p75": 37,
+            "p90": 41,
+            "p99": 47.02000000000001
+          },
+          "request_count": 195
+        }
+      }
+    },
+    {
+      "model": "z-ai/glm-5.3",
+      "tag": "morph/fp8",
+      "throughput": {
+        "p50": 26,
+        "p75": 32,
+        "p90": 41,
+        "p99": 58.299999999999955
+      },
+      "latency": {
+        "p50": 1277,
+        "p75": 1928,
+        "p90": 2992.2000000000007,
+        "p99": 13559.019999999984
+      },
+      "workload": {
+        "text_generation": {
+          "latency": {
+            "p50": 1277,
+            "p75": 1928,
+            "p90": 2992.2000000000007,
+            "p99": 13559.019999999984
+          },
+          "throughput": {
+            "p50": 26,
+            "p75": 32,
+            "p90": 41,
+            "p99": 58.299999999999955
+          },
+          "request_count": 1919
+        }
+      }
+    },
+    {
+      "model": "z-ai/glm-5.3-flash",
+      "tag": "morph/fp8",
+      "throughput": {
+        "p50": 10,
+        "p75": 11,
+        "p90": 12,
+        "p99": 18
+      },
+      "latency": {
+        "p50": 4898.5,
+        "p75": 9146.25,
+        "p90": 19082.8,
+        "p99": 28777.940000000024
+      },
+      "workload": {
+        "text_generation": {
+          "latency": {
+            "p50": 4898.5,
+            "p75": 9146.25,
+            "p90": 19082.8,
+            "p99": 28777.940000000024
+          },
+          "throughput": {
+            "p50": 10,
+            "p75": 11,
+            "p90": 12,
+            "p99": 18
+          },
+          "request_count": 49707
+        }
+      }
+    }
+  ],
+  "measured": [
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "inference-net",
+      "throughput": {
+        "p50": 47,
+        "p75": 82,
+        "p90": 111,
+        "p99": 163
+      },
+      "latency": {
+        "p50": 1173,
+        "p75": 2611.5,
+        "p90": 4443.600000000002,
+        "p99": 9830.080000000002
+      },
+      "workload": {
+        "text_generation": {
+          "latency": {
+            "p50": 1173,
+            "p75": 2611.5,
+            "p90": 4443.600000000002,
+            "p99": 9830.080000000002
+          },
+          "throughput": {
+            "p50": 47,
+            "p75": 82,
+            "p90": 111,
+            "p99": 163
+          },
+          "request_count": 246964
+        }
+      },
+      "runs": [
+        {
+          "ttftMs": 755,
+          "streamMs": 17302,
+          "totalMs": 18070,
+          "maxGapMs": 835,
+          "outTokens": 700,
+          "reasonTokens": 700,
+          "tps": 40.5,
+          "error": null
+        },
+        {
+          "ttftMs": 1703,
+          "streamMs": 15537,
+          "totalMs": 17259,
+          "maxGapMs": 923,
+          "outTokens": 700,
+          "reasonTokens": 702,
+          "tps": 45.1,
+          "error": null
+        },
+        {
+          "ttftMs": 427,
+          "streamMs": 11894,
+          "totalMs": 12334,
+          "maxGapMs": 530,
+          "outTokens": 700,
+          "reasonTokens": 701,
+          "tps": 58.9,
+          "error": null
+        },
+        {
+          "ttftMs": 2577,
+          "streamMs": 17106,
+          "totalMs": 19697,
+          "maxGapMs": 3316,
+          "outTokens": 700,
+          "reasonTokens": 701,
+          "tps": 40.9,
+          "error": null
+        },
+        {
+          "ttftMs": 533,
+          "streamMs": 30475,
+          "totalMs": 31017,
+          "maxGapMs": 4261,
+          "outTokens": 700,
+          "reasonTokens": 702,
+          "tps": 23,
+          "error": null
+        },
+        {
+          "ttftMs": 621,
+          "streamMs": 13013,
+          "totalMs": 13639,
+          "maxGapMs": 505,
+          "outTokens": 700,
+          "reasonTokens": 703,
+          "tps": 53.8,
+          "error": null
+        },
+        {
+          "ttftMs": 783,
+          "streamMs": 15926,
+          "totalMs": 16726,
+          "maxGapMs": 819,
+          "outTokens": 700,
+          "reasonTokens": 701,
+          "tps": 44,
+          "error": null
+        },
+        {
+          "ttftMs": 788,
+          "streamMs": 14004,
+          "totalMs": 14804,
+          "maxGapMs": 520,
+          "outTokens": 700,
+          "reasonTokens": 703,
+          "tps": 50,
+          "error": null
+        },
+        {
+          "ttftMs": 484,
+          "streamMs": 13822,
+          "totalMs": 14334,
+          "maxGapMs": 1691,
+          "outTokens": 700,
+          "reasonTokens": 700,
+          "tps": 50.6,
+          "error": null
+        },
+        {
+          "ttftMs": 662,
+          "streamMs": 11345,
+          "totalMs": 12021,
+          "maxGapMs": 650,
+          "outTokens": 700,
+          "reasonTokens": 702,
+          "tps": 61.7,
+          "error": null
+        }
+      ],
+      "speedsSorted": [
+        23,
+        40.5,
+        40.9,
+        44,
+        45.1,
+        50,
+        50.6,
+        53.8,
+        58.9,
+        61.7
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "digitalocean",
+      "throughput": {
+        "p50": 51,
+        "p75": 58,
+        "p90": 63,
+        "p99": 70
+      },
+      "latency": {
+        "p50": 909,
+        "p75": 1372,
+        "p90": 2091.6000000000004,
+        "p99": 10403.560000000029
+      },
+      "workload": {
+        "text_generation": {
+          "latency": {
+            "p50": 909,
+            "p75": 1372,
+            "p90": 2091.6000000000004,
+            "p99": 10403.560000000029
+          },
+          "throughput": {
+            "p50": 51,
+            "p75": 58,
+            "p90": 63,
+            "p99": 70
+          },
+          "request_count": 2109
+        }
+      },
+      "runs": [
+        {
+          "ttftMs": null,
+          "streamMs": null,
+          "totalMs": 264,
+          "maxGapMs": 0,
+          "outTokens": null,
+          "reasonTokens": null,
+          "tps": null,
+          "error": "429 Provider returned error"
+        },
+        {
+          "ttftMs": null,
+          "streamMs": null,
+          "totalMs": 197,
+          "maxGapMs": 0,
+          "outTokens": null,
+          "reasonTokens": null,
+          "tps": null,
+          "error": "429 Provider returned error"
+        },
+        {
+          "ttftMs": null,
+          "streamMs": null,
+          "totalMs": 269,
+          "maxGapMs": 0,
+          "outTokens": null,
+          "reasonTokens": null,
+          "tps": null,
+          "error": "429 Provider returned error"
+        },
+        {
+          "ttftMs": null,
+          "streamMs": null,
+          "totalMs": 259,
+          "maxGapMs": 0,
+          "outTokens": null,
+          "reasonTokens": null,
+          "tps": null,
+          "error": "429 Provider returned error"
+        },
+        {
+          "ttftMs": null,
+          "streamMs": null,
+          "totalMs": 243,
+          "maxGapMs": 0,
+          "outTokens": null,
+          "reasonTokens": null,
+          "tps": null,
+          "error": "429 Provider returned error"
+        },
+        {
+          "ttftMs": null,
+          "streamMs": null,
+          "totalMs": 184,
+          "maxGapMs": 0,
+          "outTokens": null,
+          "reasonTokens": null,
+          "tps": null,
+          "error": "429 Provider returned error"
+        },
+        {
+          "ttftMs": null,
+          "streamMs": null,
+          "totalMs": 175,
+          "maxGapMs": 0,
+          "outTokens": null,
+          "reasonTokens": null,
+          "tps": null,
+          "error": "429 Provider returned error"
+        },
+        {
+          "ttftMs": null,
+          "streamMs": null,
+          "totalMs": 207,
+          "maxGapMs": 0,
+          "outTokens": null,
+          "reasonTokens": null,
+          "tps": null,
+          "error": "429 Provider returned error"
+        },
+        {
+          "ttftMs": null,
+          "streamMs": null,
+          "totalMs": 247,
+          "maxGapMs": 0,
+          "outTokens": null,
+          "reasonTokens": null,
+          "tps": null,
+          "error": "429 Provider returned error"
+        },
+        {
+          "ttftMs": null,
+          "streamMs": null,
+          "totalMs": 295,
+          "maxGapMs": 0,
+          "outTokens": null,
+          "reasonTokens": null,
+          "tps": null,
+          "error": "429 Provider returned error"
+        }
+      ],
+      "speedsSorted": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "phala",
+      "throughput": {
+        "p50": 52,
+        "p75": 79,
+        "p90": 108,
+        "p99": 174
+      },
+      "latency": {
+        "p50": 2109.5,
+        "p75": 3201.5,
+        "p90": 4768.900000000001,
+        "p99": 10598.700000000004
+      },
+      "workload": {
+        "text_generation": {
+          "latency": {
+            "p50": 2109.5,
+            "p75": 3201.5,
+            "p90": 4768.900000000001,
+            "p99": 10598.700000000004
+          },
+          "throughput": {
+            "p50": 52,
+            "p75": 79,
+            "p90": 108,
+            "p99": 174
+          },
+          "request_count": 10141
+        }
+      },
+      "runs": [
+        {
+          "ttftMs": 591,
+          "streamMs": 39153,
+          "totalMs": 39749,
+          "maxGapMs": 5952,
+          "outTokens": 700,
+          "reasonTokens": 700,
+          "tps": 17.9,
+          "error": null
+        },
+        {
+          "ttftMs": 1392,
+          "streamMs": 6891,
+          "totalMs": 8293,
+          "maxGapMs": 307,
+          "outTokens": 700,
+          "reasonTokens": 700,
+          "tps": 101.6,
+          "error": null
+        },
+        {
+          "ttftMs": 921,
+          "streamMs": 42912,
+          "totalMs": 43836,
+          "maxGapMs": 5099,
+          "outTokens": 700,
+          "reasonTokens": 700,
+          "tps": 16.3,
+          "error": null
+        },
+        {
+          "ttftMs": 2318,
+          "streamMs": 7293,
+          "totalMs": 9623,
+          "maxGapMs": 341,
+          "outTokens": 700,
+          "reasonTokens": 700,
+          "tps": 96,
+          "error": null
+        },
+        {
+          "ttftMs": 1648,
+          "streamMs": 8505,
+          "totalMs": 10156,
+          "maxGapMs": 275,
+          "outTokens": 700,
+          "reasonTokens": 700,
+          "tps": 82.3,
+          "error": null
+        },
+        {
+          "ttftMs": 1605,
+          "streamMs": 8470,
+          "totalMs": 10101,
+          "maxGapMs": 396,
+          "outTokens": 700,
+          "reasonTokens": 700,
+          "tps": 82.6,
+          "error": null
+        },
+        {
+          "ttftMs": 1829,
+          "streamMs": 34992,
+          "totalMs": 36825,
+          "maxGapMs": 6149,
+          "outTokens": 700,
+          "reasonTokens": 700,
+          "tps": 20,
+          "error": null
+        },
+        {
+          "ttftMs": 2095,
+          "streamMs": 32581,
+          "totalMs": 34678,
+          "maxGapMs": 4263,
+          "outTokens": 700,
+          "reasonTokens": 700,
+          "tps": 21.5,
+          "error": null
+        },
+        {
+          "ttftMs": 1224,
+          "streamMs": 31697,
+          "totalMs": 32930,
+          "maxGapMs": 4886,
+          "outTokens": 700,
+          "reasonTokens": 700,
+          "tps": 22.1,
+          "error": null
+        },
+        {
+          "ttftMs": 1545,
+          "streamMs": 6175,
+          "totalMs": 7724,
+          "maxGapMs": 288,
+          "outTokens": 700,
+          "reasonTokens": 700,
+          "tps": 113.4,
+          "error": null
+        }
+      ],
+      "speedsSorted": [
+        16.3,
+        17.9,
+        20,
+        21.5,
+        22.1,
+        82.3,
+        82.6,
+        96,
+        101.6,
+        113.4
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "fireworks",
+      "throughput": {
+        "p50": 53,
+        "p75": 73,
+        "p90": 87,
+        "p99": 113.09000000000015
+      },
+      "latency": {
+        "p50": 3049.5,
+        "p75": 7895,
+        "p90": 19418.50000000002,
+        "p99": 66289.20000000001
+      },
+      "workload": {
+        "text_generation": {
+          "latency": {
+            "p50": 3049.5,
+            "p75": 7895,
+            "p90": 19418.50000000002,
+            "p99": 66289.20000000001
+          },
+          "throughput": {
+            "p50": 53,
+            "p75": 73,
+            "p90": 87,
+            "p99": 113.09000000000015
+          },
+          "request_count": 50127
+        }
+      },
+      "runs": [
+        {
+          "ttftMs": 856,
+          "streamMs": 10265,
+          "totalMs": 11127,
+          "maxGapMs": 422,
+          "outTokens": 700,
+          "reasonTokens": 603,
+          "tps": 68.2,
+          "error": null
+        },
+        {
+          "ttftMs": 509,
+          "streamMs": 11600,
+          "totalMs": 12119,
+          "maxGapMs": 288,
+          "outTokens": 700,
+          "reasonTokens": 580,
+          "tps": 60.3,
+          "error": null
+        },
+        {
+          "ttftMs": 817,
+          "streamMs": 10059,
+          "totalMs": 10879,
+          "maxGapMs": 567,
+          "outTokens": 700,
+          "reasonTokens": 628,
+          "tps": 69.6,
+          "error": null
+        },
+        {
+          "ttftMs": 1221,
+          "streamMs": 10886,
+          "totalMs": 12111,
+          "maxGapMs": 2182,
+          "outTokens": 700,
+          "reasonTokens": 592,
+          "tps": 64.3,
+          "error": null
+        },
+        {
+          "ttftMs": 1126,
+          "streamMs": 11154,
+          "totalMs": 12283,
+          "maxGapMs": 278,
+          "outTokens": 700,
+          "reasonTokens": 616,
+          "tps": 62.8,
+          "error": null
+        },
+        {
+          "ttftMs": 1248,
+          "streamMs": 14040,
+          "totalMs": 15291,
+          "maxGapMs": 553,
+          "outTokens": 700,
+          "reasonTokens": 596,
+          "tps": 49.9,
+          "error": null
+        },
+        {
+          "ttftMs": 567,
+          "streamMs": 16379,
+          "totalMs": 16950,
+          "maxGapMs": 454,
+          "outTokens": 700,
+          "reasonTokens": 573,
+          "tps": 42.7,
+          "error": null
+        },
+        {
+          "ttftMs": 2438,
+          "streamMs": 11619,
+          "totalMs": 14058,
+          "maxGapMs": 304,
+          "outTokens": 700,
+          "reasonTokens": 585,
+          "tps": 60.2,
+          "error": null
+        },
+        {
+          "ttftMs": 1357,
+          "streamMs": 16280,
+          "totalMs": 17643,
+          "maxGapMs": 602,
+          "outTokens": 700,
+          "reasonTokens": 588,
+          "tps": 43,
+          "error": null
+        },
+        {
+          "ttftMs": 886,
+          "streamMs": 11914,
+          "totalMs": 12802,
+          "maxGapMs": 332,
+          "outTokens": 700,
+          "reasonTokens": 616,
+          "tps": 58.8,
+          "error": null
+        }
+      ],
+      "speedsSorted": [
+        42.7,
+        43,
+        49.9,
+        58.8,
+        60.2,
+        60.3,
+        62.8,
+        64.3,
+        68.2,
+        69.6
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "tag": "streamlake",
+      "throughput": {
+        "p50": 48,
+        "p75": 59,
+        "p90": 65.90000000000055,
+        "p99": 76
+      },
+      "latency": {
+        "p50": 2033,
+        "p75": 2758,
+        "p90": 3568.9000000000005,
+        "p99": 9665.510000000035
+      },
+      "workload": {
+        "text_generation": {
+          "latency": {
+            "p50": 2033,
+            "p75": 2758,
+            "p90": 3568.9000000000005,
+            "p99": 9665.510000000035
+          },
+          "throughput": {
+            "p50": 48,
+            "p75": 59,
+            "p90": 65.90000000000055,
+            "p99": 76
+          },
+          "request_count": 9498
+        }
+      },
+      "runs": [
+        {
+          "ttftMs": 1267,
+          "streamMs": 15751,
+          "totalMs": 17038,
+          "maxGapMs": 374,
+          "outTokens": 700,
+          "reasonTokens": 700,
+          "tps": 44.4,
+          "error": null
+        },
+        {
+          "ttftMs": 1813,
+          "streamMs": 16602,
+          "totalMs": 18438,
+          "maxGapMs": 261,
+          "outTokens": 700,
+          "reasonTokens": 700,
+          "tps": 42.2,
+          "error": null
+        },
+        {
+          "ttftMs": 2022,
+          "streamMs": 12701,
+          "totalMs": 14746,
+          "maxGapMs": 347,
+          "outTokens": 700,
+          "reasonTokens": 700,
+          "tps": 55.1,
+          "error": null
+        },
+        {
+          "ttftMs": 1470,
+          "streamMs": 14726,
+          "totalMs": 16218,
+          "maxGapMs": 338,
+          "outTokens": 700,
+          "reasonTokens": 700,
+          "tps": 47.5,
+          "error": null
+        },
+        {
+          "ttftMs": 2054,
+          "streamMs": 12228,
+          "totalMs": 14325,
+          "maxGapMs": 351,
+          "outTokens": 700,
+          "reasonTokens": 700,
+          "tps": 57.2,
+          "error": null
+        },
+        {
+          "ttftMs": 1483,
+          "streamMs": 10783,
+          "totalMs": 12275,
+          "maxGapMs": 521,
+          "outTokens": 700,
+          "reasonTokens": 700,
+          "tps": 64.9,
+          "error": null
+        },
+        {
+          "ttftMs": 1418,
+          "streamMs": 10878,
+          "totalMs": 12299,
+          "maxGapMs": 506,
+          "outTokens": 700,
+          "reasonTokens": 700,
+          "tps": 64.4,
+          "error": null
+        },
+        {
+          "ttftMs": 1720,
+          "streamMs": 12890,
+          "totalMs": 14648,
+          "maxGapMs": 189,
+          "outTokens": 700,
+          "reasonTokens": 700,
+          "tps": 54.3,
+          "error": null
+        },
+        {
+          "ttftMs": 1309,
+          "streamMs": 13046,
+          "totalMs": 14360,
+          "maxGapMs": 571,
+          "outTokens": 700,
+          "reasonTokens": 700,
+          "tps": 53.7,
+          "error": null
+        },
+        {
+          "ttftMs": 1821,
+          "streamMs": 11547,
+          "totalMs": 13389,
+          "maxGapMs": 513,
+          "outTokens": 700,
+          "reasonTokens": 700,
+          "tps": 60.6,
+          "error": null
+        }
+      ],
+      "speedsSorted": [
+        42.2,
+        44.4,
+        47.5,
+        53.7,
+        54.3,
+        55.1,
+        57.2,
+        60.6,
+        64.4,
+        64.9
+      ]
+    }
+  ]
+}

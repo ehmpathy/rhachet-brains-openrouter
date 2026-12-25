@@ -3,6 +3,8 @@ import OpenAI from 'openai';
 import { getError, given, then, useBeforeAll, useThen, when } from 'test-fns';
 
 import { createServer } from 'node:http';
+import { asChatSseFromReply } from '../../.test/assets/asChatSseFromReply';
+import { genSupplyRecordFake } from '../../.test/assets/genSupplyRecordFake';
 import type { OpenRouterEndpoint } from '../../domain.objects/OpenRouterEndpoint';
 import { asSupplyFilters } from './asSupplyFilters';
 import { getOneSuppliedCompletion } from './getOneSuppliedCompletion';
@@ -145,9 +147,8 @@ const genOpenRouterStub = async (input: {
     const chunks: Buffer[] = [];
     req.on('data', (chunk: Buffer) => chunks.push(chunk));
     req.on('end', () => {
-      const request: { provider: { only: string[] } } = JSON.parse(
-        Buffer.concat(chunks).toString('utf8'),
-      );
+      const request: { provider: { only: string[] }; stream?: boolean } =
+        JSON.parse(Buffer.concat(chunks).toString('utf8'));
       sends.push(request.provider.only);
       const tag = request.provider.only[0]!;
       const behavior = input.behaviorByTag[tag];
@@ -156,6 +157,13 @@ const genOpenRouterStub = async (input: {
         return;
       }
       const answer = asStubAnswer({ tag, behavior });
+
+      // a streamed hop (the floor walk) reads a serve as events
+      if (request.stream && answer.status === 200) {
+        res.writeHead(200, { 'content-type': 'text/event-stream' });
+        res.end(asChatSseFromReply({ reply: answer.body }));
+        return;
+      }
       res.writeHead(answer.status, answer.headers);
       res.end(JSON.stringify(answer.body));
     });
@@ -184,6 +192,13 @@ const genEndpoint = (input: {
   priceCompletionUsdPerToken: input.pricePerMillion / 1e6,
   throughputTps: 90,
   maxCompletionTokens: null,
+  latency: {
+    p50: { milliseconds: 800 },
+    p75: { milliseconds: 1200 },
+    p90: { milliseconds: 2000 },
+    p99: { milliseconds: 5000 },
+  },
+  uptimePct: { last5m: 99.5, last30m: 99.8 },
   zdr: true,
 });
 
@@ -227,7 +242,11 @@ const runSupply = async (input: { openai: OpenAI }) =>
       expectsJson: false,
       reasoning: null,
     },
-    { openai: input.openai, sdkOpenRouterEndpoints: genSdkFake() },
+    {
+      ...genSupplyRecordFake(),
+      openai: input.openai,
+      sdkOpenRouterEndpoints: genSdkFake(),
+    },
   );
 
 describe('getOneSuppliedCompletion, through a real openai client (#21)', () => {
@@ -261,7 +280,9 @@ describe('getOneSuppliedCompletion, through a real openai client (#21)', () => {
       });
 
       then('the report names the hop, then the serve', () => {
-        expect(result.supply.attempts).toEqual([
+        expect(
+          result.supply.attempts.map(({ tag, outcome }) => ({ tag, outcome })), // .note = a streamed serve carries observed timings
+        ).toEqual([
           { tag: 'cheap', outcome: 'throttled' },
           { tag: 'dear', outcome: 'served' },
         ]);
@@ -333,7 +354,9 @@ describe('getOneSuppliedCompletion, through a real openai client (#21)', () => {
       });
 
       then('the report names the throttle the walk stepped past', () => {
-        expect(result.supply.attempts).toEqual([
+        expect(
+          result.supply.attempts.map(({ tag, outcome }) => ({ tag, outcome })), // .note = a streamed serve carries observed timings
+        ).toEqual([
           { tag: 'cheap', outcome: 'throttled' },
           { tag: 'dear', outcome: 'served' },
         ]);

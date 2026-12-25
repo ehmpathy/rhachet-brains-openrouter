@@ -19,7 +19,7 @@ exports[`genBrainAtom.supply.integration given: [case1] the agreed reviewer floo
       },
       {
         "left": "(live count)",
-        "promise": "speed>=50tps",
+        "promise": "speed>=50tps (reported)",
       },
       {
         "left": "(live count)",
@@ -55,7 +55,7 @@ exports[`genBrainAtom.supply.integration given: [case2] the other speed form: sp
       },
       {
         "left": "(live count)",
-        "promise": "speed>=50tps",
+        "promise": "speed>=50tps (reported)",
       },
       {
         "left": "(live count)",
@@ -91,7 +91,15 @@ exports[`genBrainAtom.supply.integration given: [case3] the bare slug, via the d
       },
       {
         "left": "(live count)",
-        "promise": "speed>=50tps",
+        "promise": "speed.p90>=50tps (observed, else reported p50 under 10 calls)",
+      },
+      {
+        "left": "(live count)",
+        "promise": "latency.p90<=5s (reported)",
+      },
+      {
+        "left": "(live count)",
+        "promise": "uptime>=98pct (reported 5m · 30m)",
       },
       {
         "left": "(live count)",
@@ -119,7 +127,7 @@ exports[`genBrainAtom.supply.integration given: [case4] a review-shaped text ask
       },
       {
         "left": "(live count)",
-        "promise": "speed>=50tps",
+        "promise": "speed>=50tps (reported)",
       },
       {
         "left": "(live count)",

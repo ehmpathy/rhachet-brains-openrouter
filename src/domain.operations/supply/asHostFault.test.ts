@@ -244,6 +244,8 @@ const TEST_CASES: {
         fault: 'body-cut',
         tags: ['a'],
         bound: { milliseconds: 1 },
+        observed: null,
+        silentFor: null,
       }),
     },
     expect: {
@@ -257,6 +259,8 @@ const TEST_CASES: {
         fault: 'stalled',
         tags: ['a'],
         bound: { milliseconds: 1 },
+        observed: null,
+        silentFor: null,
       }),
     },
     expect: {

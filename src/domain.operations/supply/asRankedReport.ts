@@ -1,5 +1,6 @@
 import type { OpenRouterEndpoint } from '../../domain.objects/OpenRouterEndpoint';
 import type { SupplyChoice } from '../../domain.objects/SupplyChoice';
+import { asSkipWhy } from './asSkipWhy';
 
 /**
  * .what = how many rows past the winner the report keeps
@@ -16,6 +17,23 @@ const asUsdEstimateRounded = (input: { usd: number }): number =>
   Number(input.usd.toPrecision(3));
 
 /**
+ * .what = one row's verdict: the promise it failed, its skip, or qualified
+ * .why = a host whose skip was lifted (every host would sit out) returned to the
+ *        queue; its verdict must read qualified, with the skip it was spared
+ */
+const asRankedVerdict = (input: {
+  failed: string | null;
+  skipped: string | null;
+  skipsLifted: boolean;
+}): string => {
+  if (input.failed !== null) return input.failed;
+  if (input.skipped === null) return 'qualified';
+  if (input.skipsLifted)
+    return `qualified (skip lifted: ${asSkipWhy({ skipped: input.skipped })})`;
+  return input.skipped;
+};
+
+/**
  * .what = the rows the report keeps: every endpoint up to the winner, and a few past it
  * .why = the losers ranked ahead of the winner are the ones a caller asks about —
  *        cheaper under the floor's order, faster under `sort=throughput`; each names
@@ -30,8 +48,10 @@ export const asRankedReport = (input: {
     endpoint: OpenRouterEndpoint;
     estUsd: number;
     failed: string | null;
+    skipped: string | null;
   }[];
   servedTag: string;
+  skipsLifted: boolean; // every host would sit out, so each skip was lifted
 }): SupplyChoice['ranked'] => {
   // keep the rows through the winner, then a few past it
   const winnerAt = Math.max(
@@ -45,6 +65,6 @@ export const asRankedReport = (input: {
     tag: v.endpoint.tag,
     estUsd: asUsdEstimateRounded({ usd: v.estUsd }),
     tps: v.endpoint.throughputTps,
-    verdict: v.failed ?? 'qualified',
+    verdict: asRankedVerdict({ ...v, skipsLifted: input.skipsLifted }),
   }));
 };

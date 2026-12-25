@@ -4,6 +4,9 @@ import type { SupplyFilters } from './asSupplyFilters';
 const FILTERS: SupplyFilters = {
   floor: true,
   speedMinTps: null,
+  speedTailMinTps: { p75: null, p90: null, p99: null },
+  latencyMaxSec: { p50: null, p75: null, p90: null, p99: null },
+  uptimeMinPct: null,
   region: null,
   precision: null,
   privacy: null,

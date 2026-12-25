@@ -1,11 +1,17 @@
 import { ConstraintError } from 'helpful-errors';
 import { getError } from 'test-fns';
 
-import { asSupplyFilters } from './asSupplyFilters';
+import {
+  asSupplyFilters,
+  SUPPLY_FILTERS_DEFAULT_SEGMENT,
+} from './asSupplyFilters';
 
 const NONE = {
   floor: false,
   speedMinTps: null,
+  speedTailMinTps: { p75: null, p90: null, p99: null },
+  latencyMaxSec: { p50: null, p75: null, p90: null, p99: null },
+  uptimeMinPct: null,
   region: null,
   precision: null,
   privacy: null,
@@ -30,9 +36,51 @@ const TEST_CASES_VALID = [
     expect: { ...NONE, floor: true, speedMinTps: 50 },
   },
   {
-    description: 'the agreed reviewer composite',
-    given: { segment: 'floor&speed=min50tps&privacy=full' },
-    expect: { ...NONE, floor: true, speedMinTps: 50, privacy: 'full' },
+    description: 'speed.p50=min50tps form, same sense',
+    given: { segment: 'floor&speed.p50=min50tps' },
+    expect: { ...NONE, floor: true, speedMinTps: 50 },
+  },
+  {
+    description: 'a speed tail word beside the median',
+    given: { segment: 'speed=min50tps&speed.p90=min40tps' },
+    expect: {
+      ...NONE,
+      speedMinTps: 50,
+      speedTailMinTps: { p75: null, p90: 40, p99: null },
+    },
+  },
+  {
+    description: 'the bare latency word reads p99',
+    given: { segment: 'latency=max21s' },
+    expect: {
+      ...NONE,
+      latencyMaxSec: { p50: null, p75: null, p90: null, p99: 21 },
+    },
+  },
+  {
+    description: 'one latency word per percentile',
+    given: { segment: 'latency.p50=max2s&latency.p99=max21s' },
+    expect: {
+      ...NONE,
+      latencyMaxSec: { p50: 2, p75: null, p90: null, p99: 21 },
+    },
+  },
+  {
+    description: 'uptime in percent',
+    given: { segment: 'uptime=min98pct' },
+    expect: { ...NONE, uptimeMinPct: 98 },
+  },
+  {
+    description: 'the default segment',
+    given: { segment: SUPPLY_FILTERS_DEFAULT_SEGMENT },
+    expect: {
+      ...NONE,
+      floor: true,
+      speedTailMinTps: { p75: null, p90: 50, p99: null },
+      latencyMaxSec: { p50: null, p75: null, p90: 5, p99: null },
+      uptimeMinPct: 98,
+      privacy: 'full',
+    },
   },
   {
     description: 'the wish composite, any order',
@@ -80,10 +128,36 @@ const TEST_CASES_INVALID = [
     description: 'both speed forms at once',
     given: { segment: 'speed=min50tps&speed.min=50tps' },
   },
+  {
+    description: 'the median twice, bare and p50',
+    given: { segment: 'speed=min50tps&speed.p50=min40tps' },
+  },
+  {
+    description: 'latency p99 twice, bare and named',
+    given: { segment: 'latency=max21s&latency.p99=max30s' },
+  },
   { description: 'speed without unit', given: { segment: 'speed=min50' } },
   {
     description: 'speed.min with the min prefix',
     given: { segment: 'speed.min=min50tps' },
+  },
+  { description: 'latency as a floor', given: { segment: 'latency=min5s' } },
+  {
+    description: 'a speed tail word as a ceiling',
+    given: { segment: 'speed.p90=max30tps' },
+  },
+  { description: 'uptime as a ceiling', given: { segment: 'uptime=max98pct' } },
+  {
+    description: 'an unknown latency percentile',
+    given: { segment: 'latency.p95=max10s' },
+  },
+  {
+    description: 'an unknown speed percentile',
+    given: { segment: 'speed.p95=min30tps' },
+  },
+  {
+    description: 'a dot-max latency form',
+    given: { segment: 'latency.max=10s' },
   },
   { description: 'region other than usa', given: { segment: 'region=eu' } },
   {
@@ -124,5 +198,12 @@ describe('asSupplyFilters', () => {
     expect(error.message).toContain(
       "invalid openrouter supply filter 'cheap': unknown word",
     );
+  });
+
+  test('names the four percentiles when one is unknown', async () => {
+    const error = await getError(async () =>
+      asSupplyFilters({ segment: 'latency.p95=max10s' }),
+    );
+    expect(error.message).toContain('p50 · p75 · p90 · p99');
   });
 });

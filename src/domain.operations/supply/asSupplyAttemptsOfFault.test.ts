@@ -10,6 +10,13 @@ const genEndpoint = (input: { tag: string }): OpenRouterEndpoint => ({
   priceCompletionUsdPerToken: 0.0000005,
   throughputTps: 120,
   maxCompletionTokens: null,
+  latency: {
+    p50: { milliseconds: 800 },
+    p75: { milliseconds: 1200 },
+    p90: { milliseconds: 2000 },
+    p99: { milliseconds: 5000 },
+  },
+  uptimePct: { last5m: 99.5, last30m: 99.8 },
   zdr: true,
 });
 
@@ -29,8 +36,8 @@ const TEST_CASES: {
     },
     expect: {
       output: [
-        { tag: 'a/fp8', outcome: 'throttled' },
-        { tag: 'a/bf16', outcome: 'throttled' },
+        { tag: 'a/fp8', outcome: 'throttled', observed: null },
+        { tag: 'a/bf16', outcome: 'throttled', observed: null },
       ],
     },
   },

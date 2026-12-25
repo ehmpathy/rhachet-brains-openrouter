@@ -1,0 +1,275 @@
+{
+  "model": "deepseek/deepseek-v4.1-flash",
+  "rows": [
+    {
+      "host": "phala",
+      "canaryTtftMs": 1377,
+      "canaryTotalMs": 1386,
+      "canaryError": null,
+      "realTtftMs": 225,
+      "realSpeedTps": 35.4500798958395,
+      "realError": null
+    },
+    {
+      "host": "phala",
+      "canaryTtftMs": null,
+      "canaryTotalMs": 323,
+      "canaryError": null,
+      "realTtftMs": 566,
+      "realSpeedTps": 59.17802805769611,
+      "realError": null
+    },
+    {
+      "host": "phala",
+      "canaryTtftMs": null,
+      "canaryTotalMs": 1912,
+      "canaryError": null,
+      "realTtftMs": 1568,
+      "realSpeedTps": 85.32763532763533,
+      "realError": null
+    },
+    {
+      "host": "phala",
+      "canaryTtftMs": 1058,
+      "canaryTotalMs": 1074,
+      "canaryError": null,
+      "realTtftMs": 715,
+      "realSpeedTps": 35.98342125094197,
+      "realError": null
+    },
+    {
+      "host": "phala",
+      "canaryTtftMs": 219,
+      "canaryTotalMs": 229,
+      "canaryError": null,
+      "realTtftMs": 285,
+      "realSpeedTps": 42.59707011804864,
+      "realError": null
+    },
+    {
+      "host": "phala",
+      "canaryTtftMs": 466,
+      "canaryTotalMs": 472,
+      "canaryError": null,
+      "realTtftMs": 300,
+      "realSpeedTps": 38.9321468298109,
+      "realError": null
+    },
+    {
+      "host": "phala",
+      "canaryTtftMs": 1250,
+      "canaryTotalMs": 1256,
+      "canaryError": null,
+      "realTtftMs": 423,
+      "realSpeedTps": 64.18560829113179,
+      "realError": null
+    },
+    {
+      "host": "phala",
+      "canaryTtftMs": 746,
+      "canaryTotalMs": 757,
+      "canaryError": null,
+      "realTtftMs": 451,
+      "realSpeedTps": 50.04177109440267,
+      "realError": null
+    },
+    {
+      "host": "phala",
+      "canaryTtftMs": 306,
+      "canaryTotalMs": 314,
+      "canaryError": null,
+      "realTtftMs": 250,
+      "realSpeedTps": 47.47562812078941,
+      "realError": null
+    },
+    {
+      "host": "phala",
+      "canaryTtftMs": 1946,
+      "canaryTotalMs": 1986,
+      "canaryError": null,
+      "realTtftMs": 295,
+      "realSpeedTps": 51.646835661320914,
+      "realError": null
+    },
+    {
+      "host": "wafer",
+      "canaryTtftMs": null,
+      "canaryTotalMs": 1618,
+      "canaryError": null,
+      "realTtftMs": 494,
+      "realSpeedTps": 63.433230964735785,
+      "realError": null
+    },
+    {
+      "host": "wafer",
+      "canaryTtftMs": null,
+      "canaryTotalMs": 446,
+      "canaryError": null,
+      "realTtftMs": 572,
+      "realSpeedTps": 67.2478206724782,
+      "realError": null
+    },
+    {
+      "host": "wafer",
+      "canaryTtftMs": 403,
+      "canaryTotalMs": 455,
+      "canaryError": null,
+      "realTtftMs": 400,
+      "realSpeedTps": 70.75471698113208,
+      "realError": null
+    },
+    {
+      "host": "wafer",
+      "canaryTtftMs": null,
+      "canaryTotalMs": 444,
+      "canaryError": null,
+      "realTtftMs": 414,
+      "realSpeedTps": 66.20597414177442,
+      "realError": null
+    },
+    {
+      "host": "wafer",
+      "canaryTtftMs": 661,
+      "canaryTotalMs": 666,
+      "canaryError": null,
+      "realTtftMs": 402,
+      "realSpeedTps": 70.66179072785184,
+      "realError": null
+    },
+    {
+      "host": "wafer",
+      "canaryTtftMs": 423,
+      "canaryTotalMs": 429,
+      "canaryError": null,
+      "realTtftMs": 544,
+      "realSpeedTps": 81.90892930397922,
+      "realError": null
+    },
+    {
+      "host": "wafer",
+      "canaryTtftMs": null,
+      "canaryTotalMs": 828,
+      "canaryError": null,
+      "realTtftMs": 475,
+      "realSpeedTps": 67.24827335514358,
+      "realError": null
+    },
+    {
+      "host": "wafer",
+      "canaryTtftMs": 399,
+      "canaryTotalMs": 404,
+      "canaryError": null,
+      "realTtftMs": 617,
+      "realSpeedTps": 73.23943661971832,
+      "realError": null
+    },
+    {
+      "host": "wafer",
+      "canaryTtftMs": null,
+      "canaryTotalMs": 480,
+      "canaryError": null,
+      "realTtftMs": 794,
+      "realSpeedTps": 68.49628359062322,
+      "realError": null
+    },
+    {
+      "host": "wafer",
+      "canaryTtftMs": null,
+      "canaryTotalMs": 460,
+      "canaryError": null,
+      "realTtftMs": 443,
+      "realSpeedTps": 82.23224001243588,
+      "realError": null
+    },
+    {
+      "host": "deepinfra/fp8",
+      "canaryTtftMs": 348,
+      "canaryTotalMs": 358,
+      "canaryError": null,
+      "realTtftMs": 1168,
+      "realSpeedTps": 214.92644420523862,
+      "realError": null
+    },
+    {
+      "host": "deepinfra/fp8",
+      "canaryTtftMs": 363,
+      "canaryTotalMs": 365,
+      "canaryError": null,
+      "realTtftMs": 277,
+      "realSpeedTps": 33.09863392910874,
+      "realError": null
+    },
+    {
+      "host": "deepinfra/fp8",
+      "canaryTtftMs": 395,
+      "canaryTotalMs": 398,
+      "canaryError": null,
+      "realTtftMs": 369,
+      "realSpeedTps": 69.83149708360337,
+      "realError": null
+    },
+    {
+      "host": "deepinfra/fp8",
+      "canaryTtftMs": 197,
+      "canaryTotalMs": 205,
+      "canaryError": null,
+      "realTtftMs": 220,
+      "realSpeedTps": 72.2584301501842,
+      "realError": null
+    },
+    {
+      "host": "deepinfra/fp8",
+      "canaryTtftMs": 823,
+      "canaryTotalMs": 841,
+      "canaryError": null,
+      "realTtftMs": 317,
+      "realSpeedTps": 42.72890484739677,
+      "realError": null
+    },
+    {
+      "host": "deepinfra/fp8",
+      "canaryTtftMs": 298,
+      "canaryTotalMs": 299,
+      "canaryError": null,
+      "realTtftMs": 1119,
+      "realSpeedTps": 49.41073766914011,
+      "realError": null
+    },
+    {
+      "host": "deepinfra/fp8",
+      "canaryTtftMs": 289,
+      "canaryTotalMs": 289,
+      "canaryError": null,
+      "realTtftMs": 296,
+      "realSpeedTps": 45.610294677529886,
+      "realError": null
+    },
+    {
+      "host": "deepinfra/fp8",
+      "canaryTtftMs": 371,
+      "canaryTotalMs": 372,
+      "canaryError": null,
+      "realTtftMs": 344,
+      "realSpeedTps": 126.61170999788628,
+      "realError": null
+    },
+    {
+      "host": "deepinfra/fp8",
+      "canaryTtftMs": 180,
+      "canaryTotalMs": 189,
+      "canaryError": null,
+      "realTtftMs": 187,
+      "realSpeedTps": 87.21607454863133,
+      "realError": null
+    },
+    {
+      "host": "deepinfra/fp8",
+      "canaryTtftMs": 193,
+      "canaryTotalMs": 202,
+      "canaryError": null,
+      "realTtftMs": 212,
+      "realSpeedTps": 94.55701231624951,
+      "realError": null
+    }
+  ]
+}

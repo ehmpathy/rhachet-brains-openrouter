@@ -26,6 +26,9 @@ import { asOutputFromContent } from '../../infra/cast/asOutputFromContent';
 import { asToolSlugByName } from '../../infra/cast/asToolSlugByName';
 import { isStringLikeJsonSchema } from '../../infra/cast/isStringLikeJsonSchema';
 import { asReplyChoice } from '../supply/asReplyChoice';
+import { daoHostFigures } from '../supply/daoHostFigures';
+import { daoHostRecord } from '../supply/daoHostRecord';
+import { getOneLinkVerdict } from '../supply/getOneLinkVerdict';
 import { getOneSuppliedCompletion } from '../supply/getOneSuppliedCompletion';
 import { sdkOpenRouterEndpoints } from '../supply/sdkOpenRouterEndpoints';
 import { asAskNeeds } from './asAskNeeds';
@@ -257,7 +260,15 @@ export const genBrainAtom = (input: {
                   : {}),
               },
             },
-            { openai, sdkOpenRouterEndpoints },
+            {
+              openai,
+              sdkOpenRouterEndpoints,
+              daoHostRecord,
+              daoHostFigures,
+              getOneLinkVerdict: () =>
+                getOneLinkVerdict({}, { fetchFn: fetch }),
+              log: console, // .note = the package has no log context; one channel, as `getAllZdrTagsByModel` uses
+            },
           );
         } catch (error) {
           // name the cause where it is known; else rethrow as it came

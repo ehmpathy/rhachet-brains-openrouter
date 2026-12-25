@@ -21,6 +21,8 @@ const CACHE_PROOF_BY_FAULT: Record<
   failed: 'none',
   'body-cut': 'none',
   stalled: 'none',
+  latent: 'none',
+  crawl: 'none',
 };
 
 /**

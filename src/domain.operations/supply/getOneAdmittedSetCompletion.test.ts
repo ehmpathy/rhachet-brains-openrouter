@@ -2,6 +2,10 @@ import { MalfunctionError } from 'helpful-errors';
 import OpenAI from 'openai';
 import { getError, given, then, useThen, when } from 'test-fns';
 
+import { asOpenAiStreamable } from '../../.test/assets/asOpenAiStreamable';
+import { asTimingsMasked } from '../../.test/assets/asTimingsMasked';
+import { genSupplyRecordFake } from '../../.test/assets/genSupplyRecordFake';
+import { STREAM_CLOCKS_OFF } from '../../.test/assets/STREAM_CLOCKS_OFF';
 import { HostFaultError } from '../../domain.objects/HostFaultError';
 import type { OpenRouterEndpoint } from '../../domain.objects/OpenRouterEndpoint';
 import type { SupplyFilters } from './asSupplyFilters';
@@ -29,6 +33,7 @@ type HostBehavior =
   | 'strangerError400'
   | 'unnamed429'
   | 'markedUnnamed429'
+  | 'markedUnnamed429Now' // the same, with a retry-after of 0s, so a throttle retry settles fast
   | 'unnamed404'
   | 429
   | 404;
@@ -159,7 +164,10 @@ const genOpenAiFake = (input: {
               undefined,
               headers,
             );
-          if (behavior === 'markedUnnamed429')
+          if (
+            behavior === 'markedUnnamed429' ||
+            behavior === 'markedUnnamed429Now'
+          )
             throw new OpenAI.APIError(
               429,
               {
@@ -172,7 +180,9 @@ const genOpenAiFake = (input: {
                 },
               },
               undefined,
-              headers,
+              behavior === 'markedUnnamed429Now'
+                ? new Headers({ 'retry-after': '0' })
+                : headers,
             );
           if (behavior === 'unnamed404')
             throw new OpenAI.APIError(
@@ -194,7 +204,7 @@ const genOpenAiFake = (input: {
       },
     },
   } as unknown as OpenAI; // .note = a fake with only the one method the hop calls. removal: when the context declares that one method as its own structural type, the fake fits with no cast
-  return { openai, admits };
+  return { openai: asOpenAiStreamable({ openai }), admits };
 };
 
 /**
@@ -228,12 +238,22 @@ const genEndpoint = (input: { tag: string }): OpenRouterEndpoint => ({
   priceCompletionUsdPerToken: 0.0000005,
   throughputTps: 120,
   maxCompletionTokens: null,
+  latency: {
+    p50: { milliseconds: 800 },
+    p75: { milliseconds: 1200 },
+    p90: { milliseconds: 2000 },
+    p99: { milliseconds: 5000 },
+  },
+  uptimePct: { last5m: 99.5, last30m: 99.8 },
   zdr: true,
 });
 
 const FILTERS: SupplyFilters = {
   floor: false,
   speedMinTps: 100,
+  speedTailMinTps: { p75: null, p90: null, p99: null },
+  latencyMaxSec: { p50: null, p75: null, p90: null, p99: null },
+  uptimeMinPct: null,
   region: null,
   precision: null,
   privacy: 'full',
@@ -257,21 +277,28 @@ const runHop = async (input: {
 }) => {
   const { openai, admits } = genOpenAiFake(input);
   const { dels, sdkOpenRouterEndpoints } = genSdkFake();
+  const record = genSupplyRecordFake();
   const result = await getOneAdmittedSetCompletion(
     {
       model: MODEL,
       request: REQUEST,
       filters: FILTERS,
       expectsJson: false,
+      clocks: STREAM_CLOCKS_OFF,
       qualified: input.tags.map((tag) => genEndpoint({ tag })),
       attempts: [],
       retryAfter: null,
       faultLast: null,
       bound: { milliseconds: 50 },
     },
-    { openai, sdkOpenRouterEndpoints },
+    { ...record, openai, sdkOpenRouterEndpoints },
   );
   return {
+    marks: record.marks.map(({ tag, bad, speedTps }) => ({
+      tag,
+      bad,
+      speedTps,
+    })), // .note = `at` is the clock's; the rest is the mark
     servedId: result.response.id, // .note = the fake names each reply `gen-${tag}`
     admittedFinal: result.admitted.map((endpoint) => endpoint.tag),
     attempts: result.attempts,
@@ -315,13 +342,14 @@ const runHopToError = async (input: {
         request: REQUEST,
         filters: FILTERS,
         expectsJson: false,
+        clocks: STREAM_CLOCKS_OFF,
         qualified: input.tags.map((tag) => genEndpoint({ tag })),
         attempts: [],
         retryAfter: null,
         faultLast: null,
         bound: { milliseconds: 50 },
       },
-      { openai, sdkOpenRouterEndpoints },
+      { ...genSupplyRecordFake(), openai, sdkOpenRouterEndpoints },
     ),
   );
   // .note = plain data; an Error's message does not survive the proxy
@@ -352,8 +380,14 @@ describe('getOneAdmittedSetCompletion', () => {
         expect(scene.attempts).toEqual([]);
       });
 
+      then('no host is marked here: the caller marks the serve', () => {
+        expect(scene.marks).toEqual([]);
+      });
+
       then('the sends and the trail match snapshot', () => {
-        expect(asStableServe({ scene })).toMatchSnapshot();
+        expect(
+          asTimingsMasked({ value: asStableServe({ scene }) }),
+        ).toMatchSnapshot();
       });
     });
   });
@@ -384,15 +418,23 @@ describe('getOneAdmittedSetCompletion', () => {
       });
 
       then('the trail names the throttle', () => {
-        expect(scene.attempts).toEqual([{ tag: 'A', outcome: 'throttled' }]);
+        expect(scene.attempts).toEqual([
+          { tag: 'A', outcome: 'throttled', observed: null },
+        ]);
       });
 
       then('a throttle drops no cache entry', () => {
         expect(scene.dels).toEqual([]);
       });
 
+      then('the throttled host is marked bad in the host record', () => {
+        expect(scene.marks).toEqual([{ tag: 'A', bad: true, speedTps: null }]);
+      });
+
       then('the sends and the trail match snapshot', () => {
-        expect(asStableServe({ scene })).toMatchSnapshot();
+        expect(
+          asTimingsMasked({ value: asStableServe({ scene }) }),
+        ).toMatchSnapshot();
       });
     });
   });
@@ -416,11 +458,19 @@ describe('getOneAdmittedSetCompletion', () => {
       });
 
       then('the trail names the failed hop', () => {
-        expect(scene.attempts).toEqual([{ tag: 'A', outcome: 'failed' }]);
+        expect(scene.attempts).toEqual([
+          { tag: 'A', outcome: 'failed', observed: null },
+        ]);
+      });
+
+      then('a failed reply leaves no mark in the host record', () => {
+        expect(scene.marks).toEqual([]);
       });
 
       then('the sends and the trail match snapshot', () => {
-        expect(asStableServe({ scene })).toMatchSnapshot();
+        expect(
+          asTimingsMasked({ value: asStableServe({ scene }) }),
+        ).toMatchSnapshot();
       });
     });
   });
@@ -462,14 +512,16 @@ describe('getOneAdmittedSetCompletion', () => {
 
         then('the trail names each fault in order', () => {
           expect(scene.attempts).toEqual([
-            { tag: 'A', outcome: 'throttled' },
-            { tag: 'B', outcome: 'refused' },
-            { tag: 'C', outcome: 'failed' },
+            { tag: 'A', outcome: 'throttled', observed: null },
+            { tag: 'B', outcome: 'refused', observed: null },
+            { tag: 'C', outcome: 'failed', observed: null },
           ]);
         });
 
         then('the sends and the trail match snapshot', () => {
-          expect(asStableServe({ scene })).toMatchSnapshot();
+          expect(
+            asTimingsMasked({ value: asStableServe({ scene }) }),
+          ).toMatchSnapshot();
         });
       });
     },
@@ -499,7 +551,7 @@ describe('getOneAdmittedSetCompletion', () => {
       });
 
       then('the message matches snapshot', () => {
-        expect(scene.message).toMatchSnapshot();
+        expect(asTimingsMasked({ value: scene.message })).toMatchSnapshot();
       });
     });
   });
@@ -523,7 +575,7 @@ describe('getOneAdmittedSetCompletion', () => {
       });
 
       then('the message the caller sees matches snapshot', () => {
-        expect(scene.message).toMatchSnapshot();
+        expect(asTimingsMasked({ value: scene.message })).toMatchSnapshot();
       });
     });
   });
@@ -557,7 +609,7 @@ describe('getOneAdmittedSetCompletion', () => {
       });
 
       then('the message the caller sees matches snapshot', () => {
-        expect(scene.message).toMatchSnapshot();
+        expect(asTimingsMasked({ value: scene.message })).toMatchSnapshot();
       });
     });
 
@@ -581,7 +633,7 @@ describe('getOneAdmittedSetCompletion', () => {
       });
 
       then('the message the caller sees matches snapshot', () => {
-        expect(scene.message).toMatchSnapshot();
+        expect(asTimingsMasked({ value: scene.message })).toMatchSnapshot();
       });
     });
   });
@@ -610,7 +662,9 @@ describe('getOneAdmittedSetCompletion', () => {
       });
 
       then('the trail names the throttle the walk stepped past', () => {
-        expect(scene.attempts).toEqual([{ tag: 'A', outcome: 'throttled' }]);
+        expect(scene.attempts).toEqual([
+          { tag: 'A', outcome: 'throttled', observed: null },
+        ]);
       });
 
       then('no cache entry is dropped', () => {
@@ -618,7 +672,9 @@ describe('getOneAdmittedSetCompletion', () => {
       });
 
       then('the sends and the trail match snapshot', () => {
-        expect(asStableServe({ scene })).toMatchSnapshot();
+        expect(
+          asTimingsMasked({ value: asStableServe({ scene }) }),
+        ).toMatchSnapshot();
       });
     });
 
@@ -626,21 +682,28 @@ describe('getOneAdmittedSetCompletion', () => {
       const scene = useThen('it fails loud', async () =>
         runHopToError({
           tags: ['A', 'B'],
-          behaviorByTag: { A: 'markedUnnamed429', B: 'markedUnnamed429' },
+          behaviorByTag: {
+            A: 'markedUnnamed429Now',
+            B: 'markedUnnamed429Now',
+          },
         }),
       );
 
-      then('it is a MalfunctionError, after one walk of the set', () => {
-        expect(scene.isMalfunction).toEqual(true);
-        expect(scene.admitted).toEqual([['A', 'B'], ['A'], ['B']]);
-      });
+      // .why = a 429 never bills, so the walk owes 3 sends before it gives up (F22)
+      then(
+        'it is a MalfunctionError, after a walk of the set and one throttle retry',
+        () => {
+          expect(scene.isMalfunction).toEqual(true);
+          expect(scene.admitted).toEqual([['A', 'B'], ['A'], ['B'], ['A']]);
+        },
+      );
 
       then("it names openrouter's retry-after wait", () => {
-        expect(scene.message).toContain('retry after 7s');
+        expect(scene.message).toContain('retry after 0s');
       });
 
       then('the message the caller sees matches snapshot', () => {
-        expect(scene.message).toMatchSnapshot();
+        expect(asTimingsMasked({ value: scene.message })).toMatchSnapshot();
       });
     });
   });
@@ -660,8 +723,8 @@ describe('getOneAdmittedSetCompletion', () => {
 
       then('the trail names each endpoint dropped', () => {
         expect(scene.attempts).toEqual([
-          { tag: 'A/fp8', outcome: 'throttled' },
-          { tag: 'A/bf16', outcome: 'throttled' },
+          { tag: 'A/fp8', outcome: 'throttled', observed: null },
+          { tag: 'A/bf16', outcome: 'throttled', observed: null },
         ]);
       });
 
@@ -669,8 +732,17 @@ describe('getOneAdmittedSetCompletion', () => {
         expect(scene.servedId).toEqual('gen-B');
       });
 
+      then('each endpoint dropped is marked bad in the host record', () => {
+        expect(scene.marks).toEqual([
+          { tag: 'A/fp8', bad: true, speedTps: null },
+          { tag: 'A/bf16', bad: true, speedTps: null },
+        ]);
+      });
+
       then('the sends and the trail match snapshot', () => {
-        expect(asStableServe({ scene })).toMatchSnapshot();
+        expect(
+          asTimingsMasked({ value: asStableServe({ scene }) }),
+        ).toMatchSnapshot();
       });
     });
   });
@@ -689,12 +761,16 @@ describe('getOneAdmittedSetCompletion', () => {
       });
 
       then('the walk steps past the host that failed alone, and serves', () => {
-        expect(scene.attempts).toEqual([{ tag: 'A', outcome: 'failed' }]);
+        expect(scene.attempts).toEqual([
+          { tag: 'A', outcome: 'failed', observed: null },
+        ]);
         expect(scene.servedId).toEqual('gen-B');
       });
 
       then('the sends and the trail match snapshot', () => {
-        expect(asStableServe({ scene })).toMatchSnapshot();
+        expect(
+          asTimingsMasked({ value: asStableServe({ scene }) }),
+        ).toMatchSnapshot();
       });
     });
   });
@@ -720,7 +796,7 @@ describe('getOneAdmittedSetCompletion', () => {
       });
 
       then('the message the caller sees matches snapshot', () => {
-        expect(scene.message).toMatchSnapshot();
+        expect(asTimingsMasked({ value: scene.message })).toMatchSnapshot();
       });
     });
   });
@@ -742,7 +818,7 @@ describe('getOneAdmittedSetCompletion', () => {
         });
 
         then('the message the caller sees matches snapshot', () => {
-          expect(scene.message).toMatchSnapshot();
+          expect(asTimingsMasked({ value: scene.message })).toMatchSnapshot();
         });
       });
     },
@@ -767,7 +843,7 @@ describe('getOneAdmittedSetCompletion', () => {
       });
 
       then('the message the caller sees matches snapshot', () => {
-        expect(scene.message).toMatchSnapshot();
+        expect(asTimingsMasked({ value: scene.message })).toMatchSnapshot();
       });
     });
   });
@@ -786,7 +862,7 @@ describe('getOneAdmittedSetCompletion', () => {
       });
 
       then('the message the caller sees matches snapshot', () => {
-        expect(scene.message).toMatchSnapshot();
+        expect(asTimingsMasked({ value: scene.message })).toMatchSnapshot();
       });
     });
   });
@@ -821,11 +897,15 @@ describe('getOneAdmittedSetCompletion', () => {
       });
 
       then('the dropped host is on record as failed', () => {
-        expect(scene.attempts).toEqual([{ tag: 'A', outcome: 'failed' }]);
+        expect(scene.attempts).toEqual([
+          { tag: 'A', outcome: 'failed', observed: null },
+        ]);
       });
 
       then('the sends and the trail match snapshot', () => {
-        expect(asStableServe({ scene })).toMatchSnapshot();
+        expect(
+          asTimingsMasked({ value: asStableServe({ scene }) }),
+        ).toMatchSnapshot();
       });
     });
   });

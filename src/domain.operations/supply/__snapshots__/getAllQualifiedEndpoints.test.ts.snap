@@ -7,10 +7,12 @@ exports[`getAllQualifiedEndpoints a json ask with an effort, on hosts with json 
     1 ← supports(response_format)
     0 ← supports(reasoning)
     0 ← thought<output.max (budget 4,000 tokens)
-    0 ← speed>=50tps
+    0 ← speed>=50tps (reported)
 
-each endpoint, cheapest input rate first, and the promise it fails:
-  $0.2/M     dekallm                      ✗ supports(reasoning)
+each endpoint, cheapest input rate first, its reported figures, and the promise it fails:
+  $0.2/M     dekallm                      p50 60tps · ttft p90 2.0s p99 5.0s · up5m 99.5%  ✗ supports(reasoning)
+
+fastest first token seen: dekallm, p50 0.8s (reported)
 
 fix: no endpoint supports(reasoning). drop the effort from the ask, or choose a model whose hosts list reasoning
 
@@ -19,6 +21,18 @@ fix: no endpoint supports(reasoning). drop the effort from the ask, or choose a 
   "filters": {
     "floor": true,
     "speedMinTps": 50,
+    "speedTailMinTps": {
+      "p75": null,
+      "p90": null,
+      "p99": null
+    },
+    "latencyMaxSec": {
+      "p50": null,
+      "p75": null,
+      "p90": null,
+      "p99": null
+    },
+    "uptimeMinPct": null,
     "region": null,
     "precision": null,
     "privacy": null,
@@ -34,10 +48,12 @@ exports[`getAllQualifiedEndpoints a json-memory step that empties the set names 
     1 ← all endpoints
     1 ← supports(response_format)
     0 ← honors(json) — no prose or 0-char reply seen, 7d
-    0 ← speed>=50tps
+    0 ← speed>=50tps (reported)
 
-each endpoint, cheapest input rate first, and the promise it fails:
-  $0.2/M     dekallm                      ✗ honors(json) — no prose or 0-char reply seen, 7d
+each endpoint, cheapest input rate first, its reported figures, and the promise it fails:
+  $0.2/M     dekallm                      p50 60tps · ttft p90 2.0s p99 5.0s · up5m 99.5%  ✗ honors(json) — no prose or 0-char reply seen, 7d
+
+fastest first token seen: dekallm, p50 0.8s (reported)
 
 fix: every json-capable endpoint answered prose or 0 chars on this machine within 7 days. ask for a z.string() reply, or choose another model
 
@@ -46,6 +62,18 @@ fix: every json-capable endpoint answered prose or 0 chars on this machine withi
   "filters": {
     "floor": true,
     "speedMinTps": 50,
+    "speedTailMinTps": {
+      "p75": null,
+      "p90": null,
+      "p99": null
+    },
+    "latencyMaxSec": {
+      "p50": null,
+      "p75": null,
+      "p90": null,
+      "p99": null
+    },
+    "uptimeMinPct": null,
     "region": null,
     "precision": null,
     "privacy": null,
@@ -61,10 +89,12 @@ exports[`getAllQualifiedEndpoints a reasoning step that empties the set names th
     1 ← all endpoints
     0 ← supports(reasoning)
     0 ← thought<output.max (budget 4,000 tokens)
-    0 ← speed>=50tps
+    0 ← speed>=50tps (reported)
 
-each endpoint, cheapest input rate first, and the promise it fails:
-  $0.2/M     dekallm                      ✗ supports(reasoning)
+each endpoint, cheapest input rate first, its reported figures, and the promise it fails:
+  $0.2/M     dekallm                      p50 60tps · ttft p90 2.0s p99 5.0s · up5m 99.5%  ✗ supports(reasoning)
+
+fastest first token seen: dekallm, p50 0.8s (reported)
 
 fix: no endpoint supports(reasoning). drop the effort from the ask, or choose a model whose hosts list reasoning
 
@@ -73,6 +103,18 @@ fix: no endpoint supports(reasoning). drop the effort from the ask, or choose a 
   "filters": {
     "floor": true,
     "speedMinTps": 50,
+    "speedTailMinTps": {
+      "p75": null,
+      "p90": null,
+      "p99": null
+    },
+    "latencyMaxSec": {
+      "p50": null,
+      "p75": null,
+      "p90": null,
+      "p99": null
+    },
+    "uptimeMinPct": null,
     "region": null,
     "precision": null,
     "privacy": null,
@@ -86,20 +128,34 @@ exports[`getAllQualifiedEndpoints a refusal names each endpoint, its input rate,
 "✋ ConstraintError: no endpoint of deepseek/deepseek-v4.1-flash keeps every promise. no call was sent.
 
     3 ← all endpoints
-    0 ← speed>=500tps
+    0 ← speed>=500tps (reported)
 
-each endpoint, cheapest input rate first, and the promise it fails:
-  $0.01/M    crawl                        ✗ speed>=500tps
-  $0.03/M    relace                       ✗ speed>=500tps
-  $0.2/M     dekallm                      ✗ speed>=500tps
+each endpoint, cheapest input rate first, its reported figures, and the promise it fails:
+  $0.01/M    crawl                        p50 12tps · ttft p90 2.0s p99 5.0s · up5m 99.5%  ✗ speed>=500tps (reported)
+  $0.03/M    relace                       p50 71tps · ttft p90 2.0s p99 5.0s · up5m 99.5%  ✗ speed>=500tps (reported)
+  $0.2/M     dekallm                      p50 60tps · ttft p90 2.0s p99 5.0s · up5m 99.5%  ✗ speed>=500tps (reported)
 
-fix: drop or loosen the promise where the count reaches 0
+fastest first token seen: crawl, p50 0.8s (reported)
+
+fix: speed=min71tps admits relace, the best host seen (reported p50 71tps); or drop the word
 
 {
   "model": "deepseek/deepseek-v4.1-flash",
   "filters": {
     "floor": true,
     "speedMinTps": 500,
+    "speedTailMinTps": {
+      "p75": null,
+      "p90": null,
+      "p99": null
+    },
+    "latencyMaxSec": {
+      "p50": null,
+      "p75": null,
+      "p90": null,
+      "p99": null
+    },
+    "uptimeMinPct": null,
     "region": null,
     "precision": null,
     "privacy": null,
@@ -113,20 +169,34 @@ exports[`getAllQualifiedEndpoints a refusal under sort=throughput names its rows
 "✋ ConstraintError: no endpoint of deepseek/deepseek-v4.1-flash keeps every promise. no call was sent.
 
     3 ← all endpoints
-    0 ← speed>=500tps
+    0 ← speed>=500tps (reported)
 
-each endpoint, fastest first, and the promise it fails:
-  $0.03/M    relace                       ✗ speed>=500tps
-  $0.2/M     dekallm                      ✗ speed>=500tps
-  $0.01/M    crawl                        ✗ speed>=500tps
+each endpoint, fastest first, its reported figures, and the promise it fails:
+  $0.03/M    relace                       p50 71tps · ttft p90 2.0s p99 5.0s · up5m 99.5%  ✗ speed>=500tps (reported)
+  $0.2/M     dekallm                      p50 60tps · ttft p90 2.0s p99 5.0s · up5m 99.5%  ✗ speed>=500tps (reported)
+  $0.01/M    crawl                        p50 12tps · ttft p90 2.0s p99 5.0s · up5m 99.5%  ✗ speed>=500tps (reported)
 
-fix: drop or loosen the promise where the count reaches 0
+fastest first token seen: relace, p50 0.8s (reported)
+
+fix: speed=min71tps admits relace, the best host seen (reported p50 71tps); or drop the word
 
 {
   "model": "deepseek/deepseek-v4.1-flash",
   "filters": {
     "floor": true,
     "speedMinTps": 500,
+    "speedTailMinTps": {
+      "p75": null,
+      "p90": null,
+      "p99": null
+    },
+    "latencyMaxSec": {
+      "p50": null,
+      "p75": null,
+      "p90": null,
+      "p99": null
+    },
+    "uptimeMinPct": null,
     "region": null,
     "precision": null,
     "privacy": null,
@@ -141,10 +211,12 @@ exports[`getAllQualifiedEndpoints a schema step that empties the set names the z
 
     1 ← all endpoints
     0 ← supports(response_format)
-    0 ← speed>=50tps
+    0 ← speed>=50tps (reported)
 
-each endpoint, cheapest input rate first, and the promise it fails:
-  $0.03/M    relace                       ✗ supports(response_format)
+each endpoint, cheapest input rate first, its reported figures, and the promise it fails:
+  $0.03/M    relace                       p50 71tps · ttft p90 2.0s p99 5.0s · up5m 99.5%  ✗ supports(response_format)
+
+fastest first token seen: relace, p50 0.8s (reported)
 
 fix: no endpoint honors a json schema. ask for a z.string() reply, or choose another model
 
@@ -153,6 +225,18 @@ fix: no endpoint honors a json schema. ask for a z.string() reply, or choose ano
   "filters": {
     "floor": true,
     "speedMinTps": 50,
+    "speedTailMinTps": {
+      "p75": null,
+      "p90": null,
+      "p99": null
+    },
+    "latencyMaxSec": {
+      "p50": null,
+      "p75": null,
+      "p90": null,
+      "p99": null
+    },
+    "uptimeMinPct": null,
     "region": null,
     "precision": null,
     "privacy": null,
@@ -167,10 +251,12 @@ exports[`getAllQualifiedEndpoints a thought-limit step that empties the set name
 
     1 ← all endpoints
     0 ← thought<output.max (budget 9,000 tokens)
-    0 ← speed>=50tps
+    0 ← speed>=50tps (reported)
 
-each endpoint, cheapest input rate first, and the promise it fails:
-  $0.02/M    tight                        ✗ thought<output.max (budget 9,000 tokens)
+each endpoint, cheapest input rate first, its reported figures, and the promise it fails:
+  $0.02/M    tight                        p50 90tps · ttft p90 2.0s p99 5.0s · up5m 99.5%  ✗ thought<output.max (budget 9,000 tokens)
+
+fastest first token seen: tight, p50 0.8s (reported)
 
 fix: lower effort.budget.tokens below 8,000, the largest output limit a host lists, so the answer has room
 
@@ -179,6 +265,18 @@ fix: lower effort.budget.tokens below 8,000, the largest output limit a host lis
   "filters": {
     "floor": true,
     "speedMinTps": 50,
+    "speedTailMinTps": {
+      "p75": null,
+      "p90": null,
+      "p99": null
+    },
+    "latencyMaxSec": {
+      "p50": null,
+      "p75": null,
+      "p90": null,
+      "p99": null
+    },
+    "uptimeMinPct": null,
     "region": null,
     "precision": null,
     "privacy": null,
@@ -193,10 +291,12 @@ exports[`getAllQualifiedEndpoints a tools step that empties the set names the dr
 
     1 ← all endpoints
     0 ← supports(tools)
-    0 ← speed>=50tps
+    0 ← speed>=50tps (reported)
 
-each endpoint, cheapest input rate first, and the promise it fails:
-  $0.1/M     toolless                     ✗ supports(tools)
+each endpoint, cheapest input rate first, its reported figures, and the promise it fails:
+  $0.1/M     toolless                     p50 90tps · ttft p90 2.0s p99 5.0s · up5m 99.5%  ✗ supports(tools)
+
+fastest first token seen: toolless, p50 0.8s (reported)
 
 fix: no endpoint supports(tools). drop that param from the ask, or choose another model
 
@@ -205,6 +305,96 @@ fix: no endpoint supports(tools). drop that param from the ask, or choose anothe
   "filters": {
     "floor": true,
     "speedMinTps": 50,
+    "speedTailMinTps": {
+      "p75": null,
+      "p90": null,
+      "p99": null
+    },
+    "latencyMaxSec": {
+      "p50": null,
+      "p75": null,
+      "p90": null,
+      "p99": null
+    },
+    "uptimeMinPct": null,
+    "region": null,
+    "precision": null,
+    "privacy": null,
+    "priceMaxUsdPerMillion": null,
+    "sort": null
+  }
+}"
+`;
+
+exports[`getAllQualifiedEndpoints given: [case1] a latency word bounds the reported p99 when: [t1] no host reports a p99, and the bound empties the set then: the refusal names the upstream cause, not the bound 1`] = `
+"✋ ConstraintError: no endpoint of deepseek/deepseek-v4.1-flash keeps every promise. no call was sent.
+
+    2 ← all endpoints
+    0 ← latency.p99<=1s (reported)
+
+each endpoint, cheapest input rate first, its reported figures, and the promise it fails:
+  $0.01/M    quiet-a                      p50 80tps · ttft p90 — p99 — · up5m 99.5%        ✗ latency.p99<=1s (reported)
+  $0.01/M    quiet-b                      p50 80tps · ttft p90 — p99 — · up5m 99.5%        ✗ latency.p99<=1s (reported)
+
+fix: openrouter reports no latency.p99 figure for any host of this model; the word cannot be checked. drop the latency word, or retry later
+
+{
+  "model": "deepseek/deepseek-v4.1-flash",
+  "filters": {
+    "floor": true,
+    "speedMinTps": null,
+    "speedTailMinTps": {
+      "p75": null,
+      "p90": null,
+      "p99": null
+    },
+    "latencyMaxSec": {
+      "p50": null,
+      "p75": null,
+      "p90": null,
+      "p99": 1
+    },
+    "uptimeMinPct": null,
+    "region": null,
+    "precision": null,
+    "privacy": null,
+    "priceMaxUsdPerMillion": null,
+    "sort": null
+  }
+}"
+`;
+
+exports[`getAllQualifiedEndpoints given: [case3] a speed.p90 word reads observed calls once there are enough when: [t9] every host fails speed.p90, one on observed calls, one on the reported p50 then: the refusal names each figure and the pasteable bound, and matches snapshot 1`] = `
+"✋ ConstraintError: no endpoint of deepseek/deepseek-v4.1-flash keeps every promise. no call was sent.
+
+    2 ← all endpoints
+    0 ← speed.p90>=50tps (observed, else reported p50 under 10 calls)
+
+each endpoint, cheapest input rate first, its reported figures, and the promise it fails:
+  $0.01/M    host                         p50 80tps · ttft p90 2.0s p99 5.0s · up5m 99.5%  ✗ speed.p90>=50tps (observed 33tps over 10 calls)
+  $0.2/M     backup                       p50 42.6tps · ttft p90 2.0s p99 5.0s · up5m 99.5% ✗ speed.p90>=50tps (reported p50 42.6tps, 0 calls)
+
+fastest first token seen: host, p50 0.8s (reported)
+
+fix: speed.p90=min42tps admits backup, the best host seen (reported p50 42.6tps, 0 calls); or drop the word
+
+{
+  "model": "deepseek/deepseek-v4.1-flash",
+  "filters": {
+    "floor": true,
+    "speedMinTps": null,
+    "speedTailMinTps": {
+      "p75": null,
+      "p90": 50,
+      "p99": null
+    },
+    "latencyMaxSec": {
+      "p50": null,
+      "p75": null,
+      "p90": null,
+      "p99": null
+    },
+    "uptimeMinPct": null,
     "region": null,
     "precision": null,
     "privacy": null,

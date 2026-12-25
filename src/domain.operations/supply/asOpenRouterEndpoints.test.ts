@@ -63,7 +63,39 @@ describe('asOpenRouterEndpoints', () => {
       priceCompletionUsdPerToken: 0.0000011,
       throughputTps: 88,
       maxCompletionTokens: null,
+      latency: { p50: null, p75: null, p90: null, p99: null },
+      uptimePct: { last5m: null, last30m: null },
     });
+  });
+
+  test('latency percentiles and both uptime windows are read as reported', () => {
+    const [endpoint] = asOpenRouterEndpoints({
+      body: {
+        data: {
+          endpoints: [
+            {
+              ...genRawEndpoint({ throughput: { p50: 62, p90: 97 } }),
+              latency_last_30m: {
+                p50: 1114.5,
+                p75: 1934,
+                p90: 3040.9,
+                p99: 7341,
+              },
+              uptime_last_5m: 99.9,
+              uptime_last_30m: 98.2,
+            },
+          ],
+        },
+      },
+      model: 'deepseek/deepseek-v4.1-flash',
+    });
+    expect(endpoint?.latency).toEqual({
+      p50: { milliseconds: 1114.5 },
+      p75: { milliseconds: 1934 },
+      p90: { milliseconds: 3040.9 },
+      p99: { milliseconds: 7341 },
+    });
+    expect(endpoint?.uptimePct).toEqual({ last5m: 99.9, last30m: 98.2 });
   });
 
   test('the output limit reads max_completion_tokens, else null', () => {
