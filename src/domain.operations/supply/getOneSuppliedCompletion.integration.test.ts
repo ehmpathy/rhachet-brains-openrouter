@@ -209,9 +209,7 @@ const genSdkFake = () => ({
   getAllCacheFlaggedTags: async () => [],
   getOneServedAt: async () => null,
   setOneServedAt: async () => undefined,
-  setOneCacheReadCountAdded: async () => ({ misses: 0, reads: 0 }),
-  setCacheFlaggedTag: async () => undefined,
-  delCacheFlaggedTag: async () => undefined,
+  setOneCacheEvidenceAdded: async () => ({ flagged: false }),
   setJsonIgnoredTag: async () => undefined,
 });
 

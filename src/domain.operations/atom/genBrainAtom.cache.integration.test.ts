@@ -170,6 +170,9 @@ describe('genBrainAtom.cache.integration', () => {
           const onHost = scene.fan.filter(
             (r) => asServed(r.supply).tag === tagWarmup,
           );
+          // .why = with no fan ask on the warm-up's host, the warm and read
+          //        checks below would never run; that is a miss of the case, not a pass
+          expect(onHost.length).toBeGreaterThan(0);
           for (const reply of onHost)
             expect(reply.supply.cache.warm).toEqual(true);
           const readSome = onHost.some((r) => r.supply.cache.tokens.cached > 0);

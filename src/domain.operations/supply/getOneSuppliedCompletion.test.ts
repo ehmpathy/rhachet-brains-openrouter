@@ -5,8 +5,13 @@ import { getError, given, then, useThen, when } from 'test-fns';
 
 import type { OpenRouterEndpoint } from '../../domain.objects/OpenRouterEndpoint';
 import { getOneAskErrorNamed } from '../atom/getOneAskErrorNamed';
+import { asCacheEvidence } from './asCacheEvidence';
+import { asCacheEvidenceAdded } from './asCacheEvidenceAdded';
 import { asSupplyFilters } from './asSupplyFilters';
+import { CACHE_FLAG_DURATION } from './CACHE_FLAG_DURATION';
+import { CACHE_WARM_WINDOW } from './CACHE_WARM_WINDOW';
 import { getOneSuppliedCompletion } from './getOneSuppliedCompletion';
+import { isCacheEvidenceFlaggedAt } from './isCacheEvidenceFlaggedAt';
 
 /**
  * .what = a fake openai client that records each request it receives
@@ -93,7 +98,7 @@ const genSdkFake = (input?: {
   // .note = deliberate mutation: the fake stands in for a disk, so it holds state
   const reads: string[][] = [];
   const served = new Map<string, IsoTimeStamp>(); // `${model}|${tag}|${family}` → first live serve
-  const counts = new Map<string, { misses: number; reads: number }>(); // `${model}|${tag}`
+  const evidence = new Map<string, string>(); // `${model}|${tag}` → the evidence record
   const flagged = new Set<string>(input?.tagsCacheFlagged ?? []);
   return {
     reads,
@@ -112,27 +117,29 @@ const genSdkFake = (input?: {
       const key = `${q.model}|${q.tag}|${q.family}`;
       if (!served.has(key)) served.set(key, q.at); // .note = the first serve holds, as the disk record keeps the earliest live one
     },
-    setOneCacheReadCountAdded: async (q: {
+    setOneCacheEvidenceAdded: async (q: {
       model: string;
       tag: string;
       outcome: 'miss' | 'read';
+      at: IsoTimeStamp;
     }) => {
-      const prior = counts.get(`${q.model}|${q.tag}`) ?? {
-        misses: 0,
-        reads: 0,
-      };
-      const next = {
-        misses: prior.misses + (q.outcome === 'miss' ? 1 : 0),
-        reads: prior.reads + (q.outcome === 'read' ? 1 : 0),
-      };
-      counts.set(`${q.model}|${q.tag}`, next);
-      return next;
-    },
-    setCacheFlaggedTag: async (q: { model: string; tag: string }) => {
-      flagged.add(q.tag);
-    },
-    delCacheFlaggedTag: async (q: { model: string; tag: string }) => {
-      flagged.delete(q.tag);
+      // .note = the real reduce, over an in-memory record: the flag logic under test is the shipped one
+      const key = `${q.model}|${q.tag}`;
+      const written = asCacheEvidenceAdded({
+        prior: evidence.get(key),
+        outcome: q.outcome,
+        at: q.at,
+        window: CACHE_WARM_WINDOW,
+        flagFor: CACHE_FLAG_DURATION,
+      });
+      evidence.set(key, written);
+      const isFlagged = isCacheEvidenceFlaggedAt({
+        evidence: asCacheEvidence({ cached: written }),
+        at: q.at,
+      });
+      if (isFlagged) flagged.add(q.tag);
+      if (!isFlagged) flagged.delete(q.tag);
+      return { flagged: isFlagged };
     },
     getAllForModel: async () => input?.endpoints ?? ENDPOINTS,
     delForModel: async () => undefined,
@@ -1040,5 +1047,45 @@ describe('getOneSuppliedCompletion, a host fault on the admitted set (#21)', () 
         { tag: 'dear', outcome: 'served' },
       ]);
     expect(new Set(fan.map((r) => r.supply.cache.family)).size).toEqual(1);
+  });
+
+  // .why = the wish's measured case: bhrain's lanes share ~2.4–3.8k chars, under
+  //        the 4,096-char family head. each lane is its own family, so no ask
+  //        is warm and none is counted — yet the floor rank alone still lands
+  //        every lane on one host, which is what lets a host cache the share
+  test('a fan whose lanes share less than the family head lands on one host, one family per lane, none warm', async () => {
+    const { openai, requests } = genOpenAiFake({ provider: 'Cheap' });
+    const sdk = genSdkFake();
+    const HEAD_SHORT = 's'.repeat(3000); // .note = below the 4,096-char family head
+    const fan = await Promise.all(
+      ['lane a', 'lane b', 'lane c'].map((lane) =>
+        getOneSuppliedCompletion(
+          {
+            apiKey: 'fake',
+            model: REQUEST.model,
+            request: {
+              ...REQUEST,
+              messages: [
+                {
+                  role: 'user',
+                  content: `${HEAD_SHORT} ${lane} ${'t'.repeat(2000)}`,
+                },
+              ],
+            },
+            filters: asSupplyFilters({ segment: 'floor' }),
+            paramsRequired: [],
+            expectsJson: false,
+            reasoning: null,
+          },
+          { openai, sdkOpenRouterEndpoints: sdk },
+        ),
+      ),
+    );
+    expect(
+      new Set(requests.map((r) => JSON.stringify(r.provider))).size,
+    ).toEqual(1);
+    expect(new Set(fan.map((r) => r.supply.cache.family)).size).toEqual(3);
+    expect(fan.map((r) => r.supply.cache.warm)).toEqual([false, false, false]);
+    expect(fan.map((r) => r.supply.cache.flagged)).toEqual([null, null, null]);
   });
 });

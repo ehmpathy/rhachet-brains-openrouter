@@ -358,8 +358,8 @@ machine. the api key never enters a cache key.
 | tier pick | 7 days, or until dated for withdrawal |
 | json quarantine, per model × host | 7 days |
 | served heads, per model × host — up to 64 families, each at its first serve | 5 min |
-| warm misses (each ≥ 1,024 prompt tokens) and reads, per model × host | 5 min from the last |
-| cache flag, per model × host: 2 warm misses and no read in one window | 7 days, or until it reads |
+| cache evidence, per model × host: warm misses (each ≥ 1,024 prompt tokens) and reads | 5 min from the last |
+| … and in the same record, the flag: 2 warm misses and no read in one window | 7 days, or until it reads |
 
 an ask is warm only if its head was served on that host before the ask was sent, so a cold burst
 never flags a host. a wrong flag clears on the host's next read, after 7 days, or at once when you

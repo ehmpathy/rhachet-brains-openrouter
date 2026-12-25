@@ -1447,6 +1447,22 @@ describe('getBrainAtomsByOpenRouter.acceptance', () => {
       expectInMessage: 'tokens must be a positive integer',
       isZeroQualified: false,
     },
+    {
+      // .why = case=10: `cache` takes no value, refused before any spend
+      description: 'a cache word with a value',
+      getSlug: async () => 'openrouter/deepseek/flash/floor&cache=1',
+      effort: null,
+      expectInMessage: "'cache' takes no value",
+      isZeroQualified: false,
+    },
+    {
+      // .why = case=10: a word written twice is refused, never read as one
+      description: 'a cache word written twice',
+      getSlug: async () => 'openrouter/deepseek/flash/floor&cache&cache',
+      effort: null,
+      expectInMessage: "'cache' written twice",
+      isZeroQualified: false,
+    },
   ];
   REFUSALS_CASE7.map((refusal, index) =>
     given(`[case${14 + index}] ${refusal.description}`, () => {
@@ -1510,7 +1526,7 @@ describe('getBrainAtomsByOpenRouter.acceptance', () => {
   // .why = case=4: a caller requests cacheability with `cache`, through the
   //        built package. the served host lists a cache read below its input
   //        rate, and the reply reports what it read
-  given('[case22] a cache request, asked live via the built package', () => {
+  given('[case24] a cache request, asked live via the built package', () => {
     const slug = 'openrouter/deepseek/flash/floor&privacy=full&cache';
 
     when('[t0] it is asked', () => {

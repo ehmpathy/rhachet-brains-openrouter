@@ -3,7 +3,7 @@
 🗿 route.stone.set
    ├─ stone = 5.1.execution.from_vision
    ├─ passage = blocked
-   ├─ reason = blockers exceed threshold (4 > 0)
+   ├─ reason = blockers exceed threshold (5 > 0)
    │  └─ after 6 nitpicks shed (0 disputed + 6 conceded better)
    └─ guard
       ├─ artifacts
@@ -64,24 +64,24 @@
       │   │   ├─ 2 nitpicks 🟠
       │   │   ├─ given: .behavior/v2026_10_07.feat-prompt-cache-affinity/.reviews/peer/5.1.execution.from_vision._.review.i003.6339c45082bd618726.r009._.given.by_peer.ergo-friction-hazards.md
       │   │   └─ taken: .behavior/v2026_10_07.feat-prompt-cache-affinity/.reviews/peer/5.1.execution.from_vision._.review.i003.6339c45082bd618726.r009._.taken.by_self.ergo-friction-hazards.md
-      │   ├─ r10: enroll-impl-behavior-intent (l3, 2/3)
-      │   │   ├─ rejected 104.6s
-      │   │   ├─ 1 blocker 🔴
-      │   │   ├─ 5 nitpicks 🟠
+      │   ├─ r10: enroll-impl-behavior-intent (l3, 3/3)
+      │   │   ├─ rejected 165.8s
+      │   │   ├─ 4 blockers 🔴
+      │   │   ├─ 3 nitpicks 🟠
       │   │   ├─ tallied by reviewer@openrouter/deepseek/flash
-      │   │   ├─ given: .behavior/v2026_10_07.feat-prompt-cache-affinity/.reviews/peer/5.1.execution.from_vision._.review.i004.c67cc74035823e040e.r010._.given.by_peer.enroll-impl-behavior-intent.md
-      │   │   └─ taken: .behavior/v2026_10_07.feat-prompt-cache-affinity/.reviews/peer/5.1.execution.from_vision._.review.i004.c67cc74035823e040e.r010._.taken.by_self.enroll-impl-behavior-intent.md
-      │   └─ r11: enroll-impl-arch-defects (l3, 2/3)
-      │       ├─ rejected 152.2s
-      │       ├─ 3 blockers 🔴
+      │   │   ├─ given: .behavior/v2026_10_07.feat-prompt-cache-affinity/.reviews/peer/5.1.execution.from_vision._.review.i005.9214088f7081474a1c.r010._.given.by_peer.enroll-impl-behavior-intent.md
+      │   │   └─ taken: .behavior/v2026_10_07.feat-prompt-cache-affinity/.reviews/peer/5.1.execution.from_vision._.review.i005.9214088f7081474a1c.r010._.taken.by_self.enroll-impl-behavior-intent.md
+      │   └─ r11: enroll-impl-arch-defects (l3, 3/3)
+      │       ├─ rejected 110.2s
+      │       ├─ 1 blocker 🔴
       │       ├─ 4 nitpicks 🟠
       │       ├─ tallied by reviewer@openrouter/deepseek/flash
-      │       ├─ given: .behavior/v2026_10_07.feat-prompt-cache-affinity/.reviews/peer/5.1.execution.from_vision._.review.i004.c67cc74035823e040e.r011._.given.by_peer.enroll-impl-arch-defects.md
-      │       └─ taken: .behavior/v2026_10_07.feat-prompt-cache-affinity/.reviews/peer/5.1.execution.from_vision._.review.i004.c67cc74035823e040e.r011._.taken.by_self.enroll-impl-arch-defects.md
+      │       ├─ given: .behavior/v2026_10_07.feat-prompt-cache-affinity/.reviews/peer/5.1.execution.from_vision._.review.i005.9214088f7081474a1c.r011._.given.by_peer.enroll-impl-arch-defects.md
+      │       └─ taken: .behavior/v2026_10_07.feat-prompt-cache-affinity/.reviews/peer/5.1.execution.from_vision._.review.i005.9214088f7081474a1c.r011._.taken.by_self.enroll-impl-arch-defects.md
       └─ judges
           └─ j1: $rhachet run --repo bhrain --skill route.stone.judge --mechanism reviewed? --stone $stone --route $route --allow-blockers 0 --allow-nitpicks 7
-              ├─ finished 0.9s ✗
-              └─ reason: blockers exceed threshold (4 > 0)
+              ├─ finished 1.0s ✗
+              └─ reason: blockers exceed threshold (5 > 0)
                  └─ after 6 nitpicks shed (0 disputed + 6 conceded better)
 
 🪷 the path continues
@@ -99,7 +99,7 @@
    │  │  🪨 run solid skill repo=bhrain/role=driver/skill=route.stone.judge
    │  │
    │  │  passed: false
-   │  │  reason: blockers exceed threshold (4 > 0), after 6 nitpicks shed (0 disputed + 6 conceded better)
+   │  │  reason: blockers exceed threshold (5 > 0), after 6 nitpicks shed (0 disputed + 6 conceded better)
    │  │
    │  └─
    ├─ stderr
@@ -109,7 +109,7 @@
    │  │     └─ ✋ blocked by constraints
    │  │
    │  │  conceded better: 0 blockers, 6 nitpicks excluded from the tally
-   │  │  residual: 4/0 blockers, 9/7 nitpicks
+   │  │  residual: 5/0 blockers, 7/7 nitpicks
    │  │
    │  └─
    └─ passage blocked

@@ -27,6 +27,7 @@ those verdicts, and F13–F15 record the calls the re-cut raised.
 | F18 | a fault of the cache-read records keeps the served reply, with `recorded: false` | clean | open | 85% |
 | F19 | two warm misses of 1,024+ tokens prove a host reads none for any ask | clean | open | 70% |
 | F20 | the branch is rebased onto main before the pr, never merged from it | dirty | open | 80% |
+| F21 | live suites write the machine's real cache evidence | clean | open | 80% |
 
 gaps: none known. the thresholds (F2's 4,096 chars, F4's 2 misses, 5 min, 7 days, F16's 1,024
 tokens) are one constant each, tuned from `supply.cache` once shipped.

@@ -568,7 +568,35 @@ valid shapes, one of:
   - effort: { budget: { tokens: N } }   N a positive integer"
 `;
 
-exports[`getBrainAtomsByOpenRouter.acceptance given: [case22] a cache request, asked live via the built package when: [t0] it is asked then: the supply report a caller audits matches snapshot 1`] = `
+exports[`getBrainAtomsByOpenRouter.acceptance given: [case22] a cache word with a value when: [t0] it is asked then: the refusal a human reads matches snapshot 1`] = `
+"✋ ConstraintError: invalid openrouter supply filter 'cache=1': 'cache' takes no value
+
+valid words, joined by '&' in any order:
+  - floor
+  - speed=min{N}tps · speed.min={N}tps
+  - region=usa
+  - precision=int4|int8|fp4|fp6|fp8|fp16|bf16|fp32
+  - privacy=full
+  - price.max={N}usd/M
+  - sort=price|throughput|latency   (latency: only without floor)
+  - cache"
+`;
+
+exports[`getBrainAtomsByOpenRouter.acceptance given: [case23] a cache word written twice when: [t0] it is asked then: the refusal a human reads matches snapshot 1`] = `
+"✋ ConstraintError: invalid openrouter supply filter 'floor&cache&cache': 'cache' written twice
+
+valid words, joined by '&' in any order:
+  - floor
+  - speed=min{N}tps · speed.min={N}tps
+  - region=usa
+  - precision=int4|int8|fp4|fp6|fp8|fp16|bf16|fp32
+  - privacy=full
+  - price.max={N}usd/M
+  - sort=price|throughput|latency   (latency: only without floor)
+  - cache"
+`;
+
+exports[`getBrainAtomsByOpenRouter.acceptance given: [case24] a cache request, asked live via the built package when: [t0] it is asked then: the supply report a caller audits matches snapshot 1`] = `
 {
   "attempts": "(live hops; last = served)",
   "cache": {

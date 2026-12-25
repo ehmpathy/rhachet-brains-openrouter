@@ -1,7 +1,7 @@
 import { now } from 'iso-time';
 import { given, then, useThen, when } from 'test-fns';
 
-import { asCacheReadCounts } from './asCacheReadCounts';
+import { asCacheEvidence } from './asCacheEvidence';
 import { asOpenRouterEndpointCacheKey } from './asOpenRouterEndpointCacheKey';
 import { asServedFamilies } from './asServedFamilies';
 import { cacheOpenRouterOnDisk } from './cacheOpenRouterOnDisk';
@@ -26,15 +26,27 @@ const asRecordKey = (input: { read: string; tag: string }) =>
   });
 
 /**
- * .what = a host's read counts, read straight from the disk
- * .why = the sdk offers no count read; prod never needs one, so the test reads the store
+ * .what = a host's evidence record, read straight from the disk
+ * .why = the sdk offers no evidence read; prod never needs one, so the test reads the store
  */
-const getCountsFromDisk = async (input: { tag: string }) =>
-  asCacheReadCounts({
+const getEvidenceFromDisk = async (input: { tag: string }) =>
+  asCacheEvidence({
     cached: await cacheOpenRouterOnDisk.get(
-      asRecordKey({ read: 'cache-reads', tag: input.tag }),
+      asRecordKey({ read: 'cache-evidence', tag: input.tag }),
       { consistency: 'source-first' },
     ),
+  });
+
+/**
+ * .what = adds one outcome to a host's evidence, now
+ * .why = each case adds outcomes on the real store; only the tag and the outcome vary
+ */
+const addEvidence = (input: { tag: string; outcome: 'miss' | 'read' }) =>
+  sdkOpenRouterEndpoints.setOneCacheEvidenceAdded({
+    model: MODEL,
+    tag: input.tag,
+    outcome: input.outcome,
+    at: now({ precision: 'milli.x10^-3' }),
   });
 
 describe('sdkOpenRouterEndpoints.cacheRecords', () => {
@@ -124,41 +136,36 @@ describe('sdkOpenRouterEndpoints.cacheRecords', () => {
     });
   });
 
-  given('[case2] the read counts', () => {
+  given('[case2] the evidence record', () => {
     when('[t0] a miss, a read, and a miss are added', () => {
       const scene = useThen('they round-trip', async () => {
-        const none = await getCountsFromDisk({ tag: 'host-a' });
-        const afterMiss =
-          await sdkOpenRouterEndpoints.setOneCacheReadCountAdded({
-            model: MODEL,
-            tag: 'host-a',
-            outcome: 'miss',
-          });
-        const afterRead =
-          await sdkOpenRouterEndpoints.setOneCacheReadCountAdded({
-            model: MODEL,
-            tag: 'host-a',
-            outcome: 'read',
-          });
-        const afterSecondMiss =
-          await sdkOpenRouterEndpoints.setOneCacheReadCountAdded({
-            model: MODEL,
-            tag: 'host-a',
-            outcome: 'miss',
-          });
-        const final = await getCountsFromDisk({ tag: 'host-a' });
+        const none = await getEvidenceFromDisk({ tag: 'host-a' });
+        const afterMiss = await addEvidence({ tag: 'host-a', outcome: 'miss' });
+        const afterRead = await addEvidence({ tag: 'host-a', outcome: 'read' });
+        const afterSecondMiss = await addEvidence({
+          tag: 'host-a',
+          outcome: 'miss',
+        });
+        const final = await getEvidenceFromDisk({ tag: 'host-a' });
         return { none, afterMiss, afterRead, afterSecondMiss, final };
       });
 
-      then('each add lands, and the disk holds the last', () => {
-        expect(scene).toEqual({
-          none: { misses: 0, reads: 0 },
-          afterMiss: { misses: 1, reads: 0 },
-          afterRead: { misses: 1, reads: 1 },
-          afterSecondMiss: { misses: 2, reads: 1 },
-          final: { misses: 2, reads: 1 },
-        });
-      });
+      then(
+        'each add lands, and a read beside two misses leaves no flag',
+        () => {
+          expect(scene.none).toMatchObject({ misses: 0, reads: 0 });
+          expect([
+            scene.afterMiss.flagged,
+            scene.afterRead.flagged,
+            scene.afterSecondMiss.flagged,
+          ]).toEqual([false, false, false]);
+          expect(scene.final).toMatchObject({
+            misses: 2,
+            reads: 1,
+            flaggedUntil: null,
+          });
+        },
+      );
     });
 
     // .why = a fan's warm misses land at once; a plain read, add, write would
@@ -166,27 +173,45 @@ describe('sdkOpenRouterEndpoints.cacheRecords', () => {
     //        twelve is wider than the vision's measured fans (8, 9 lanes)
     when('[t1] twelve misses are added at once', () => {
       const scene = useThen('every add lands', async () => {
-        const counts = await Promise.all(
+        await Promise.all(
           Array.from({ length: 12 }, () =>
-            sdkOpenRouterEndpoints.setOneCacheReadCountAdded({
-              model: MODEL,
-              tag: 'host-race',
-              outcome: 'miss',
-            }),
+            addEvidence({ tag: 'host-race', outcome: 'miss' }),
           ),
         );
-        const final = await getCountsFromDisk({ tag: 'host-race' });
+        return { final: await getEvidenceFromDisk({ tag: 'host-race' }) };
+      });
+
+      then('none was lost, and the host is flagged', () => {
+        expect(scene.final.misses).toEqual(12);
+        expect(scene.final.flaggedUntil).not.toEqual(null);
+      });
+    });
+
+    // .why = the race a separate flag write left open: a read that lands among
+    //        two misses at once, across the real store, must leave no flag
+    when('[t2] two misses and a read are added at once', () => {
+      const scene = useThen('every add lands', async () => {
+        await Promise.all([
+          addEvidence({ tag: 'host-interleave', outcome: 'miss' }),
+          addEvidence({ tag: 'host-interleave', outcome: 'read' }),
+          addEvidence({ tag: 'host-interleave', outcome: 'miss' }),
+        ]);
         return {
-          misses: counts.map((c) => c.misses).sort((a, b) => a - b),
-          final,
+          final: await getEvidenceFromDisk({ tag: 'host-interleave' }),
+          flagged: await sdkOpenRouterEndpoints.getAllCacheFlaggedTags({
+            model: MODEL,
+            tags: ['host-interleave'],
+          }),
         };
       });
 
-      then('each add saw its own count, and none was lost', () => {
-        expect(scene.misses).toEqual(
-          Array.from({ length: 12 }, (_, at) => at + 1),
-        );
-        expect(scene.final).toEqual({ misses: 12, reads: 0 });
+      then('the counts hold all three, and the host is not flagged', () => {
+        expect(scene.final).toMatchObject({
+          misses: 2,
+          reads: 1,
+          flaggedUntil: null,
+        });
+        expect(scene.flagged).toEqual([]);
       });
     });
   });
@@ -202,7 +227,7 @@ describe('sdkOpenRouterEndpoints.cacheRecords', () => {
       when(`[t0] each record is ${thisRaw.description}`, () => {
         const tag = `host-corrupt-${RAWS.indexOf(thisRaw)}`;
         const scene = useThen('each is read', async () => {
-          for (const read of ['cache-reads', 'cache-flagged', 'served'])
+          for (const read of ['cache-evidence', 'served'])
             await cacheOpenRouterOnDisk.set(
               asRecordKey({ read, tag }),
               thisRaw.raw,
@@ -220,22 +245,18 @@ describe('sdkOpenRouterEndpoints.cacheRecords', () => {
               model: MODEL,
               tags: [tag],
             }),
-            added: await sdkOpenRouterEndpoints.setOneCacheReadCountAdded({
-              model: MODEL,
-              tag,
-              outcome: 'miss',
-            }),
+            added: await addEvidence({ tag, outcome: 'miss' }),
+            evidence: await getEvidenceFromDisk({ tag }),
           };
         });
 
         then(
           'it reads as never served, unflagged, and the next miss counts as the first',
           () => {
-            expect(scene).toEqual({
-              servedAt: null,
-              flagged: [],
-              added: { misses: 1, reads: 0 },
-            });
+            expect(scene.servedAt).toEqual(null);
+            expect(scene.flagged).toEqual([]);
+            expect(scene.added).toEqual({ flagged: false });
+            expect(scene.evidence).toMatchObject({ misses: 1, reads: 0 });
           },
         );
       }),
@@ -243,45 +264,29 @@ describe('sdkOpenRouterEndpoints.cacheRecords', () => {
   });
 
   given('[case4] the flag', () => {
-    when('[t0] one host is flagged', () => {
+    when('[t0] two warm misses land on one host, then a read', () => {
       const scene = useThen('it is recorded', async () => {
-        await sdkOpenRouterEndpoints.setCacheFlaggedTag({
-          model: MODEL,
-          tag: 'host-a',
-        });
-        return {
-          flagged: await sdkOpenRouterEndpoints.getAllCacheFlaggedTags({
+        await addEvidence({ tag: 'host-flag', outcome: 'miss' });
+        await addEvidence({ tag: 'host-flag', outcome: 'miss' });
+        const flaggedAfterMisses =
+          await sdkOpenRouterEndpoints.getAllCacheFlaggedTags({
             model: MODEL,
-            tags: ['host-a', 'host-b'],
-          }),
-        };
+            tags: ['host-flag', 'host-other'],
+          });
+        await addEvidence({ tag: 'host-flag', outcome: 'read' });
+        const flaggedAfterRead =
+          await sdkOpenRouterEndpoints.getAllCacheFlaggedTags({
+            model: MODEL,
+            tags: ['host-flag'],
+          });
+        return { flaggedAfterMisses, flaggedAfterRead };
       });
 
       then('only that host reads as flagged', () => {
-        expect(scene.flagged).toEqual(['host-a']);
+        expect(scene.flaggedAfterMisses).toEqual(['host-flag']);
       });
-    });
-
-    when('[t1] the flag is dropped', () => {
-      const scene = useThen('it is cleared', async () => {
-        await sdkOpenRouterEndpoints.setCacheFlaggedTag({
-          model: MODEL,
-          tag: 'host-c',
-        });
-        await sdkOpenRouterEndpoints.delCacheFlaggedTag({
-          model: MODEL,
-          tag: 'host-c',
-        });
-        return {
-          flagged: await sdkOpenRouterEndpoints.getAllCacheFlaggedTags({
-            model: MODEL,
-            tags: ['host-c'],
-          }),
-        };
-      });
-
-      then('the host reads as unflagged', () => {
-        expect(scene.flagged).toEqual([]);
+      then('the read clears it, read back from disk', () => {
+        expect(scene.flaggedAfterRead).toEqual([]);
       });
     });
   });

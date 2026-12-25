@@ -1,4 +1,4 @@
-import type { IsoTimeStamp } from 'iso-time';
+import { type IsoTimeStamp, now } from 'iso-time';
 import {
   withExtendableCacheAsync,
   withSimpleCacheAsync,
@@ -7,17 +7,20 @@ import { z } from 'zod';
 
 import type { OpenRouterCatalogModel } from '../../domain.objects/OpenRouterCatalogModel';
 import type { OpenRouterEndpoint } from '../../domain.objects/OpenRouterEndpoint';
-import { asCacheReadCounts } from './asCacheReadCounts';
-import { asCacheReadCountsAdded } from './asCacheReadCountsAdded';
+import { asCacheEvidence } from './asCacheEvidence';
+import { asCacheEvidenceAdded } from './asCacheEvidenceAdded';
 import { asOpenRouterCacheKey } from './asOpenRouterCacheKey';
 import { asOpenRouterCatalogModels } from './asOpenRouterCatalogModels';
 import { asOpenRouterEndpointCacheKey } from './asOpenRouterEndpointCacheKey';
 import { asOpenRouterEndpoints } from './asOpenRouterEndpoints';
 import { asServedFamilies } from './asServedFamilies';
 import { asServedFamiliesAdded } from './asServedFamiliesAdded';
+import { CACHE_FLAG_DURATION } from './CACHE_FLAG_DURATION';
+import { CACHE_WARM_WINDOW } from './CACHE_WARM_WINDOW';
 import { cacheOpenRouterOnDisk } from './cacheOpenRouterOnDisk';
 import { getAllZdrTagsByModel } from './getAllZdrTagsByModel';
 import { getOneOpenRouterJson } from './getOneOpenRouterJson';
+import { isCacheEvidenceFlaggedAt } from './isCacheEvidenceFlaggedAt';
 import { setCacheRecordReduced } from './setCacheRecordReduced';
 
 /**
@@ -32,17 +35,15 @@ const JSON_IGNORED_READ = 'json-ignored';
  *
  * .note = these are this machine's observations, not openrouter state: many
  *         processes write them, so each read goes to the source, never a memory copy
- * .note = served: per host, each family's head and when this machine last served it, 5 min
- * .note = cache-reads: a host's warm misses and its reads, 5 min from the last
- * .note = cache-flagged: a host that read no cache on 2 warm asks, 7 days (F4)
+ * .note = served: per host, each family's head and its first live serve, 5 min
+ * .note = cache-evidence: per host, its warm misses and reads (5 min from the
+ *         last) and its flag's end (7 days, F4), in ONE record, so the flag and
+ *         the counts it follows commit in one write
  * .note = one record per (model, host), never one per family: the file count is
  *         bounded by hosts, not by prompts
  */
 const SERVED_READ = 'served';
-const CACHE_READS_READ = 'cache-reads';
-const CACHE_FLAGGED_READ = 'cache-flagged';
-const SCHEMA_CACHE_FLAGGED = z.object({ cacheFlagged: z.literal(true) });
-const CACHE_RECORD_WINDOW = { minutes: 5 };
+const CACHE_EVIDENCE_READ = 'cache-evidence';
 
 /**
  * .what = how many times a record write may lose a race before it fails loud
@@ -52,15 +53,6 @@ const CACHE_RECORD_WINDOW = { minutes: 5 };
  *        is stuck, not contended
  */
 const CACHE_RECORD_TRIES_MAX = 64;
-
-/**
- * .what = does a flag entry hold the shape its writer writes
- * .why = a valid entry of a wrong shape must read as absent — never as
- *        flagged — so a corrupt record moves no ask
- */
-const isFlagRecordOfShape = (input: { cached: string | undefined }): boolean =>
-  input.cached !== undefined &&
-  SCHEMA_CACHE_FLAGGED.safeParse(JSON.parse(input.cached)).success;
 
 /**
  * .what = the cache read name, and the shape, of a tier's pick
@@ -269,9 +261,9 @@ export const sdkOpenRouterEndpoints = {
             prior,
             family: input.family,
             at: input.at,
-            window: CACHE_RECORD_WINDOW,
+            window: CACHE_WARM_WINDOW,
           }),
-        expiration: CACHE_RECORD_WINDOW,
+        expiration: CACHE_WARM_WINDOW,
         triesMax: CACHE_RECORD_TRIES_MAX,
       },
       { cache: cacheOpenRouterOnDisk },
@@ -279,99 +271,81 @@ export const sdkOpenRouterEndpoints = {
   },
 
   /**
-   * .what = adds one warm miss, or one read, to this host's counts, and returns the new counts
-   * .why = the flag reads both: two warm misses and no read in the window flag
-   *        the host. each concurrent reply lands (`setCacheRecordReduced`, a
-   *        compare-and-set)
+   * .what = adds one warm miss, or one read, to this host's evidence, and returns whether the host is now flagged
+   * .why = one compare-and-set write commits the counts and the flag together,
+   *        so no interleave of replies, in one process or many, can leave a
+   *        flag the counts do not hold (`asCacheEvidenceAdded`)
    *
    * .note = not idempotent by design: each call is one observed reply. the
    *         observer calls it once per reply
    */
-  setOneCacheReadCountAdded: async (input: {
+  setOneCacheEvidenceAdded: async (input: {
     model: string;
     tag: string;
     outcome: 'miss' | 'read';
-  }): Promise<{ misses: number; reads: number }> =>
-    asCacheReadCounts({
-      cached: await setCacheRecordReduced(
-        {
-          key: asOpenRouterEndpointCacheKey({
-            read: CACHE_READS_READ,
-            model: input.model,
-            tag: input.tag,
+    at: IsoTimeStamp;
+  }): Promise<{ flagged: boolean }> => {
+    const written = await setCacheRecordReduced(
+      {
+        key: asOpenRouterEndpointCacheKey({
+          read: CACHE_EVIDENCE_READ,
+          model: input.model,
+          tag: input.tag,
+        }),
+        reduce: (prior) =>
+          asCacheEvidenceAdded({
+            prior,
+            outcome: input.outcome,
+            at: input.at,
+            window: CACHE_WARM_WINDOW,
+            flagFor: CACHE_FLAG_DURATION,
           }),
-          reduce: (prior) =>
-            asCacheReadCountsAdded({ prior, outcome: input.outcome }),
-          expiration: CACHE_RECORD_WINDOW,
-          triesMax: CACHE_RECORD_TRIES_MAX,
-        },
-        { cache: cacheOpenRouterOnDisk },
-      ),
-    }),
+        expiration: CACHE_FLAG_DURATION, // .note = the record outlives its counts; the reduce owns each window
+        triesMax: CACHE_RECORD_TRIES_MAX,
+      },
+      { cache: cacheOpenRouterOnDisk },
+    );
+    return {
+      flagged: isCacheEvidenceFlaggedAt({
+        evidence: asCacheEvidence({ cached: written }),
+        at: input.at,
+      }),
+    };
+  },
 
   /**
    * .what = the tags, of those given, this machine flagged for no cache read on this model
-   * .why = a flagged host fails `cache` for 7 days, so no `cache` ask pays to
-   *        learn it twice; the flag moves no other ask
+   * .why = a flagged host fails `cache` until its flag ends or it reads, so no
+   *        `cache` ask pays to learn it twice; the flag moves no other ask
    *
-   * .note = one key per (model, tag); an absent, expired, or wrong-shape entry reads as unflagged
+   * .note = one record per (model, tag); an absent, expired, or wrong-shape
+   *         record reads as unflagged
    */
   getAllCacheFlaggedTags: async (input: {
     model: string;
     tags: string[];
   }): Promise<string[]> => {
+    const at = now({ precision: 'milli.x10^-3' });
     const marks = await Promise.all(
       input.tags.map(async (tag) => ({
         tag,
-        flagged: isFlagRecordOfShape({
-          cached: await cacheOpenRouterOnDisk.get(
-            asOpenRouterEndpointCacheKey({
-              read: CACHE_FLAGGED_READ,
-              model: input.model,
-              tag,
-            }),
-            { consistency: 'source-first' },
-          ),
+        flagged: isCacheEvidenceFlaggedAt({
+          evidence: asCacheEvidence({
+            cached: await cacheOpenRouterOnDisk.get(
+              asOpenRouterEndpointCacheKey({
+                read: CACHE_EVIDENCE_READ,
+                model: input.model,
+                tag,
+              }),
+              { consistency: 'source-first' },
+            ),
+          }),
+          at,
         }),
       })),
     );
     return marks.filter((mark) => mark.flagged).map((mark) => mark.tag);
   },
-
-  /**
-   * .what = records that a host read no cache on 2 warm asks on this model, for 7 days
-   * .why = the record lives in the machine's shared disk cache, so every
-   *        process and every repo on this machine reads the same flag
-   *
-   * .note = idempotent: a second record of the same pair restarts its 7 days
-   */
-  setCacheFlaggedTag: (input: { model: string; tag: string }): Promise<void> =>
-    cacheOpenRouterOnDisk.set(
-      asOpenRouterEndpointCacheKey({
-        read: CACHE_FLAGGED_READ,
-        model: input.model,
-        tag: input.tag,
-      }),
-      JSON.stringify({ cacheFlagged: true }),
-      { expiration: { days: 7 } },
-    ),
-
-  /**
-   * .what = drops a host's flag on this model
-   * .why = a read is proof the host caches, whenever it lands: the flag follows
-   *        the latest evidence, never the order the replies landed in
-   *
-   * .note = idempotent: a host with no flag is a no-op
-   */
-  delCacheFlaggedTag: (input: { model: string; tag: string }): Promise<void> =>
-    cacheOpenRouterOnDisk.set(
-      asOpenRouterEndpointCacheKey({
-        read: CACHE_FLAGGED_READ,
-        model: input.model,
-        tag: input.tag,
-      }),
-      undefined,
-    ),
 
   /**
    * .what = the model this machine picked for a tier, if picked within 7 days
@@ -425,9 +399,5 @@ export type SdkOpenRouterEndpoints = typeof sdkOpenRouterEndpoints;
  */
 export type SdkCacheRecords = Pick<
   SdkOpenRouterEndpoints,
-  | 'getOneServedAt'
-  | 'setOneServedAt'
-  | 'setOneCacheReadCountAdded'
-  | 'setCacheFlaggedTag'
-  | 'delCacheFlaggedTag'
+  'getOneServedAt' | 'setOneServedAt' | 'setOneCacheEvidenceAdded'
 >;

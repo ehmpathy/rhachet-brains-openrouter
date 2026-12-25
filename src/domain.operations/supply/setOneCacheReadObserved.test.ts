@@ -4,6 +4,11 @@ import type OpenAI from 'openai';
 import { getError, given, then, useThen, when } from 'test-fns';
 
 import { CacheRecordsContendedError } from '../../domain.objects/CacheRecordsContendedError';
+import { asCacheEvidence } from './asCacheEvidence';
+import { asCacheEvidenceAdded } from './asCacheEvidenceAdded';
+import { CACHE_FLAG_DURATION } from './CACHE_FLAG_DURATION';
+import { CACHE_WARM_WINDOW } from './CACHE_WARM_WINDOW';
+import { isCacheEvidenceFlaggedAt } from './isCacheEvidenceFlaggedAt';
 import { setOneCacheReadObserved } from './setOneCacheReadObserved';
 
 const MODEL = 'deepseek/deepseek-v4.1-flash';
@@ -36,7 +41,7 @@ const genResponse = (input: {
 
 /**
  * .what = a fake disk for the served, count, and flag records
- * .why = the observer's only contract with the disk is these five calls; no fs.
+ * .why = the observer's only contract with the disk is these three calls; no fs.
  *        the real disk's reads — the corrupt entry, the concurrent add, the
  *        bounded served record — are proven in `sdkOpenRouterEndpoints.cacheRecords.integration`
  *
@@ -44,7 +49,9 @@ const genResponse = (input: {
  * .note = `served: 'held'` keeps `servedAt` as given, whatever the observer
  *         writes — a head served once, before every ask. `served: 'real'`
  *         stores what the observer writes, as the disk does
- * .note = `fault` makes every count write throw it, as a failed disk would
+ * .note = `fault` makes every evidence write throw it, as a failed disk would
+ * .note = the evidence write runs the shipped reduce (`asCacheEvidenceAdded`), so
+ *         the order cases below grade the real flag logic
  */
 const genSdkFake = (input: {
   servedAt: IsoTimeStamp | null;
@@ -53,6 +60,7 @@ const genSdkFake = (input: {
 }) => {
   const state = {
     servedAt: input.servedAt,
+    record: undefined as string | undefined,
     counts: { misses: 0, reads: 0 },
     flagged: new Set<string>(),
   };
@@ -62,19 +70,26 @@ const genSdkFake = (input: {
     setOneServedAt: async (q: { at: IsoTimeStamp }) => {
       if (input.served === 'real') state.servedAt = q.at;
     },
-    setOneCacheReadCountAdded: async (q: { outcome: 'miss' | 'read' }) => {
+    setOneCacheEvidenceAdded: async (q: {
+      tag: string;
+      outcome: 'miss' | 'read';
+      at: IsoTimeStamp;
+    }) => {
       if (input.fault) throw input.fault;
-      state.counts = {
-        misses: state.counts.misses + (q.outcome === 'miss' ? 1 : 0),
-        reads: state.counts.reads + (q.outcome === 'read' ? 1 : 0),
-      };
-      return state.counts;
-    },
-    setCacheFlaggedTag: async (q: { tag: string }) => {
-      state.flagged.add(q.tag);
-    },
-    delCacheFlaggedTag: async (q: { tag: string }) => {
-      state.flagged.delete(q.tag);
+      // .note = the real reduce, over an in-memory record: the flag logic under test is the shipped one
+      state.record = asCacheEvidenceAdded({
+        prior: state.record,
+        outcome: q.outcome,
+        at: q.at,
+        window: CACHE_WARM_WINDOW,
+        flagFor: CACHE_FLAG_DURATION,
+      });
+      const evidence = asCacheEvidence({ cached: state.record });
+      state.counts = { misses: evidence.misses, reads: evidence.reads };
+      const isFlagged = isCacheEvidenceFlaggedAt({ evidence, at: q.at });
+      if (isFlagged) state.flagged.add(q.tag);
+      if (!isFlagged) state.flagged.delete(q.tag);
+      return { flagged: isFlagged };
     },
   };
 };
