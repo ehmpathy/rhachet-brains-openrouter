@@ -137,7 +137,7 @@ each endpoint, cheapest input rate first, its reported figures, and the promise 
 
 fastest first token seen: crawl, p50 0.8s (reported)
 
-fix: lower the bound where the count reaches 0, or drop it
+fix: speed=min71tps admits relace, the best host seen (reported p50 71tps); or drop the word
 
 {
   "model": "deepseek/deepseek-v4.1-flash",
@@ -178,7 +178,7 @@ each endpoint, fastest first, its reported figures, and the promise it fails:
 
 fastest first token seen: relace, p50 0.8s (reported)
 
-fix: lower the bound where the count reaches 0, or drop it
+fix: speed=min71tps admits relace, the best host seen (reported p50 71tps); or drop the word
 
 {
   "model": "deepseek/deepseek-v4.1-flash",
@@ -353,6 +353,46 @@ fix: openrouter reports no latency.p99 figure for any host of this model; the wo
       "p75": null,
       "p90": null,
       "p99": 1
+    },
+    "uptimeMinPct": null,
+    "region": null,
+    "precision": null,
+    "privacy": null,
+    "priceMaxUsdPerMillion": null,
+    "sort": null
+  }
+}"
+`;
+
+exports[`getAllQualifiedEndpoints given: [case3] a speed.p90 word reads observed calls once there are enough when: [t9] every host fails speed.p90, one on observed calls, one on the reported p50 then: the refusal names each figure and the pasteable bound, and matches snapshot 1`] = `
+"✋ ConstraintError: no endpoint of deepseek/deepseek-v4.1-flash keeps every promise. no call was sent.
+
+    2 ← all endpoints
+    0 ← speed.p90>=50tps (observed, else reported p50 under 10 calls)
+
+each endpoint, cheapest input rate first, its reported figures, and the promise it fails:
+  $0.01/M    host                         p50 80tps · ttft p90 2.0s p99 5.0s · up5m 99.5%  ✗ speed.p90>=50tps (observed 33tps over 10 calls)
+  $0.2/M     backup                       p50 42.6tps · ttft p90 2.0s p99 5.0s · up5m 99.5% ✗ speed.p90>=50tps (reported p50 42.6tps, 0 calls)
+
+fastest first token seen: host, p50 0.8s (reported)
+
+fix: speed.p90=min42tps admits backup, the best host seen (reported p50 42.6tps, 0 calls); or drop the word
+
+{
+  "model": "deepseek/deepseek-v4.1-flash",
+  "filters": {
+    "floor": true,
+    "speedMinTps": null,
+    "speedTailMinTps": {
+      "p75": null,
+      "p90": 50,
+      "p99": null
+    },
+    "latencyMaxSec": {
+      "p50": null,
+      "p75": null,
+      "p90": null,
+      "p99": null
     },
     "uptimeMinPct": null,
     "region": null,

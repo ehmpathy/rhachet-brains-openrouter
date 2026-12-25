@@ -7,9 +7,9 @@ import { isHostFaultCancel } from '../../domain.objects/HostFault';
 import { HostFaultError } from '../../domain.objects/HostFaultError';
 import type { ObservedCall } from '../../domain.objects/ObservedCall';
 import type { OpenRouterEndpoint } from '../../domain.objects/OpenRouterEndpoint';
+import { asAttemptLine } from './asAttemptLine';
 import { asHostCallMark } from './asHostCallMark';
 import { asHostFault } from './asHostFault';
-import { asObservedPhrase } from './asObservedPhrase';
 import { asRetryAfter } from './asRetryAfter';
 import { asSpeedFloorTps } from './asSpeedFloorTps';
 import type { asStreamClocks } from './asStreamClocks';
@@ -77,18 +77,6 @@ const getOneHopVerdict = async (input: {
       observed: error instanceof HostFaultError ? error.observed : null,
     }),
   );
-
-/**
- * .what = one hop's line, as a link-check refusal shows it
- * .why = each cancelled hop names its outcome and what was observed
- */
-const asAttemptLine = (input: { attempt: FloorAttempt }): string => {
-  const { attempt } = input;
-  const figures = attempt.observed
-    ? ` · ${asObservedPhrase({ observed: attempt.observed })}`
-    : '';
-  return `  ${attempt.outcome.padEnd(9)} ${attempt.tag}${figures}`;
-};
 
 /**
  * .what = the error for a cancel the link check blamed on another layer than the host

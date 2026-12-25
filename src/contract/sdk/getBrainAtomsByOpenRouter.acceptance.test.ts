@@ -306,6 +306,17 @@ const asStableZeroQualified = (input: { message: string }): string => {
     if (/^\s+\d+ ← /.test(line))
       return line.replace(/^\s+\d+ ← /, '    (live count) ← ');
     if (/^ {2}\$/.test(line)) return '  (a live endpoint row)';
+    // .note = the fastest host and the bound that admits it are live figures; the shape stays
+    if (line.startsWith('fastest first token seen: '))
+      return line.replace(
+        /^fastest first token seen: \S+, (p\d+) [\d.]+s/,
+        'fastest first token seen: (live host), $1 (live)s',
+      );
+    if (/^fix: \S+=(max|min)[\d.]+\w+ admits /.test(line))
+      return line.replace(
+        /=(max|min)[\d.]+(\w+) admits \S+, the best host seen \(.*\);/,
+        '=$1(live)$2 admits (live host), the best host seen (live figure);',
+      );
     return line;
   });
   return masked

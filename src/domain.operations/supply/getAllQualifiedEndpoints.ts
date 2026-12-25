@@ -3,12 +3,14 @@ import { toMilliseconds } from 'iso-time';
 import type { OpenRouterEndpoint } from '../../domain.objects/OpenRouterEndpoint';
 import type { SupplySort } from '../../domain.objects/SupplySort';
 import { asBadCallShare } from './asBadCallShare';
+import { asBoundFix } from './asBoundFix';
 import {
   SUPPLY_PERCENTILES,
   type SupplyFilters,
   type SupplySpeedTailPercentile,
 } from './asSupplyFilters';
 import type { HostFigureRead } from './daoHostFigures';
+import { getOneBestHostFigure } from './getOneBestHostFigure';
 import { getOneHostSlide } from './getOneHostSlide';
 import type { getOneHostView } from './getOneHostView';
 import { getOneNoQualifiedEndpointError } from './getOneNoQualifiedEndpointError';
@@ -115,12 +117,6 @@ type PromiseCheck = {
 // the fix where no host survives a filter word of the slug
 const FIX_FILTER = 'fix: drop or loosen the promise where the count reaches 0';
 
-// the fix where no host survives a bound on a figure: loosen it in the direction it bounds
-const FIX_BOUND_LATENCY =
-  'fix: raise the latency bound where the count reaches 0, or drop it';
-const FIX_BOUND_FLOOR =
-  'fix: lower the bound where the count reaches 0, or drop it';
-
 /**
  * .what = the fix where a latency bound empties the set
  * .why = when no host that reached the step reports a latency figure at this
@@ -136,7 +132,24 @@ const asLatencyFix = (input: {
   );
   if (isUnreported)
     return `fix: openrouter reports no latency.${input.percentile} figure for any host of this model; the word cannot be checked. drop the latency word, or retry later`;
-  return FIX_BOUND_LATENCY;
+  return asBoundFix({
+    word: `latency.${input.percentile}`,
+    direction: 'max',
+    unit: 's',
+    best: getOneBestHostFigure({
+      reached: input.reached,
+      best: 'min',
+      read: (e) => {
+        const latency = e.latency[input.percentile];
+        if (latency === null) return null;
+        const sec = toMilliseconds(latency) / 1000;
+        return {
+          value: sec,
+          figure: `reported ${input.percentile} ${sec.toFixed(1)}s`,
+        };
+      },
+    }),
+  });
 };
 
 /**
@@ -264,7 +277,23 @@ const getAllPromiseChecks = (input: {
             e.throughputTps !== null &&
             e.throughputTps >= (filters.speedMinTps ?? 0),
           failedAs: null,
-          fix: () => FIX_BOUND_FLOOR,
+          fix: ({ reached }: { reached: OpenRouterEndpoint[] }) =>
+            asBoundFix({
+              word: 'speed',
+              direction: 'min',
+              unit: 'tps',
+              best: getOneBestHostFigure({
+                reached,
+                best: 'max',
+                read: (e) =>
+                  e.throughputTps === null
+                    ? null
+                    : {
+                        value: e.throughputTps,
+                        figure: `reported p50 ${e.throughputTps}tps`,
+                      },
+              }),
+            }),
         }
       : null,
     ...(['p75', 'p90', 'p99'] as const).map((percentile) => {
@@ -280,7 +309,22 @@ const getAllPromiseChecks = (input: {
         },
         failedAs: (e: OpenRouterEndpoint) =>
           `speed.${percentile}>=${minTps}tps (${asRead(e).phrase})`,
-        fix: () => FIX_BOUND_FLOOR,
+        fix: ({ reached }: { reached: OpenRouterEndpoint[] }) =>
+          asBoundFix({
+            word: `speed.${percentile}`,
+            direction: 'min',
+            unit: 'tps',
+            best: getOneBestHostFigure({
+              reached,
+              best: 'max',
+              read: (e) => {
+                const read = asRead(e);
+                return read.tps === null
+                  ? null
+                  : { value: read.tps, figure: read.phrase };
+              },
+            }),
+          }),
       };
     }),
     ...SUPPLY_PERCENTILES.map((percentile) => {
@@ -306,7 +350,26 @@ const getAllPromiseChecks = (input: {
             e.uptimePct.last5m >= (filters.uptimeMinPct ?? 0) &&
             e.uptimePct.last30m >= (filters.uptimeMinPct ?? 0),
           failedAs: null,
-          fix: () => FIX_BOUND_FLOOR,
+          fix: ({ reached }: { reached: OpenRouterEndpoint[] }) =>
+            asBoundFix({
+              word: 'uptime',
+              direction: 'min',
+              unit: 'pct',
+              best: getOneBestHostFigure({
+                reached,
+                best: 'max',
+                read: (e) =>
+                  e.uptimePct.last5m === null || e.uptimePct.last30m === null
+                    ? null
+                    : {
+                        value: Math.min(
+                          e.uptimePct.last5m,
+                          e.uptimePct.last30m,
+                        ),
+                        figure: `reported 5m · 30m low ${Math.min(e.uptimePct.last5m, e.uptimePct.last30m)}%`,
+                      },
+              }),
+            }),
         }
       : null,
     filters.precision !== null

@@ -65,23 +65,23 @@
       │   │   ├─ 1 nitpick 🟠
       │   │   ├─ given: .behavior/v2026_10_05.feat-latency-filter/.reviews/peer/5.1.execution.from_vision._.review.i003.66d9511388169b558b.r009._.given.by_peer.ergo-friction-hazards.md
       │   │   └─ taken: .behavior/v2026_10_05.feat-latency-filter/.reviews/peer/5.1.execution.from_vision._.review.i003.66d9511388169b558b.r009._.taken.by_self.ergo-friction-hazards.md
-      │   ├─ r10: enroll-impl-behavior-intent (l3, 1/3)
-      │   │   ├─ rejected 143.6s
+      │   ├─ r10: enroll-impl-behavior-intent (l3, 2/3)
+      │   │   ├─ rejected 240.3s
       │   │   ├─ 1 blocker 🔴
-      │   │   ├─ 0 nitpicks ✓
+      │   │   ├─ 1 nitpick 🟠
       │   │   ├─ tallied by reviewer@openrouter/deepseek/flash
-      │   │   ├─ given: .behavior/v2026_10_05.feat-latency-filter/.reviews/peer/5.1.execution.from_vision._.review.i005.90ff08353d54dd39fa.r010._.given.by_peer.enroll-impl-behavior-intent.md
-      │   │   └─ taken: .behavior/v2026_10_05.feat-latency-filter/.reviews/peer/5.1.execution.from_vision._.review.i005.90ff08353d54dd39fa.r010._.taken.by_self.enroll-impl-behavior-intent.md
-      │   └─ r11: enroll-impl-arch-defects (l3, 2/3)
-      │       ├─ rejected 173.4s
+      │   │   ├─ given: .behavior/v2026_10_05.feat-latency-filter/.reviews/peer/5.1.execution.from_vision._.review.i006.da06a652f73c8400cf.r010._.given.by_peer.enroll-impl-behavior-intent.md
+      │   │   └─ taken: .behavior/v2026_10_05.feat-latency-filter/.reviews/peer/5.1.execution.from_vision._.review.i006.da06a652f73c8400cf.r010._.taken.by_self.enroll-impl-behavior-intent.md
+      │   └─ r11: enroll-impl-arch-defects (l3, 3/3)
+      │       ├─ rejected 149.1s
       │       ├─ 1 blocker 🔴
       │       ├─ 0 nitpicks ✓
       │       ├─ tallied by reviewer@openrouter/deepseek/flash
-      │       ├─ given: .behavior/v2026_10_05.feat-latency-filter/.reviews/peer/5.1.execution.from_vision._.review.i005.90ff08353d54dd39fa.r011._.given.by_peer.enroll-impl-arch-defects.md
-      │       └─ taken: .behavior/v2026_10_05.feat-latency-filter/.reviews/peer/5.1.execution.from_vision._.review.i005.90ff08353d54dd39fa.r011._.taken.by_self.enroll-impl-arch-defects.md
+      │       ├─ given: .behavior/v2026_10_05.feat-latency-filter/.reviews/peer/5.1.execution.from_vision._.review.i006.da06a652f73c8400cf.r011._.given.by_peer.enroll-impl-arch-defects.md
+      │       └─ taken: .behavior/v2026_10_05.feat-latency-filter/.reviews/peer/5.1.execution.from_vision._.review.i006.da06a652f73c8400cf.r011._.taken.by_self.enroll-impl-arch-defects.md
       └─ judges
           └─ j1: $rhachet run --repo bhrain --skill route.stone.judge --mechanism reviewed? --stone $stone --route $route --allow-blockers 0 --allow-nitpicks 7
-              ├─ finished 1.1s ✗
+              ├─ finished 0.9s ✗
               └─ reason: blockers exceed threshold (2 > 0)
                  └─ after 1 blocker shed (0 disputed + 1 conceded better)
 
@@ -110,7 +110,7 @@
    │  │     └─ ✋ blocked by constraints
    │  │
    │  │  conceded better: 1 blocker, 0 nitpicks excluded from the tally
-   │  │  residual: 2/0 blockers, 5/7 nitpicks
+   │  │  residual: 2/0 blockers, 6/7 nitpicks
    │  │
    │  └─
    └─ passage blocked

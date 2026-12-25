@@ -474,7 +474,7 @@ describe('getAllQualifiedEndpoints', () => {
     );
     expect(error.message).toContain('0 ← speed>=50tps (reported)');
     expect(error.message).toContain(
-      'lower the bound where the count reaches 0',
+      'fix: speed=min12tps admits crawl, the best host seen (reported p50 12tps); or drop the word',
     );
     expect(error.message).not.toContain('z.string()');
   });
@@ -805,13 +805,16 @@ describe('getAllQualifiedEndpoints', () => {
       });
     });
     when('[t2] some host reports a p99 over the bound', () => {
-      then('the refusal asks the caller to raise the bound', async () => {
-        const error = await asLatencyRefusal({ endpoints });
-        expect(error.message).toContain(
-          'fix: raise the latency bound where the count reaches 0, or drop it',
-        );
-        expect(error.message).not.toContain('reports no latency');
-      });
+      then(
+        'the refusal names the bound that admits the fastest host',
+        async () => {
+          const error = await asLatencyRefusal({ endpoints });
+          expect(error.message).toContain(
+            'fix: latency.p99=max5s admits fast, the best host seen (reported p99 5.0s); or drop the word',
+          );
+          expect(error.message).not.toContain('reports no latency');
+        },
+      );
     });
   });
 
@@ -909,6 +912,48 @@ describe('getAllQualifiedEndpoints', () => {
           paramsRequired: [],
           tokens: { input: 1000 },
         });
+      // .why = case=3 and case=19: a speed percentile that empties the set names the figure
+      //        each host read and the bound that admits the best, by source
+      when(
+        '[t9] every host fails speed.p90, one on observed calls, one on the reported p50',
+        () => {
+          then(
+            'the refusal names each figure and the pasteable bound, and matches snapshot',
+            async () => {
+              const error = await getError(async () =>
+                getAllQualifiedEndpoints({
+                  tokensThoughtBudget: null,
+                  model: MODEL,
+                  hostViews: {
+                    host: genView({
+                      speedsTps: [31, 33, 35, 36, 38, 40, 41, 44, 45, 47],
+                    }),
+                  },
+                  hostReads: {},
+                  tagsJsonIgnored: [],
+                  endpoints: [
+                    endpointHost,
+                    { ...endpointBackup, throughputTps: 42.6 },
+                  ],
+                  filters,
+                  paramsRequired: [],
+                  tokens: { input: 1000 },
+                }),
+              );
+              expect(error.message).toContain(
+                'speed.p90>=50tps (observed 33tps over 10 calls)',
+              );
+              expect(error.message).toContain(
+                'speed.p90>=50tps (reported p50 42.6tps, 0 calls)',
+              );
+              expect(error.message).toContain(
+                'fix: speed.p90=min42tps admits backup, the best host seen (reported p50 42.6tps, 0 calls); or drop the word',
+              );
+              expect(error.message).toMatchSnapshot();
+            },
+          );
+        },
+      );
       when('[t0] the host has 9 slow observed calls', () => {
         const result = asResult([20, 20, 20, 20, 20, 20, 20, 20, 20]);
         then('the reported p50 stands in, and the host qualifies', () => {

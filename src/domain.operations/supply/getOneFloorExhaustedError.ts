@@ -2,13 +2,10 @@ import { MalfunctionError } from 'helpful-errors';
 import { asDurationInWords, type IsoDuration } from 'iso-time';
 
 import type { FloorAttempt } from '../../domain.objects/FloorAttempt';
-import {
-  type HostFault,
-  isHostFaultCancel,
-} from '../../domain.objects/HostFault';
+import type { HostFault } from '../../domain.objects/HostFault';
+import { asAttemptLine } from './asAttemptLine';
 import { asHostFault } from './asHostFault';
 import { asHostFaultReason } from './asHostFaultReason';
-import { asObservedPhrase } from './asObservedPhrase';
 import { getOneCancelCount } from './getOneCancelCount';
 
 /**
@@ -27,24 +24,6 @@ const PHRASE_BY_FAULT: Record<HostFault, string> = {
   prose: 'answered prose or 0 chars where json was owed',
   empty: 'answered prose or 0 chars where json was owed',
 };
-
-/**
- * .what = the outcome column width: the longest fault name, plus one
- * .why = derived from the Record, so a longer new name never breaks the column
- */
-const OUTCOME_COLUMN = Math.max(
-  ...Object.keys(PHRASE_BY_FAULT).map((fault) => fault.length),
-);
-
-/**
- * .what = what a cancelled hop showed before it ended, as a line suffix
- * .why = a cancel names the figures that ended it (F16); any other fault is named by
- *        its outcome alone
- */
-const asObservedSuffix = (input: { attempt: FloorAttempt }): string =>
-  input.attempt.observed && isHostFaultCancel(input.attempt)
-    ? ` · ${asObservedPhrase({ observed: input.attempt.observed })}`
-    : '';
 
 /**
  * .what = every fault phrase, once each, as one english list
@@ -142,10 +121,7 @@ export const getOneFloorExhaustedError = (input: {
     [
       headline,
       '',
-      ...input.attempts.map(
-        (attempt) =>
-          `  ${attempt.outcome.padEnd(OUTCOME_COLUMN)} ${attempt.tag}${asObservedSuffix({ attempt })}`,
-      ),
+      ...input.attempts.map((attempt) => asAttemptLine({ attempt })),
       '',
       ...(faultReasonLast ? [`last host fault: ${faultReasonLast}`, ''] : []),
       fix,
