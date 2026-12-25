@@ -1,17 +1,21 @@
-# F17 — the `cache` refusal is snapped at the unit grain, not through the built package
+# F17 — the `cache` refusals are proven live; a flagged reply is snapped at the unit grain
 
-- **fork**: (a) snap the `cache` refusal's message where it is deterministic — `getAllQualifiedEndpoints.test`
-  — and leave the acceptance suite to the refusals a live model can reach · (b) add an acceptance
-  case that asks the built package for a `cache` slug the live catalog cannot serve
-- **taken**: (a). (b) needs a live model whose funnel is emptied **at the `cache` step**, and the
-  catalog offers none on demand: every tier model lists a cache read below input on most hosts
-  (2026-12-25), so a `cache` slug on them serves. a model chosen today because it lacks one is a
-  test that turns green, or red at a different step, the day a host adds a cache rate. the
-  extant price refusal (case6) works live because `price.max=0.0001usd/M` empties at its own step
-  on any model; no `cache` value has that property — the word takes no value
-- **rework**: clean — one acceptance case, the day a stable live target exists
-- **confidence**: 85% — the message, the funnel line, and the fix line are pure functions of the
-  endpoint list, so the unit snapshot proves the same text the built package would print
-- **where**: `getAllQualifiedEndpoints.test.ts` "a cache step that empties the set is refused
-  before any call, and names the fix (case=7)" and its snapshot
+- **fork**: (a) prove each `cache` refusal through the built package, on a model picked live for
+  it, and snap a flagged reply at the unit grain · (b) prove a flagged reply live too · (c) snap
+  every `cache` variant at the unit grain alone
+- **taken**: (a).
+  - step 1, no host lists a read below input: acceptance case24 picks, live, a cheap text model
+    none of whose endpoints lists one. the catalog's model-level rate does not predict the
+    endpoints, so each candidate's endpoints are read until one lists none; it cannot go stale
+    the day a host adds a rate, since the walk picks another
+  - step 2, every such host flagged: acceptance case26 picks a model with one or two cache-read
+    hosts, plants a 2-minute flag on each through the internals, asks, and restores each host's
+    prior record
+  - a flagged *reply* needs a live host to read no cache on two warm asks of one family, which no
+    slug can cause on demand; it is snapped where its inputs are fixed,
+    `setOneCacheReadObserved.test` [case2]
+- **rework**: clean — one acceptance case, the day a host can be made to miss on demand
+- **confidence**: 85% — the flagged reply's shape is a pure function of the observer's inputs
+- **where**: acceptance case24 and case26; `getAllQualifiedEndpoints.test.ts` (both steps);
+  `setOneCacheReadObserved.test.ts` [case2], snapped
 - **verdict**: —

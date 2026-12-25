@@ -929,7 +929,7 @@ describe('getOneSuppliedCompletion, a host fault on the admitted set (#21)', () 
         { openai, sdkOpenRouterEndpoints: sdk },
       );
     const first = await ask();
-    await sleep({ milliseconds: 2 }); // .note = warm means served BEFORE the next send; two sends in one ms would tie
+    await sleep({ milliseconds: 2 }); // .note = warm means served before the next send; two sends in one ms would tie
     const second = await ask();
     expect(first.supply.cache).toEqual({
       family: expect.stringMatching(/^fam_[0-9a-f]{32}$/),
@@ -1087,5 +1087,43 @@ describe('getOneSuppliedCompletion, a host fault on the admitted set (#21)', () 
     expect(new Set(fan.map((r) => r.supply.cache.family)).size).toEqual(3);
     expect(fan.map((r) => r.supply.cache.warm)).toEqual([false, false, false]);
     expect(fan.map((r) => r.supply.cache.flagged)).toEqual([null, null, null]);
+  });
+
+  // .why = case=9 [t3]: a set-mode ask (no `floor`) with `cache` admits, in one
+  //        call, only the hosts that list a read below input and are not flagged
+  test('a set-mode cache ask admits only the hosts that keep cache', async () => {
+    const { openai, requests } = genOpenAiFake({ provider: 'Dear' });
+    const sdk = {
+      ...genSdkFake({ tagsCacheFlagged: ['flagged'] }),
+      getAllForModel: async () => [
+        {
+          ...ENDPOINTS[0]!,
+          tag: 'nodiscount',
+          providerName: 'NoDiscount',
+          priceCacheReadUsdPerToken: null,
+        },
+        {
+          ...ENDPOINTS[0]!,
+          tag: 'flagged',
+          providerName: 'Flagged',
+          priceCacheReadUsdPerToken: 0.01 / 1e6,
+        },
+        { ...ENDPOINTS[1]!, priceCacheReadUsdPerToken: 0.09 / 1e6 },
+      ],
+    };
+    await getOneSuppliedCompletion(
+      {
+        apiKey: 'fake',
+        model: REQUEST.model,
+        request: REQUEST,
+        filters: asSupplyFilters({ segment: 'privacy=full&cache' }),
+        paramsRequired: [],
+        expectsJson: false,
+        reasoning: null,
+      },
+      { openai, sdkOpenRouterEndpoints: sdk },
+    );
+    expect(requests).toHaveLength(1);
+    expect(requests[0]?.provider).toMatchObject({ only: ['dear'] });
   });
 });

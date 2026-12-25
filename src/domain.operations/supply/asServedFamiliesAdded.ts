@@ -28,7 +28,7 @@ const asNewestFirstOrder = (input: {
  * .why = the reduce the compare-and-set applies: pure, so a lost race may apply
  *        it again. one bounded record per host replaces one file per family
  *
- * .note = a family keeps its EARLIEST serve within the window. a later serve
+ * .note = a family keeps its earliest serve within the window. a later serve
  *         must not overwrite it: a fan sibling sent after the first serve and
  *         landed after a later one would read a serve newer than its own send,
  *         and be judged cold. once the earliest ages out, `at` takes its place.

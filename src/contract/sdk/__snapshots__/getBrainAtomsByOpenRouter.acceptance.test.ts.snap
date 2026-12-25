@@ -596,7 +596,20 @@ valid words, joined by '&' in any order:
   - cache"
 `;
 
-exports[`getBrainAtomsByOpenRouter.acceptance given: [case24] a cache request, asked live via the built package when: [t0] it is asked then: the supply report a caller audits matches snapshot 1`] = `
+exports[`getBrainAtomsByOpenRouter.acceptance given: [case24] a cache ask on a model whose hosts list no cache read when: [t0] it is asked then: the refusal a human reads matches snapshot 1`] = `
+"✋ ConstraintError: no endpoint of (a live model id) keeps every promise. no call was sent.
+
+    (live count) ← all endpoints
+    (live count) ← cache — lists a read below input
+    (live count) ← cache — not flagged: read none on warm asks, 7d
+
+each endpoint, cheapest input rate first, and the promise it fails:
+  (a live endpoint row)
+
+fix: no endpoint lists a cache read below its input rate. drop 'cache' from the slug, or choose another model"
+`;
+
+exports[`getBrainAtomsByOpenRouter.acceptance given: [case25] a cache request, asked live via the built package when: [t0] it is asked then: the supply report a caller audits matches snapshot 1`] = `
 {
   "attempts": "(live hops; last = served)",
   "cache": {
@@ -632,4 +645,17 @@ exports[`getBrainAtomsByOpenRouter.acceptance given: [case24] a cache request, a
   "generationId": "(live id)",
   "provider": "(live host)",
 }
+`;
+
+exports[`getBrainAtomsByOpenRouter.acceptance given: [case26] every cache-read host of a model flagged on this machine when: [t0] a cache ask is made then: the refusal a human reads matches snapshot 1`] = `
+"✋ ConstraintError: no endpoint of (a live model id) keeps every promise. no call was sent.
+
+    (live count) ← all endpoints
+    (live count) ← cache — lists a read below input
+    (live count) ← cache — not flagged: read none on warm asks, 7d
+
+each endpoint, cheapest input rate first, and the promise it fails:
+  (a live endpoint row)
+
+fix: each host that lists a cache read below its input rate read no cache on warm asks on this machine within 7 days. drop 'cache' from the slug, choose another model, or clear the flags: delete ~/.rhachet/storage/repo=openrouter/role=any/cache/openrouter.cache-evidence.*"
 `;

@@ -13,3 +13,31 @@ exports[`setOneCacheReadObserved given: [case2] a head served on a host before e
   "warm": true,
 }
 `;
+
+exports[`setOneCacheReadObserved given: [case5] a disk that cannot hold the records when: [t0] the disk is full then: the report a caller reads on a disk fault matches snapshot 1`] = `
+{
+  "family": "fam_0123456789abcdef0123456789abcdef",
+  "flagged": null,
+  "hit": 0,
+  "recorded": false,
+  "tokens": {
+    "cached": 0,
+    "prompt": 13600,
+  },
+  "warm": false,
+}
+`;
+
+exports[`setOneCacheReadObserved given: [case5] a disk that cannot hold the records when: [t0] the records lost every race then: the report a caller reads on a disk fault matches snapshot 1`] = `
+{
+  "family": "fam_0123456789abcdef0123456789abcdef",
+  "flagged": null,
+  "hit": 0,
+  "recorded": false,
+  "tokens": {
+    "cached": 0,
+    "prompt": 13600,
+  },
+  "warm": false,
+}
+`;

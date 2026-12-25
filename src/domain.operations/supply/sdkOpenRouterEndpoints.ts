@@ -37,7 +37,7 @@ const JSON_IGNORED_READ = 'json-ignored';
  *         processes write them, so each read goes to the source, never a memory copy
  * .note = served: per host, each family's head and its first live serve, 5 min
  * .note = cache-evidence: per host, its warm misses and reads (5 min from the
- *         last) and its flag's end (7 days, F4), in ONE record, so the flag and
+ *         last) and its flag's end (7 days, F4), in one record, so the flag and
  *         the counts it follows commit in one write
  * .note = one record per (model, host), never one per family: the file count is
  *         bounded by hosts, not by prompts
@@ -216,7 +216,7 @@ export const sdkOpenRouterEndpoints = {
     ),
 
   /**
-   * .what = when this machine last served this family's head on this host, if within 5 min
+   * .what = when this machine first served this family's head on this host, within the last 5 min
    * .why = an ask is warm only if its head was served here before the ask was
    *        sent (`isServedWarmAt`); the observer reads the serve, then judges
    *
@@ -242,7 +242,8 @@ export const sdkOpenRouterEndpoints = {
    * .what = records that this machine served this family's head on this host at `at`
    * .why = a later ask of the family, sent after `at`, reads as warm
    *
-   * .note = idempotent: a second serve of the family moves its stamp forward.
+   * .note = idempotent: a second serve inside the window keeps the first stamp, so a
+   *         fan sibling sent after it still reads warm (`asServedFamiliesAdded`).
    *         the record holds one host's recent families, pruned to 5 min and capped
    */
   setOneServedAt: async (input: {

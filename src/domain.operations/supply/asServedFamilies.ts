@@ -2,7 +2,7 @@ import { type IsoTimeStamp, isIsoTimeStamp } from 'iso-time';
 import { z } from 'zod';
 
 /**
- * .what = the shape a host's served record holds: each family's head, and when this machine last served it here
+ * .what = the shape a host's served record holds: each family's head, and when this machine first served it here within the window
  * .why = one schema, shared by the read and the reduce
  */
 const SCHEMA_SERVED_FAMILIES = z.object({

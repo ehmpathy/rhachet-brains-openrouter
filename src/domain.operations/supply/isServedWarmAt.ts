@@ -4,7 +4,7 @@ import { isIsoTimeStampBefore } from './isIsoTimeStampBefore';
 
 /**
  * .what = was this ask sent to a host that already held its head
- * .why = warm means the head was served here BEFORE this ask was sent, within
+ * .why = warm means the head was served here before this ask was sent, within
  *        the window. a serve that lands while the ask is in flight cannot have
  *        cached its prefix, so a cold burst never reads as warm (case=8)
  */

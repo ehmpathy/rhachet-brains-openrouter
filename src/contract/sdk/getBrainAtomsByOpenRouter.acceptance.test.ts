@@ -1,5 +1,6 @@
 import { ConstraintError, MalfunctionError } from 'helpful-errors';
 import { isIsoPrice, priceDivide, priceMultiply } from 'iso-price';
+import { addDuration, now } from 'iso-time';
 import { Completions } from 'openai/resources/chat/completions';
 import { type BrainAtom, genContextBrain } from 'rhachet';
 import type {
@@ -18,6 +19,8 @@ import { z } from 'zod';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { getOneTierModel } from '../../domain.operations/atom/getOneTierModel';
+import { asOpenRouterEndpointCacheKey } from '../../domain.operations/supply/asOpenRouterEndpointCacheKey';
+import { cacheOpenRouterOnDisk } from '../../domain.operations/supply/cacheOpenRouterOnDisk';
 import { sdkOpenRouterEndpoints } from '../../domain.operations/supply/sdkOpenRouterEndpoints';
 
 const REPO_ROOT = path.join(__dirname, '../../..');
@@ -124,7 +127,10 @@ const SCHEMA_MODELS = z.object({
         })
         .nullish(),
       pricing: z
-        .object({ prompt: z.union([z.string(), z.number()]) })
+        .object({
+          prompt: z.union([z.string(), z.number()]),
+          input_cache_read: z.union([z.string(), z.number()]).nullish(),
+        })
         .nullish(),
       supported_parameters: z.array(z.string()).nullish(),
     }),
@@ -263,12 +269,6 @@ const asStableZeroQualified = (input: { message: string }): string => {
   const metadataAt = lines.indexOf('{');
   const human = metadataAt === -1 ? lines : lines.slice(0, metadataAt);
   const masked = human.map((line) => {
-    // .note = a tier names its newest model, so the headline's model id is live
-    if (/ no endpoint of \S+ keeps every promise/.test(line))
-      return line.replace(
-        / no endpoint of \S+ keeps/,
-        ' no endpoint of (a live model id) keeps',
-      );
     if (/^\s+\d+ ← /.test(line))
       return line.replace(/^\s+\d+ ← /, '    (live count) ← ');
     if (/^ {2}\$/.test(line)) return '  (a live endpoint row)';
@@ -365,6 +365,89 @@ const getOneReasonlessIdLive = async (): Promise<string> => {
   if (!found)
     throw new MalfunctionError('no text model in the catalog lacks reasoning');
   return found;
+};
+
+/**
+ * .what = the tags of a model's endpoints that list a cache read below their input rate
+ * .why = the `cache` word admits exactly these hosts; the live picks below read them
+ */
+const getAllCacheableTagsLive = async (input: {
+  model: string;
+}): Promise<string[]> =>
+  (
+    await sdkOpenRouterEndpoints.getAllForModel({
+      model: input.model,
+      apiKey: getApiKey(),
+    })
+  )
+    .filter(
+      (endpoint) =>
+        endpoint.priceCacheReadUsdPerToken !== null &&
+        endpoint.priceCacheReadUsdPerToken < endpoint.pricePromptUsdPerToken,
+    )
+    .map((endpoint) => endpoint.tag);
+
+/**
+ * .what = the cheap text models openrouter lists today, cheapest first
+ * .why = each live pick below walks this list; one read of the catalog serves both
+ */
+const getAllCheapTextModelsLive = async () => {
+  const body = await getOneOpenRouterJson({
+    path: '/models',
+    schema: SCHEMA_MODELS,
+  });
+  return body.data
+    .filter((model) => !model.id.endsWith(':free'))
+    .filter((model) => !model.id.startsWith('~'))
+    .filter((model) => model.architecture?.input_modalities?.includes('text'))
+    .filter((model) => model.architecture?.output_modalities?.includes('text'))
+    .filter((model) => Number(model.pricing?.prompt) > 0)
+    .sort((a, b) => Number(a.pricing?.prompt) - Number(b.pricing?.prompt));
+};
+
+/**
+ * .what = a cheap text model none of whose endpoints lists a cache read below its input rate
+ * .why = case=7 [step 1]: `cache` on such a model is refused before any call; picked
+ *        live, so the proof never goes stale when a host adds a cache
+ *
+ * .note = the catalog's model-level rate does not predict its endpoints (a model
+ *         may list none while 17 of its 18 hosts do), so each candidate's
+ *         endpoints are read until one lists none
+ */
+const getOneCachelessIdLive = async (): Promise<string> => {
+  const candidates = (await getAllCheapTextModelsLive())
+    .filter((model) => model.pricing?.input_cache_read == null)
+    .slice(0, 12);
+  for (const model of candidates) {
+    const tags = await getAllCacheableTagsLive({ model: model.id }); // .note = in turn: the first that lists none ends the walk
+    if (tags.length === 0) return model.id;
+  }
+  throw new MalfunctionError(
+    'no cheap text model in the catalog has hosts that all list no cache read',
+    { tried: candidates.map((model) => model.id) },
+  );
+};
+
+/**
+ * .what = a cheap text model with one or two endpoints that list a cache read below input
+ * .why = case=7 [step 2]: a flag on each such host empties `cache`; a model with
+ *        few of them lets the case flag every one, and clear each after
+ */
+const getOneFewCacheHostsIdLive = async (): Promise<{
+  model: string;
+  tags: string[];
+}> => {
+  const candidates = (await getAllCheapTextModelsLive())
+    .filter((model) => model.pricing?.input_cache_read != null)
+    .slice(0, 40);
+  for (const model of candidates) {
+    const tags = await getAllCacheableTagsLive({ model: model.id }); // .note = in turn: the first that fits ends the walk
+    if (tags.length >= 1 && tags.length <= 2) return { model: model.id, tags };
+  }
+  throw new MalfunctionError(
+    'no cheap text model in the catalog has one or two cache-read hosts',
+    { tried: candidates.map((model) => model.id) },
+  );
 };
 
 /**
@@ -1463,6 +1546,16 @@ describe('getBrainAtomsByOpenRouter.acceptance', () => {
       expectInMessage: "'cache' written twice",
       isZeroQualified: false,
     },
+    {
+      // .why = case=7 [step 1]: `cache` where no host lists a cache read below its
+      //        input rate, picked live, so it never goes stale
+      description: 'a cache ask on a model whose hosts list no cache read',
+      getSlug: async () =>
+        `openrouter/${await getOneCachelessIdLive()}/floor&cache`,
+      effort: null,
+      expectInMessage: '0 ← cache — lists a read below input',
+      isZeroQualified: true,
+    },
   ];
   REFUSALS_CASE7.map((refusal, index) =>
     given(`[case${14 + index}] ${refusal.description}`, () => {
@@ -1526,7 +1619,7 @@ describe('getBrainAtomsByOpenRouter.acceptance', () => {
   // .why = case=4: a caller requests cacheability with `cache`, through the
   //        built package. the served host lists a cache read below its input
   //        rate, and the reply reports what it read
-  given('[case24] a cache request, asked live via the built package', () => {
+  given('[case25] a cache request, asked live via the built package', () => {
     const slug = 'openrouter/deepseek/flash/floor&privacy=full&cache';
 
     when('[t0] it is asked', () => {
@@ -1574,4 +1667,105 @@ describe('getBrainAtomsByOpenRouter.acceptance', () => {
       });
     });
   });
+
+  // .why = case=7 [step 2]: every host that lists a cache read is flagged on this
+  //        machine, so `cache` is refused at the flag step, through the built package
+  // .note = setup plants a flag on each such host through the internals — the
+  //         record a real warm miss would write — with a 2-minute end, so a run cut
+  //         short cannot leave a host flagged for a week. each host's prior record
+  //         is restored after, so the machine keeps the evidence it had
+  given(
+    '[case26] every cache-read host of a model flagged on this machine',
+    () => {
+      when('[t0] a cache ask is made', () => {
+        const scene = useThen(
+          'it is refused, and no completion is sent',
+          async () => {
+            const { model, tags } = await getOneFewCacheHostsIdLive();
+            const keys = tags.map((tag) =>
+              asOpenRouterEndpointCacheKey({
+                read: 'cache-evidence',
+                model,
+                tag,
+              }),
+            );
+            const priors = await Promise.all(
+              keys.map((key) =>
+                cacheOpenRouterOnDisk.get(key, { consistency: 'source-first' }),
+              ),
+            );
+            const at = now({ precision: 'milli.x10^-3' });
+            const flag = JSON.stringify({
+              misses: 2,
+              reads: 0,
+              lastAt: at,
+              flaggedUntil: addDuration(at, { minutes: 2 }),
+            });
+            try {
+              await Promise.all(
+                keys.map((key) =>
+                  cacheOpenRouterOnDisk.set(key, flag, {
+                    expiration: { minutes: 2 },
+                  }),
+                ),
+              );
+              const { error, completionSends } = await getOneSendsOfRefusedAsk({
+                ask: () =>
+                  genBrainAtom({ slug: `openrouter/${model}/floor&cache` }).ask(
+                    {
+                      role: {},
+                      prompt: 'reply with exactly: hello',
+                      schema: { output: z.string() },
+                    },
+                    genContextOpenRouter(),
+                  ),
+              });
+              return {
+                model,
+                isConstraint: error instanceof ConstraintError,
+                message: error.message,
+                completionSends,
+              };
+            } finally {
+              // restore each host's record as it was before the plant
+              await Promise.all(
+                keys.map((key, index) =>
+                  cacheOpenRouterOnDisk.set(key, priors[index], {
+                    expiration: { days: 7 },
+                  }),
+                ),
+              );
+            }
+          },
+        );
+
+        then('the refusal is a ConstraintError at the flag step', () => {
+          expect(scene.isConstraint).toEqual(true);
+          expect(scene.message).toContain(
+            '0 ← cache — not flagged: read none on warm asks, 7d',
+          );
+        });
+
+        then('the fix names the files that hold the flags', () => {
+          expect(scene.message).toContain(
+            'repo=openrouter/role=any/cache/openrouter.cache-evidence.*',
+          );
+        });
+
+        then('no completion is sent, so the key spends no credit', () => {
+          expect(scene.completionSends).toEqual(0);
+        });
+
+        then('the refusal a human reads matches snapshot', () => {
+          expect(
+            asStableZeroQualified({
+              message: scene.message
+                .split(scene.model)
+                .join('(a live model id)'),
+            }),
+          ).toMatchSnapshot();
+        });
+      });
+    },
+  );
 });

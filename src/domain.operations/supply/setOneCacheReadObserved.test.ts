@@ -338,6 +338,12 @@ describe('setOneCacheReadObserved', () => {
           expect(report.warm).toEqual(false);
           expect(report.flagged).toEqual(null);
         });
+        then(
+          'the report a caller reads on a disk fault matches snapshot',
+          () => {
+            expect(report).toMatchSnapshot();
+          },
+        );
       }),
     );
 
