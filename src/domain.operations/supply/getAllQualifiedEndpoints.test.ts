@@ -18,6 +18,7 @@ const genEndpoint = (input: {
   params: string[];
   zdr?: boolean;
   maxCompletionTokens?: number | null;
+  cacheReadPerMillion?: number | null;
 }): OpenRouterEndpoint => ({
   providerName: input.tag,
   tag: input.tag,
@@ -25,6 +26,11 @@ const genEndpoint = (input: {
   supportedParameters: input.params,
   pricePromptUsdPerToken: input.promptPerMillion / 1e6,
   priceCompletionUsdPerToken: input.completionPerMillion / 1e6,
+  priceCacheReadUsdPerToken:
+    input.cacheReadPerMillion === undefined ||
+    input.cacheReadPerMillion === null
+      ? null
+      : input.cacheReadPerMillion / 1e6,
   throughputTps: input.tps,
   maxCompletionTokens: input.maxCompletionTokens ?? null,
   zdr: input.zdr ?? true,
@@ -65,6 +71,7 @@ const FILTERS_FLOOR: SupplyFilters = {
   privacy: null,
   priceMaxUsdPerMillion: null,
   sort: null,
+  cache: false,
 };
 
 const ENDPOINTS = [endpointInputCheap, endpointOutputCheap, endpointSlow];
@@ -99,6 +106,7 @@ describe('getAllQualifiedEndpoints', () => {
         model: MODEL,
         tagsJsonIgnored: [],
         tokensThoughtBudget: null,
+        tagsCacheFlagged: [],
         endpoints: ENDPOINTS,
         filters: FILTERS_FLOOR,
         paramsRequired: thisCase.given.paramsRequired,
@@ -136,6 +144,7 @@ describe('getAllQualifiedEndpoints', () => {
       model: MODEL,
       tagsJsonIgnored: [],
       tokensThoughtBudget: null,
+      tagsCacheFlagged: [],
       endpoints: [hostA, hostB, hostC, endpointSlow],
       paramsRequired: [],
       tokens: { input: 22000 },
@@ -172,6 +181,7 @@ describe('getAllQualifiedEndpoints', () => {
       model: MODEL,
       tagsJsonIgnored: [],
       tokensThoughtBudget: null,
+      tagsCacheFlagged: [],
       endpoints: [endpointUnpriced, endpointOutputCheap, endpointInputCheap],
       filters: FILTERS_FLOOR,
       paramsRequired: [],
@@ -203,6 +213,7 @@ describe('getAllQualifiedEndpoints', () => {
       model: MODEL,
       tagsJsonIgnored: [],
       tokensThoughtBudget: null,
+      tagsCacheFlagged: [],
       endpoints: [endpointTwinSlow, endpointTwinFast],
       filters: FILTERS_FLOOR,
       paramsRequired: [],
@@ -212,6 +223,146 @@ describe('getAllQualifiedEndpoints', () => {
       'twin-fast',
       'twin-slow',
     ]);
+  });
+
+  // .why = F15 — a catalog refresh may re-order the list; the rank must not
+  //        follow it, or a fan that straddles the refresh splits across hosts
+  test('among endpoints of equal cost and speed, the rank is by tag, whatever the list order', () => {
+    const genTwin = (input: { tag: string }) =>
+      genEndpoint({
+        tag: input.tag,
+        promptPerMillion: 0.1,
+        completionPerMillion: 0.1,
+        tps: 90,
+        params: [],
+      });
+    const rankOf = (input: { tags: string[] }) =>
+      getAllQualifiedEndpoints({
+        model: MODEL,
+        tagsJsonIgnored: [],
+        tagsCacheFlagged: [],
+        tokensThoughtBudget: null,
+        endpoints: input.tags.map((tag) => genTwin({ tag })),
+        filters: FILTERS_FLOOR,
+        paramsRequired: [],
+        tokens: { input: 1000 },
+      }).qualified.map((e) => e.tag);
+    expect(rankOf({ tags: ['zeta', 'alpha', 'mu'] })).toEqual([
+      'alpha',
+      'mu',
+      'zeta',
+    ]);
+    expect(rankOf({ tags: ['mu', 'zeta', 'alpha'] })).toEqual([
+      'alpha',
+      'mu',
+      'zeta',
+    ]);
+
+    // .why = by code point, never by locale: an upper-case provider name sorts
+    //        before every lower-case tag on every machine
+    expect(
+      rankOf({ tags: ['deepinfra/fp8', 'DeepInfra', 'deep-infra'] }),
+    ).toEqual(['DeepInfra', 'deep-infra', 'deepinfra/fp8']);
+  });
+
+  // .why = F13 — `cache` admits a host whose listed read is below its input
+  //        rate, and that this machine has not flagged
+  test('cache keeps only a host that lists a cache read below its input rate', () => {
+    const genCacheHost = (input: {
+      tag: string;
+      cacheReadPerMillion: number | null;
+    }) =>
+      genEndpoint({
+        tag: input.tag,
+        promptPerMillion: 0.1,
+        completionPerMillion: 0.1,
+        tps: 90,
+        params: [],
+        cacheReadPerMillion: input.cacheReadPerMillion,
+      });
+    const result = getAllQualifiedEndpoints({
+      model: MODEL,
+      tagsJsonIgnored: [],
+      tagsCacheFlagged: ['flagged'],
+      tokensThoughtBudget: null,
+      endpoints: [
+        genCacheHost({ tag: 'below', cacheReadPerMillion: 0.01 }),
+        genCacheHost({ tag: 'equal', cacheReadPerMillion: 0.1 }),
+        genCacheHost({ tag: 'above', cacheReadPerMillion: 0.2 }),
+        genCacheHost({ tag: 'unlisted', cacheReadPerMillion: null }),
+        genCacheHost({ tag: 'flagged', cacheReadPerMillion: 0.01 }),
+      ],
+      filters: { ...FILTERS_FLOOR, cache: true },
+      paramsRequired: [],
+      tokens: { input: 1000 },
+    });
+    expect(result.qualified.map((e) => e.tag)).toEqual(['below']);
+    const verdictOf = (input: { tag: string }) =>
+      result.verdicts.find((v) => v.endpoint.tag === input.tag)?.failed;
+    for (const tag of ['equal', 'above', 'unlisted'])
+      expect(verdictOf({ tag })).toEqual('cache — lists a read below input');
+    expect(verdictOf({ tag: 'flagged' })).toEqual(
+      'cache — not flagged: read none on warm asks, 7d',
+    );
+  });
+
+  // .why = the flag moves no ask that did not write `cache`
+  test('without cache, a flagged host and a host with no listed read both qualify', () => {
+    const result = getAllQualifiedEndpoints({
+      model: MODEL,
+      tagsJsonIgnored: [],
+      tagsCacheFlagged: ['relace'],
+      tokensThoughtBudget: null,
+      endpoints: [endpointInputCheap],
+      filters: FILTERS_FLOOR,
+      paramsRequired: [],
+      tokens: { input: 1000 },
+    });
+    expect(result.qualified.map((e) => e.tag)).toEqual(['relace']);
+  });
+
+  test('a cache step that empties the set is refused before any call, and names the fix (case=7)', async () => {
+    const error = await getError(async () =>
+      getAllQualifiedEndpoints({
+        model: MODEL,
+        tagsJsonIgnored: [],
+        tagsCacheFlagged: [],
+        tokensThoughtBudget: null,
+        endpoints: [endpointInputCheap],
+        filters: { ...FILTERS_FLOOR, cache: true },
+        paramsRequired: [],
+        tokens: { input: 100 },
+      }),
+    );
+    expect(error.message).toContain('0 ← cache — lists a read below input');
+    expect(error.message).toContain("drop 'cache' from the slug");
+    expect(error.message).toMatchSnapshot();
+  });
+
+  test('a flag step that empties the set names the flag and where it lives', async () => {
+    const endpointCacheable = genEndpoint({
+      tag: 'lists-a-read',
+      promptPerMillion: 0.1,
+      completionPerMillion: 0.1,
+      tps: 90,
+      params: [],
+      cacheReadPerMillion: 0.01,
+    });
+    const error = await getError(async () =>
+      getAllQualifiedEndpoints({
+        model: MODEL,
+        tagsJsonIgnored: [],
+        tagsCacheFlagged: ['lists-a-read'],
+        tokensThoughtBudget: null,
+        endpoints: [endpointCacheable],
+        filters: { ...FILTERS_FLOOR, cache: true },
+        paramsRequired: [],
+        tokens: { input: 100 },
+      }),
+    );
+    expect(error.message).toContain('0 ← cache — not flagged');
+    expect(error.message).toContain('repo=openrouter/role=any/cache');
+    expect(error.message).toMatchSnapshot();
   });
 
   test('privacy=full keeps only zdr endpoints, and names the cheaper one it dropped', () => {
@@ -227,6 +378,7 @@ describe('getAllQualifiedEndpoints', () => {
       model: MODEL,
       tagsJsonIgnored: [],
       tokensThoughtBudget: null,
+      tagsCacheFlagged: [],
       endpoints: [endpointRetains, endpointInputCheap],
       filters: { ...FILTERS_FLOOR, privacy: 'full' },
       paramsRequired: [],
@@ -260,6 +412,7 @@ describe('getAllQualifiedEndpoints', () => {
       model: MODEL,
       tagsJsonIgnored: [],
       tokensThoughtBudget: null,
+      tagsCacheFlagged: [],
       endpoints,
       filters: { ...FILTERS_FLOOR, region: 'usa' },
       paramsRequired: [],
@@ -289,6 +442,7 @@ describe('getAllQualifiedEndpoints', () => {
       model: MODEL,
       tagsJsonIgnored: [],
       tokensThoughtBudget: null,
+      tagsCacheFlagged: [],
       endpoints: [endpointFp4, endpointInputCheap],
       filters: { ...FILTERS_FLOOR, precision: 'fp8' },
       paramsRequired: [],
@@ -306,6 +460,7 @@ describe('getAllQualifiedEndpoints', () => {
       model: MODEL,
       tagsJsonIgnored: [],
       tokensThoughtBudget: null,
+      tagsCacheFlagged: [],
       endpoints: [endpointInputCheap, endpointOutputCheap],
       filters: { ...FILTERS_FLOOR, priceMaxUsdPerMillion: 0.5 },
       paramsRequired: [],
@@ -322,6 +477,7 @@ describe('getAllQualifiedEndpoints', () => {
       model: MODEL,
       tagsJsonIgnored: [],
       tokensThoughtBudget: null,
+      tagsCacheFlagged: [],
       endpoints: ENDPOINTS,
       filters: FILTERS_FLOOR,
       paramsRequired: ['response_format'],
@@ -341,6 +497,7 @@ describe('getAllQualifiedEndpoints', () => {
       model: MODEL,
       tagsJsonIgnored: ['dekallm'],
       tokensThoughtBudget: null,
+      tagsCacheFlagged: [],
       endpoints: [endpointOutputCheap, endpointSlow],
       filters: { ...FILTERS_FLOOR, speedMinTps: null },
       paramsRequired: ['response_format'],
@@ -361,6 +518,7 @@ describe('getAllQualifiedEndpoints', () => {
         model: MODEL,
         tagsJsonIgnored: ['dekallm'],
         tokensThoughtBudget: null,
+        tagsCacheFlagged: [],
         endpoints: [endpointOutputCheap],
         filters: FILTERS_FLOOR,
         paramsRequired: ['response_format'],
@@ -380,6 +538,7 @@ describe('getAllQualifiedEndpoints', () => {
         model: MODEL,
         tagsJsonIgnored: [],
         tokensThoughtBudget: null,
+        tagsCacheFlagged: [],
         endpoints: [endpointInputCheap],
         filters: FILTERS_FLOOR,
         paramsRequired: ['response_format'],
@@ -404,6 +563,7 @@ describe('getAllQualifiedEndpoints', () => {
         model: MODEL,
         tagsJsonIgnored: [],
         tokensThoughtBudget: null,
+        tagsCacheFlagged: [],
         endpoints: [endpointToolless],
         filters: FILTERS_FLOOR,
         paramsRequired: ['tools'],
@@ -422,6 +582,7 @@ describe('getAllQualifiedEndpoints', () => {
         model: MODEL,
         tagsJsonIgnored: [],
         tokensThoughtBudget: null,
+        tagsCacheFlagged: [],
         endpoints: [endpointSlow],
         filters: FILTERS_FLOOR,
         paramsRequired: [],
@@ -439,6 +600,7 @@ describe('getAllQualifiedEndpoints', () => {
         model: MODEL,
         tagsJsonIgnored: [],
         tokensThoughtBudget: null,
+        tagsCacheFlagged: [],
         endpoints: ENDPOINTS,
         filters: { ...FILTERS_FLOOR, speedMinTps: 500 },
         paramsRequired: [],
@@ -462,6 +624,7 @@ describe('getAllQualifiedEndpoints', () => {
         model: MODEL,
         tagsJsonIgnored: [],
         tokensThoughtBudget: null,
+        tagsCacheFlagged: [],
         endpoints: ENDPOINTS,
         filters: { ...FILTERS_FLOOR, speedMinTps: 500, sort: 'throughput' },
         paramsRequired: [],
@@ -508,6 +671,7 @@ describe('getAllQualifiedEndpoints', () => {
       model: MODEL,
       tagsJsonIgnored: [],
       tokensThoughtBudget: 8_000,
+      tagsCacheFlagged: [],
       endpoints: [hostRoomy, hostTight, hostUnlisted],
       filters: FILTERS_FLOOR,
       paramsRequired: [],
@@ -543,6 +707,7 @@ describe('getAllQualifiedEndpoints', () => {
         model: MODEL,
         tagsJsonIgnored: [],
         tokensThoughtBudget: 9_000,
+        tagsCacheFlagged: [],
         endpoints: [hostTight, hostRoomyNoJson],
         filters: FILTERS_FLOOR,
         paramsRequired: ['response_format'],
@@ -570,6 +735,7 @@ describe('getAllQualifiedEndpoints', () => {
         model: MODEL,
         tagsJsonIgnored: [],
         tokensThoughtBudget: 9_000,
+        tagsCacheFlagged: [],
         endpoints: [hostTight],
         filters: FILTERS_FLOOR,
         paramsRequired: [],
@@ -590,6 +756,7 @@ describe('getAllQualifiedEndpoints', () => {
         model: MODEL,
         tagsJsonIgnored: [],
         tokensThoughtBudget: 4_000,
+        tagsCacheFlagged: [],
         endpoints: [endpointOutputCheap],
         filters: FILTERS_FLOOR,
         paramsRequired: ['reasoning'],
@@ -609,6 +776,7 @@ describe('getAllQualifiedEndpoints', () => {
         model: MODEL,
         tagsJsonIgnored: [],
         tokensThoughtBudget: 4_000,
+        tagsCacheFlagged: [],
         endpoints: [endpointOutputCheap],
         filters: FILTERS_FLOOR,
         paramsRequired: ['response_format', 'reasoning'],

@@ -9,6 +9,7 @@ const FILTERS: SupplyFilters = {
   privacy: null,
   priceMaxUsdPerMillion: null,
   sort: null,
+  cache: false,
 };
 
 describe('asProviderPreference', () => {

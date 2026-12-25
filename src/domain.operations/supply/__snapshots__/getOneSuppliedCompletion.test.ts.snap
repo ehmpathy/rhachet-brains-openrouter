@@ -8,6 +8,17 @@ exports[`getOneSuppliedCompletion a filtered ask with no floor admits the whole 
       "tag": "dear",
     },
   ],
+  "cache": {
+    "family": "fam_1529b09c24a4d4ebf6cd29b241b30203",
+    "flagged": null,
+    "hit": 0,
+    "recorded": true,
+    "tokens": {
+      "cached": 0,
+      "prompt": 0,
+    },
+    "warm": false,
+  },
   "choice": {
     "funnel": [
       {
@@ -51,6 +62,17 @@ exports[`getOneSuppliedCompletion a floor ask admits the cheapest qualified endp
       "tag": "cheap",
     },
   ],
+  "cache": {
+    "family": "fam_1529b09c24a4d4ebf6cd29b241b30203",
+    "flagged": null,
+    "hit": 0,
+    "recorded": true,
+    "tokens": {
+      "cached": 0,
+      "prompt": 0,
+    },
+    "warm": false,
+  },
   "choice": {
     "funnel": [
       {
@@ -101,6 +123,7 @@ exports[`getOneSuppliedCompletion the request body for a budget matches snapshot
   "reasoning": {
     "max_tokens": 600,
   },
+  "session_id": "fam_1529b09c24a4d4ebf6cd29b241b30203",
 }
 `;
 
@@ -123,6 +146,7 @@ exports[`getOneSuppliedCompletion the request body for a level matches snapshot 
   "reasoning": {
     "effort": "low",
   },
+  "session_id": "fam_1529b09c24a4d4ebf6cd29b241b30203",
 }
 `;
 
@@ -145,6 +169,7 @@ exports[`getOneSuppliedCompletion the request body for a sort by latency, no flo
     "sort": "latency",
     "zdr": true,
   },
+  "session_id": "fam_1529b09c24a4d4ebf6cd29b241b30203",
 }
 `;
 
@@ -165,6 +190,7 @@ exports[`getOneSuppliedCompletion the request body for a sort by price matches s
     "require_parameters": true,
     "sort": "price",
   },
+  "session_id": "fam_1529b09c24a4d4ebf6cd29b241b30203",
 }
 `;
 
@@ -187,6 +213,7 @@ exports[`getOneSuppliedCompletion the request body for a sort by throughput, no 
     "sort": "throughput",
     "zdr": true,
   },
+  "session_id": "fam_1529b09c24a4d4ebf6cd29b241b30203",
 }
 `;
 
@@ -207,6 +234,7 @@ exports[`getOneSuppliedCompletion the request body for a sort matches snapshot 1
     "require_parameters": true,
     "sort": "throughput",
   },
+  "session_id": "fam_1529b09c24a4d4ebf6cd29b241b30203",
 }
 `;
 
@@ -226,6 +254,7 @@ exports[`getOneSuppliedCompletion the request body for unset matches snapshot 1`
     ],
     "require_parameters": true,
   },
+  "session_id": "fam_1529b09c24a4d4ebf6cd29b241b30203",
 }
 `;
 
@@ -241,6 +270,17 @@ exports[`getOneSuppliedCompletion, a host fault on the admitted set (#21) given:
       "tag": "dear",
     },
   ],
+  "cache": {
+    "family": "fam_1529b09c24a4d4ebf6cd29b241b30203",
+    "flagged": null,
+    "hit": 0,
+    "recorded": true,
+    "tokens": {
+      "cached": 0,
+      "prompt": 0,
+    },
+    "warm": false,
+  },
   "choice": {
     "funnel": [
       {
@@ -288,6 +328,17 @@ exports[`getOneSuppliedCompletion, a host fault on the admitted set (#21) given:
       "tag": "dear",
     },
   ],
+  "cache": {
+    "family": "fam_1529b09c24a4d4ebf6cd29b241b30203",
+    "flagged": null,
+    "hit": 0,
+    "recorded": true,
+    "tokens": {
+      "cached": 0,
+      "prompt": 0,
+    },
+    "warm": false,
+  },
   "choice": {
     "funnel": [
       {

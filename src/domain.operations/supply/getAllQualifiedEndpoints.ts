@@ -36,6 +36,31 @@ const asSortableCost = (estUsd: number): number =>
   Number.isFinite(estUsd) ? estUsd : Number.POSITIVE_INFINITY;
 
 /**
+ * .what = the order of two strings by code point: -1, 0, or 1
+ * .why = the rank must be one function on every machine; `localeCompare`
+ *        follows the runtime's locale, so two machines could order two equal
+ *        hosts apart and split a family (F15)
+ */
+const asCodepointOrder = (input: { a: string; b: string }): number => {
+  if (input.a < input.b) return -1;
+  if (input.a > input.b) return 1;
+  return 0;
+};
+
+/**
+ * .what = does this endpoint list a cache read below its own input rate
+ * .why = `cache` admits a host whose listed rate shows a discount for a read;
+ *        a host that lists none, or lists the input rate or more, offers no
+ *        discount to read (F13)
+ */
+const isCacheReadListedBelowInput = (input: {
+  endpoint: OpenRouterEndpoint;
+}): boolean =>
+  input.endpoint.priceCacheReadUsdPerToken !== null &&
+  input.endpoint.priceCacheReadUsdPerToken <
+    input.endpoint.pricePromptUsdPerToken;
+
+/**
  * .what = one promise, as a check an endpoint keeps or fails, with the fix where it empties the set
  * .why = the same list drives the filter, the funnel, each exclusion reason, and the
  *        refusal's fix line, so a fix can never drift from the step it names
@@ -96,6 +121,7 @@ const getAllPromiseChecks = (input: {
   paramsRequired: string[];
   tagsJsonIgnored: string[];
   tokensThoughtBudget: number | null;
+  tagsCacheFlagged: string[];
 }): PromiseCheck[] => {
   const { filters } = input;
   // .note = one check per param, so the step that empties the funnel names the one param no host lists
@@ -166,6 +192,20 @@ const getAllPromiseChecks = (input: {
           fix: FIX_FILTER,
         }
       : null,
+    filters.cache
+      ? {
+          promise: 'cache — lists a read below input',
+          keep: (e) => isCacheReadListedBelowInput({ endpoint: e }),
+          fix: "fix: no endpoint lists a cache read below its input rate. drop 'cache' from the slug, or choose another model",
+        }
+      : null,
+    filters.cache
+      ? {
+          promise: 'cache — not flagged: read none on warm asks, 7d',
+          keep: (e) => !input.tagsCacheFlagged.includes(e.tag),
+          fix: "fix: each host that lists a cache read below its input rate read no cache on warm asks on this machine within 7 days. drop 'cache' from the slug, choose another model, or clear the flags under ~/.rhachet/storage/repo=openrouter/role=any/cache",
+        }
+      : null,
   ];
   return checks.filter((check): check is PromiseCheck => check !== null);
 };
@@ -173,7 +213,12 @@ const getAllPromiseChecks = (input: {
 /**
  * .what = each endpoint graded and ranked: its input estimate, and the first promise it fails
  * .why = the floor walks this list cheapest-first; among equal cost, fastest
- *        first (F3). `failed` is null for an endpoint that keeps every promise
+ *        first (F3); among equal speed, by tag (F15). `failed` is null for an
+ *        endpoint that keeps every promise
+ *
+ * .note = the order is a pure function of the endpoints, never of their list
+ *         order: every ask of a family meets the same rank, so a warm-up and
+ *         its fan land on one host, and a throttled ask steps with its siblings
  */
 const getAllRankedVerdicts = (input: {
   endpoints: OpenRouterEndpoint[];
@@ -193,7 +238,8 @@ const getAllRankedVerdicts = (input: {
 /**
  * .what = the order verdicts rank in, per the slug's sort word
  * .why = `sort=throughput` tries the fastest qualified host first; every other
- *        sort, and none, keeps the floor's order: cheapest input first, then fastest
+ *        sort, and none, keeps the floor's order: cheapest input first, then fastest.
+ *        a tie past both breaks by tag, by code point, so every ask of a family meets one rank
  *
  * .note = `latency` reaches here only without floor, where openrouter orders the
  *         admitted set itself; the local rank then only shapes the report
@@ -209,8 +255,9 @@ const asVerdictComparator =
     const byCost = asSortableCost(a.estUsd) - asSortableCost(b.estUsd);
     const bySpeed =
       (b.endpoint.throughputTps ?? 0) - (a.endpoint.throughputTps ?? 0);
-    if (input.sort === 'throughput') return bySpeed || byCost;
-    return byCost || bySpeed;
+    const byTag = asCodepointOrder({ a: a.endpoint.tag, b: b.endpoint.tag }); // .note = last: a tie never follows list order (F15)
+    if (input.sort === 'throughput') return bySpeed || byCost || byTag;
+    return byCost || bySpeed || byTag;
   };
 
 /**
@@ -263,6 +310,7 @@ export const getAllQualifiedEndpoints = (input: {
   filters: SupplyFilters;
   paramsRequired: string[];
   tagsJsonIgnored: string[]; // hosts this machine saw answer prose where json was owed
+  tagsCacheFlagged: string[]; // hosts this machine saw read no cache on warm asks
   tokens: { input: number };
   tokensThoughtBudget: number | null; // the ask's effort.budget.tokens; null = no budget
 }): {

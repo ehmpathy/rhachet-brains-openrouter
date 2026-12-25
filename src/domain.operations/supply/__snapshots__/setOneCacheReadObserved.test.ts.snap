@@ -1,0 +1,15 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`setOneCacheReadObserved given: [case2] a head served on a host before each ask was sent (case=5) when: [t0] two warm misses then: the reply that wrote the flag matches snapshot 1`] = `
+{
+  "family": "fam_0123456789abcdef0123456789abcdef",
+  "flagged": "relace",
+  "hit": 0,
+  "recorded": true,
+  "tokens": {
+    "cached": 0,
+    "prompt": 13600,
+  },
+  "warm": true,
+}
+`;

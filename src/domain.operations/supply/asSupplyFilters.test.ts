@@ -11,6 +11,7 @@ const NONE = {
   privacy: null,
   priceMaxUsdPerMillion: null,
   sort: null,
+  cache: false,
 };
 
 const TEST_CASES_VALID = [
@@ -71,6 +72,16 @@ const TEST_CASES_VALID = [
     given: { segment: 'privacy=full&sort=latency' },
     expect: { ...NONE, privacy: 'full', sort: 'latency' },
   },
+  {
+    description: 'cache, with floor',
+    given: { segment: 'floor&cache' },
+    expect: { ...NONE, floor: true, cache: true },
+  },
+  {
+    description: 'cache alone, any order of the default words',
+    given: { segment: 'privacy=full&cache&floor' },
+    expect: { ...NONE, floor: true, privacy: 'full', cache: true },
+  },
 ];
 
 const TEST_CASES_INVALID = [
@@ -97,6 +108,8 @@ const TEST_CASES_INVALID = [
     description: 'sort=latency under floor',
     given: { segment: 'floor&sort=latency' },
   },
+  { description: 'cache with a value', given: { segment: 'cache=yes' } },
+  { description: 'cache written twice', given: { segment: 'cache&cache' } },
 ];
 
 describe('asSupplyFilters', () => {

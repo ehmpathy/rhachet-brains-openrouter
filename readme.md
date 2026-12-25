@@ -199,6 +199,7 @@ join words with `&`, any order, each key once.
 | `region=usa` | hosts whose tag names a usa region (`{provider}/us`, `{provider}/us-east`) |
 | `price.max=0.5usd/M` | never billed above this rate, input and output alike (`max_price`) |
 | `sort=price` · `sort=throughput` · `sort=latency` | the order qualified hosts are tried in (`provider.sort`) |
+| `cache` | hosts that list a cache read below their input rate, and that this machine has not flagged (below) |
 
 always: your schema and tools are honored (`require_parameters: true`), and a json ask goes only
 to hosts that declare `structured_outputs` and are not quarantined (see host faults).
@@ -218,6 +219,28 @@ filters pick the qualified hosts. `sort` only orders them; it never admits a hos
 `sort=throughput` ignores price: on `deepseek/flash` the qualified hosts span ~25× in rate. for
 "fast enough, then cheapest", use `floor&speed=min{N}tps` with no sort. to cap the bill, add
 `price.max`.
+
+### asks that share a prompt prefix land on one host
+
+split a job into partitions that share a long prompt prefix, send one ask to warm it, then fire the
+rest at once. every ask of one **family** — one model, the same tools and response schema, the same
+first 4,096 chars of messages — meets the same rank, so the fan lands where the warm-up cached.
+
+- the rank is a pure function of the endpoint list, never its order; a tie past `sort` breaks by
+  tag. a throttled ask steps to the same next host as its throttled siblings
+- every ask sends `session_id` = the family key, openrouter's sticky key, so a slug without
+  `floor` asks openrouter to stick the family too; that stickiness is openrouter's to grant. the
+  key is an hmac keyed by your api key, never prompt text. a new api key names every family anew
+- partitions that share less than 4,096 chars are one family each, so each warms its own head. put
+  the long shared part first
+- the default lands on the cheapest host, which may not cache. write `cache` to ask for one that does
+
+```ts
+genBrainAtom({ slug: 'openrouter/deepseek/flash' }); // the cheapest host, one per family
+genBrainAtom({ slug: 'openrouter/z-ai/glm-5.3-flash/floor&cache' }); // the cheapest host that caches
+```
+
+a fan fired with no warm-up reads the cache partially: the asks race the first write. warm first.
 
 ### enforced vs attested
 
@@ -289,6 +312,11 @@ const supply = (result as unknown as { supply: SupplyReport }).supply; // not in
 // supply.generationId   audit via GET /generation
 // supply.attempts       each host tried, in order
 // supply.choice         hosts left after each filter, each rate, and the sort
+// supply.cache          { family, tokens: { prompt, cached }, hit, warm, flagged, recorded }
+//                       what the reply read from cache. warm: this machine served the same
+//                       head on that host before the ask was sent, within 5 min. flagged:
+//                       the host this reply flagged, else null. recorded: false when this
+//                       machine's disk could not hold the records — the reply still returns
 ```
 
 `supply.attempts` ends on the serve in both supply modes: the last row is marked `served`, each
@@ -305,7 +333,7 @@ per-token breakdown is a `spec` estimate and may not sum to it.
 | when | error |
 | --- | --- |
 | a filter word is unknown or malformed | `ConstraintError`, before any call — the valid set |
-| no host keeps every filter | `ConstraintError`, before any call — the filter that emptied the set |
+| no host keeps every filter | `ConstraintError`, before any call — the filter that emptied the set; each `cache` step names its own fix |
 | an id openrouter does not list, or has withdrawn | `ConstraintError` — the nearest live ids |
 | a tier line with no live model | `ConstraintError`, before any call |
 | a pattern, e.g. `openrouter/*/*` | `ConstraintError` |
@@ -329,6 +357,13 @@ machine. the api key never enters a cache key.
 | zero-retention list | 60 min fresh, then served stale up to 24h while it refreshes (`zdr: true` still guards each call) |
 | tier pick | 7 days, or until dated for withdrawal |
 | json quarantine, per model × host | 7 days |
+| served heads, per model × host — up to 64 families, each at its first serve | 5 min |
+| warm misses (each ≥ 1,024 prompt tokens) and reads, per model × host | 5 min from the last |
+| cache flag, per model × host: 2 warm misses and no read in one window | 7 days, or until it reads |
+
+an ask is warm only if its head was served on that host before the ask was sent, so a cold burst
+never flags a host. a wrong flag clears on the host's next read, after 7 days, or at once when you
+delete the cache dir.
 
 ## tool use
 

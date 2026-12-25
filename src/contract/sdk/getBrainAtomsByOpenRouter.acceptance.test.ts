@@ -200,6 +200,19 @@ const SCHEMA_OUTPUT_SUPPLY = z.object({
         ranked: z.array(z.record(z.string(), z.unknown())),
       }),
       attempts: z.array(z.object({ outcome: z.string() })),
+      cache: z
+        .object({
+          family: z.string().regex(/^fam_[0-9a-f]{32}$/),
+          tokens: z.object({
+            prompt: z.number().int().min(0),
+            cached: z.number().int().min(0),
+          }),
+          hit: z.number().min(0).max(1),
+          warm: z.boolean(),
+          flagged: z.string().nullable(),
+          recorded: z.boolean(),
+        })
+        .strict(),
     })
     .strict(),
 });
@@ -227,6 +240,14 @@ const asStableSupply = (input: {
       })),
     ranked: `(live rows, keys: ${Object.keys(input.supply.choice.ranked[0] ?? {}).join(', ')})`,
   },
+  cache: {
+    family: '(live key)',
+    tokens: '(live counts)',
+    hit: '(live share)',
+    warm: '(live)',
+    flagged: input.supply.cache.flagged === null ? null : '(live host)',
+    recorded: input.supply.cache.recorded,
+  },
 });
 
 /**
@@ -242,6 +263,12 @@ const asStableZeroQualified = (input: { message: string }): string => {
   const metadataAt = lines.indexOf('{');
   const human = metadataAt === -1 ? lines : lines.slice(0, metadataAt);
   const masked = human.map((line) => {
+    // .note = a tier names its newest model, so the headline's model id is live
+    if (/ no endpoint of \S+ keeps every promise/.test(line))
+      return line.replace(
+        / no endpoint of \S+ keeps/,
+        ' no endpoint of (a live model id) keeps',
+      );
     if (/^\s+\d+ ← /.test(line))
       return line.replace(/^\s+\d+ ← /, '    (live count) ← ');
     if (/^ {2}\$/.test(line)) return '  (a live endpoint row)';
@@ -1479,4 +1506,56 @@ describe('getBrainAtomsByOpenRouter.acceptance', () => {
       });
     }),
   );
+
+  // .why = case=4: a caller requests cacheability with `cache`, through the
+  //        built package. the served host lists a cache read below its input
+  //        rate, and the reply reports what it read
+  given('[case22] a cache request, asked live via the built package', () => {
+    const slug = 'openrouter/deepseek/flash/floor&privacy=full&cache';
+
+    when('[t0] it is asked', () => {
+      const result = useThen('it answers', async () =>
+        genBrainAtom({ slug }).ask(
+          {
+            role: {},
+            prompt: 'reply with exactly: hello from a cache host',
+            schema: { output: z.string() },
+          },
+          genContextOpenRouter(),
+        ),
+      );
+
+      then('the supply names the cache promise, and a host served', () => {
+        const { supply } = SCHEMA_OUTPUT_SUPPLY.parse(result);
+        expect(supply.choice.funnel.map((step) => step.promise)).toEqual(
+          expect.arrayContaining([
+            'cache — lists a read below input',
+            'cache — not flagged: read none on warm asks, 7d',
+          ]),
+        );
+        expect(supply.attempts.at(-1)?.outcome).toEqual('served');
+      });
+
+      then(
+        'the reply reports its cache read, the same count the metrics bill',
+        () => {
+          const { supply } = SCHEMA_OUTPUT_SUPPLY.parse(result);
+          expect(supply.cache.tokens.prompt).toBeGreaterThan(0);
+          expect(supply.cache.tokens.cached).toEqual(
+            result.metrics.size.tokens.cache.get,
+          );
+          expect(supply.cache.tokens.prompt).toEqual(
+            result.metrics.size.tokens.input +
+              result.metrics.size.tokens.cache.get,
+          );
+          expect(supply.cache.recorded).toEqual(true);
+        },
+      );
+
+      then('the supply report a caller audits matches snapshot', () => {
+        const { supply } = SCHEMA_OUTPUT_SUPPLY.parse(result);
+        expect(asStableSupply({ supply })).toMatchSnapshot();
+      });
+    });
+  });
 });

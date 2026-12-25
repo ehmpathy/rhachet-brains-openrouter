@@ -1,0 +1,9 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`setCacheRecordReduced given: [case3] a disk where the reduce loses every race when: [t0] the bound runs out then: the message matches snapshot 1`] = `
+"💥 CacheRecordsContendedError: a cache-read record lost every compare-and-set race; the record was not written
+
+{
+  "key": "openrouter.cache-reads.model_test_tag_host"
+}"
+`;

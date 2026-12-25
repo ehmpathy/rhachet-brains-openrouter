@@ -1,5 +1,61 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`getAllQualifiedEndpoints a cache step that empties the set is refused before any call, and names the fix (case=7) 1`] = `
+"✋ ConstraintError: no endpoint of deepseek/deepseek-v4.1-flash keeps every promise. no call was sent.
+
+    1 ← all endpoints
+    1 ← speed>=50tps
+    0 ← cache — lists a read below input
+    0 ← cache — not flagged: read none on warm asks, 7d
+
+each endpoint, cheapest input rate first, and the promise it fails:
+  $0.03/M    relace                       ✗ cache — lists a read below input
+
+fix: no endpoint lists a cache read below its input rate. drop 'cache' from the slug, or choose another model
+
+{
+  "model": "deepseek/deepseek-v4.1-flash",
+  "filters": {
+    "floor": true,
+    "speedMinTps": 50,
+    "region": null,
+    "precision": null,
+    "privacy": null,
+    "priceMaxUsdPerMillion": null,
+    "sort": null,
+    "cache": true
+  }
+}"
+`;
+
+exports[`getAllQualifiedEndpoints a flag step that empties the set names the flag and where it lives 1`] = `
+"✋ ConstraintError: no endpoint of deepseek/deepseek-v4.1-flash keeps every promise. no call was sent.
+
+    1 ← all endpoints
+    1 ← speed>=50tps
+    1 ← cache — lists a read below input
+    0 ← cache — not flagged: read none on warm asks, 7d
+
+each endpoint, cheapest input rate first, and the promise it fails:
+  $0.1/M     lists-a-read                 ✗ cache — not flagged: read none on warm asks, 7d
+
+fix: each host that lists a cache read below its input rate read no cache on warm asks on this machine within 7 days. drop 'cache' from the slug, choose another model, or clear the flags under ~/.rhachet/storage/repo=openrouter/role=any/cache
+
+{
+  "model": "deepseek/deepseek-v4.1-flash",
+  "filters": {
+    "floor": true,
+    "speedMinTps": 50,
+    "region": null,
+    "precision": null,
+    "privacy": null,
+    "priceMaxUsdPerMillion": null,
+    "sort": null,
+    "cache": true
+  }
+}"
+`;
+
 exports[`getAllQualifiedEndpoints a json ask with an effort, on hosts with json and no reasoning, names the reasoning step, never the json one 1`] = `
 "✋ ConstraintError: no endpoint of deepseek/deepseek-v4.1-flash keeps every promise. no call was sent.
 
@@ -23,7 +79,8 @@ fix: no endpoint supports(reasoning). drop the effort from the ask, or choose a 
     "precision": null,
     "privacy": null,
     "priceMaxUsdPerMillion": null,
-    "sort": null
+    "sort": null,
+    "cache": false
   }
 }"
 `;
@@ -50,7 +107,8 @@ fix: every json-capable endpoint answered prose or 0 chars on this machine withi
     "precision": null,
     "privacy": null,
     "priceMaxUsdPerMillion": null,
-    "sort": null
+    "sort": null,
+    "cache": false
   }
 }"
 `;
@@ -77,7 +135,8 @@ fix: no endpoint supports(reasoning). drop the effort from the ask, or choose a 
     "precision": null,
     "privacy": null,
     "priceMaxUsdPerMillion": null,
-    "sort": null
+    "sort": null,
+    "cache": false
   }
 }"
 `;
@@ -104,7 +163,8 @@ fix: drop or loosen the promise where the count reaches 0
     "precision": null,
     "privacy": null,
     "priceMaxUsdPerMillion": null,
-    "sort": null
+    "sort": null,
+    "cache": false
   }
 }"
 `;
@@ -131,7 +191,8 @@ fix: drop or loosen the promise where the count reaches 0
     "precision": null,
     "privacy": null,
     "priceMaxUsdPerMillion": null,
-    "sort": "throughput"
+    "sort": "throughput",
+    "cache": false
   }
 }"
 `;
@@ -157,7 +218,8 @@ fix: no endpoint honors a json schema. ask for a z.string() reply, or choose ano
     "precision": null,
     "privacy": null,
     "priceMaxUsdPerMillion": null,
-    "sort": null
+    "sort": null,
+    "cache": false
   }
 }"
 `;
@@ -183,7 +245,8 @@ fix: lower effort.budget.tokens below 8,000, the largest output limit a host lis
     "precision": null,
     "privacy": null,
     "priceMaxUsdPerMillion": null,
-    "sort": null
+    "sort": null,
+    "cache": false
   }
 }"
 `;
@@ -209,7 +272,8 @@ fix: no endpoint supports(tools). drop that param from the ask, or choose anothe
     "precision": null,
     "privacy": null,
     "priceMaxUsdPerMillion": null,
-    "sort": null
+    "sort": null,
+    "cache": false
   }
 }"
 `;

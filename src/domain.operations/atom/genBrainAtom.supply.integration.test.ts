@@ -58,6 +58,7 @@ const asStableSupply = (input: { supply: SupplyReport }) => ({
           : [],
       }
     : null,
+  cache: `(live read, keys: ${Object.keys(input.supply.cache).join(', ')})`,
 });
 
 describe('genBrainAtom.supply.integration', () => {

@@ -21,6 +21,7 @@ const SCHEMA_ENDPOINTS_BODY = z.object({
         pricing: z.object({
           prompt: z.union([z.string(), z.number()]),
           completion: z.union([z.string(), z.number()]),
+          input_cache_read: z.union([z.string(), z.number()]).nullish(),
         }),
         throughput_last_30m: z
           .union([z.number(), z.object({ p50: z.number().nullish() })])
@@ -48,6 +49,20 @@ const asThroughputTps = (input: {
 };
 
 /**
+ * .what = an endpoint's listed rate for a cached input token, per token
+ * .why = the `cache` promise reads it; a host that lists none, or lists a rate
+ *        that is not a number, has no cache read to offer
+ */
+const asCacheReadRate = (input: {
+  rate: RawEndpoint['pricing']['input_cache_read'];
+}): number | null => {
+  if (input.rate === null || input.rate === undefined) return null;
+  if (typeof input.rate === 'string' && input.rate.trim() === '') return null; // .note = Number('') is 0, a free read that was never listed
+  const rate = Number(input.rate);
+  return Number.isFinite(rate) ? rate : null;
+};
+
+/**
  * .what = the endpoints of one model, cast from openrouter's reply into our shape
  * .why = the supply promises are checked against these fields; a drifted reply
  *        fails loud rather than misroute (`asOpenRouterBodyChecked`)
@@ -69,6 +84,9 @@ export const asOpenRouterEndpoints = (input: {
     supportedParameters: raw.supported_parameters ?? [],
     pricePromptUsdPerToken: Number(raw.pricing.prompt),
     priceCompletionUsdPerToken: Number(raw.pricing.completion),
+    priceCacheReadUsdPerToken: asCacheReadRate({
+      rate: raw.pricing.input_cache_read,
+    }),
     throughputTps: asThroughputTps({ throughput: raw.throughput_last_30m }),
     maxCompletionTokens: raw.max_completion_tokens ?? null,
   }));

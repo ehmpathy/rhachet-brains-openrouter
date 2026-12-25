@@ -22,6 +22,11 @@ those verdicts, and F13–F15 record the calls the re-cut raised.
 | F13 | `cache` admits a host that lists a cache discount and is not flagged | clean | open | 75% |
 | F14 | the floor rank is the affinity; no word, no record | clean | open | 75% |
 | F15 | a tie in rate and speed breaks by tag, last | clean | open | 85% |
+| F16 | a short ask (< 1,024 prompt tokens) never counts a miss toward the flag | clean | open | 80% |
+| F17 | the `cache` refusal is snapped at the unit grain, not live through the built package | clean | open | 85% |
+| F18 | a fault of the cache-read records keeps the served reply, with `recorded: false` | clean | open | 85% |
+| F19 | two warm misses of 1,024+ tokens prove a host reads none for any ask | clean | open | 70% |
+| F20 | the branch is rebased onto main before the pr, never merged from it | dirty | open | 80% |
 
-gaps: none known. the thresholds (F2's 4,096 chars, F4's 2 misses, 5 min, 7 days) are one
-constant each, tuned from `supply.cache` once shipped.
+gaps: none known. the thresholds (F2's 4,096 chars, F4's 2 misses, 5 min, 7 days, F16's 1,024
+tokens) are one constant each, tuned from `supply.cache` once shipped.
