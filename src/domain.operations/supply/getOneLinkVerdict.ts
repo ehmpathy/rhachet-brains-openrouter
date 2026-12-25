@@ -1,5 +1,7 @@
 import { toMilliseconds } from 'iso-time';
 
+import { isNetworkUnreachedError } from './isNetworkUnreachedError';
+
 /**
  * .what = the two addresses the link check reads
  * .why = openrouter's own api, and a neutral host on a separate network; any
@@ -33,16 +35,7 @@ const isAddressUp = async (input: {
     return true;
   } catch (error) {
     // a network failure or a timeout never reached the address: that is the answer
-    // .note = read by name, never `instanceof`: node's fetch raises its errors in
-    //         node's own realm, so they fail `instanceof` in any other (isBodyCutError)
-    const name =
-      typeof error === 'object' && error !== null && 'name' in error
-        ? error.name
-        : null;
-    const isUnreached = ['TypeError', 'TimeoutError', 'AbortError'].includes(
-      String(name),
-    );
-    if (isUnreached) return false;
+    if (isNetworkUnreachedError({ error })) return false;
     throw error;
   }
 };

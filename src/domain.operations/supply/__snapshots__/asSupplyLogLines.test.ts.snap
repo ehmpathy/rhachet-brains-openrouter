@@ -11,7 +11,7 @@ exports[`asSupplyLogLines given: [case2] a walk with each cancel kind, a throttl
 
 exports[`asSupplyLogLines given: [case3] skipped hosts when: [t0] the skips held then: the lines match the snapshot 1`] = `
 [
-  "host skipped: wafer · 2 bad calls in 15 min (observed)",
-  "host skipped: phala · p50 slid 20% under its 30-min high (reported)",
+  "host skipped: wafer · record (observed 2 bad calls in 15 min)",
+  "host skipped: phala · slide (reported p50 100 → 80, −20%)",
 ]
 `;

@@ -2,7 +2,7 @@ import { ConstraintError, MalfunctionError } from 'helpful-errors';
 import OpenAI from 'openai';
 import { getError, given, then, useThen, when } from 'test-fns';
 
-import { asOpenAiStreamable } from '../../.test/assets/asChatStreamFake';
+import { asOpenAiStreamable } from '../../.test/assets/asOpenAiStreamable';
 import { asTimingsMasked } from '../../.test/assets/asTimingsMasked';
 import { genSupplyRecordFake } from '../../.test/assets/genSupplyRecordFake';
 import type { OpenRouterEndpoint } from '../../domain.objects/OpenRouterEndpoint';
@@ -221,6 +221,128 @@ describe('getOneSuppliedCompletion', () => {
       result.supply.attempts.map(({ tag, outcome }) => ({ tag, outcome })),
     ).toEqual([{ tag: 'cheap', outcome: 'served' }]);
     expect(asTimingsMasked({ value: result.supply })).toMatchSnapshot(); // the report a caller audits, first-try serve, floor
+  });
+
+  // .why = every call's outcome feeds the host record (F25), in both supply modes
+  test('a serve of the whole admitted set marks the served host good, once', async () => {
+    const { openai } = genOpenAiFake({ provider: 'Dear' });
+    const record = genSupplyRecordFake();
+    await getOneSuppliedCompletion(
+      {
+        apiKey: 'fake',
+        model: REQUEST.model,
+        request: REQUEST,
+        filters: asSupplyFilters({ segment: 'privacy=full' }),
+        paramsRequired: [],
+        reasoning: null,
+        expectsJson: false,
+      },
+      { ...record, openai, sdkOpenRouterEndpoints: genSdkFake() },
+    );
+    expect(
+      record.marks.map(({ model, tag, bad, speedTps }) => ({
+        model,
+        tag,
+        bad,
+        speedTps,
+      })),
+    ).toEqual([
+      { model: REQUEST.model, tag: 'dear', bad: false, speedTps: null },
+    ]);
+  });
+
+  test('a floor serve is marked once, by the walk, never again by the caller', async () => {
+    const { openai } = genOpenAiFake({ provider: 'Cheap' });
+    const record = genSupplyRecordFake();
+    await getOneSuppliedCompletion(
+      {
+        apiKey: 'fake',
+        model: REQUEST.model,
+        request: REQUEST,
+        filters: asSupplyFilters({ segment: 'floor' }),
+        paramsRequired: [],
+        reasoning: null,
+        expectsJson: false,
+      },
+      { ...record, openai, sdkOpenRouterEndpoints: genSdkFake() },
+    );
+    expect(record.marks.map(({ tag, bad }) => ({ tag, bad }))).toEqual([
+      { tag: 'cheap', bad: false },
+    ]);
+  });
+
+  // .why = a cancel hop is a caller-faced row of the report: its observed figures
+  //        and the link check's verdict must be pinned, timings masked
+  test('a floor ask whose cheapest host never answers reports the latent cancel, then the serve', async () => {
+    // .note = deliberate mutation: `requests` collects what the fake received, local to one case
+    const requests: { provider: { only: string[] } }[] = [];
+    const openai = asOpenAiStreamable({
+      openai: {
+        chat: {
+          completions: {
+            create: async (request: { provider: { only: string[] } }) => {
+              requests.push(request);
+              if (request.provider.only[0] === 'cheap')
+                return new Promise(() => undefined); // a host that never opens the stream
+              return {
+                id: 'gen-dear',
+                provider: 'Dear',
+                usage: { cost: 0.00001 },
+                choices: [
+                  {
+                    index: 0,
+                    finish_reason: 'stop',
+                    message: { role: 'assistant', content: '{"ok":true}' },
+                  },
+                ],
+              };
+            },
+          },
+        },
+      } as unknown as OpenAI, // .note = a fake with only the one method the supply calls. removal: when the context declares that one method as its own structural type
+    });
+    const latencyFast = {
+      p50: { milliseconds: 10 },
+      p75: { milliseconds: 12 },
+      p90: { milliseconds: 15 },
+      p99: { milliseconds: 20 },
+    };
+    const record = genSupplyRecordFake();
+    const result = await getOneSuppliedCompletion(
+      {
+        apiKey: 'fake',
+        model: REQUEST.model,
+        request: REQUEST,
+        filters: asSupplyFilters({ segment: 'floor&latency.p50=max0.05s' }),
+        paramsRequired: [],
+        reasoning: null,
+        expectsJson: false,
+      },
+      {
+        ...record,
+        openai,
+        sdkOpenRouterEndpoints: genSdkFake({
+          endpoints: ENDPOINTS.map((endpoint) => ({
+            ...endpoint,
+            latency: latencyFast,
+          })),
+        }),
+      },
+    );
+    expect(requests.map((r) => r.provider.only)).toEqual([['cheap'], ['dear']]);
+    expect(
+      result.supply.attempts.map(({ tag, outcome }) => ({ tag, outcome })),
+    ).toEqual([
+      { tag: 'cheap', outcome: 'latent' },
+      { tag: 'dear', outcome: 'served' },
+    ]);
+    expect(result.supply.attempts[0]?.observed).not.toEqual(null);
+    expect(result.supply.time?.observed.linkVerdict).toEqual('host');
+    expect(record.marks.map(({ tag, bad }) => ({ tag, bad }))).toEqual([
+      { tag: 'cheap', bad: true },
+      { tag: 'dear', bad: false },
+    ]);
+    expect(asTimingsMasked({ value: result.supply })).toMatchSnapshot(); // the report a caller audits, a latent cancel then a serve
   });
 
   // 🔴 .why = i002: a spread of the reply's extras leaked `errorMessage` into the

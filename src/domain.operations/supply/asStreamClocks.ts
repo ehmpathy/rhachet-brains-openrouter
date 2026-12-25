@@ -1,10 +1,7 @@
 import { toMilliseconds } from 'iso-time';
 
-import {
-  asSpeedFloorTps,
-  SUPPLY_PERCENTILES,
-  type SupplyFilters,
-} from './asSupplyFilters';
+import { asSpeedFloorTps } from './asSpeedFloorTps';
+import { SUPPLY_PERCENTILES, type SupplyFilters } from './asSupplyFilters';
 import { READ_TOKENS_PER_SEC } from './READ_TOKENS_PER_SEC';
 
 /**

@@ -16,6 +16,7 @@ exports[`getOneFloorCompletion given: [case2] the cheapest endpoint throttles (c
 {
   "attempts": [
     {
+      "observed": null,
       "outcome": "throttled",
       "tag": "cheap",
     },
@@ -36,6 +37,7 @@ exports[`getOneFloorCompletion given: [case3] the cheapest endpoint is refused a
 {
   "attempts": [
     {
+      "observed": null,
       "outcome": "refused",
       "tag": "cheap",
     },
@@ -101,6 +103,13 @@ exports[`getOneFloorCompletion given: [case8] the cheapest endpoint answers pros
 {
   "attempts": [
     {
+      "observed": {
+        "firstToken": "<measured>",
+        "outputTokensEst": "<measured>",
+        "speedTps": null,
+        "total": "<measured>",
+        "widestGap": "<measured>",
+      },
       "outcome": "prose",
       "tag": "cheap",
     },
@@ -121,6 +130,7 @@ exports[`getOneFloorCompletion given: [case9] the cheapest endpoint returns a ho
 {
   "attempts": [
     {
+      "observed": null,
       "outcome": "failed",
       "tag": "cheap",
     },
@@ -230,5 +240,57 @@ if answers are slow rather than dead, cap thought (effort on the ask), never a l
   "bound": {
     "milliseconds": 50
   }
+}"
+`;
+
+exports[`getOneFloorCompletion given: [case15] the cheapest host sends no first token in time (F18) when: [t1] the link check finds the caller's network down (F23) then: the message a caller sees matches snapshot 1`] = `
+"✋ ConstraintError: the call to deepseek/deepseek-v4.1-flash went silent, and neither openrouter nor a neutral host answered. the caller's own network is down. no supplier is blamed.
+
+  latent    cheap · observed first token none, — tok/s, widest gap <measured>, <measured> total
+
+fix: check this machine's network, then retry.
+
+{
+  "model": "deepseek/deepseek-v4.1-flash",
+  "attempts": [
+    {
+      "tag": "cheap",
+      "outcome": "latent",
+      "observed": {
+        "total": "<measured>",
+        "firstToken": null,
+        "speedTps": null,
+        "widestGap": "<measured>",
+        "outputTokensEst": "<measured>"
+      }
+    }
+  ],
+  "layer": "caller-network"
+}"
+`;
+
+exports[`getOneFloorCompletion given: [case15] the cheapest host sends no first token in time (F18) when: [t2] the link check finds openrouter down (F23) then: the message a caller sees matches snapshot 1`] = `
+"💥 MalfunctionError: openrouter's api is unreachable while a neutral host answers. the fault is openrouter's, not the supplier's.
+
+  latent    cheap · observed first token none, — tok/s, widest gap <measured>, <measured> total
+
+fix: wait a few minutes and retry.
+
+{
+  "model": "deepseek/deepseek-v4.1-flash",
+  "attempts": [
+    {
+      "tag": "cheap",
+      "outcome": "latent",
+      "observed": {
+        "total": "<measured>",
+        "firstToken": null,
+        "speedTps": null,
+        "widestGap": "<measured>",
+        "outputTokensEst": "<measured>"
+      }
+    }
+  ],
+  "layer": "openrouter"
 }"
 `;

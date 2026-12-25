@@ -3,11 +3,9 @@ import type { IsoDuration } from 'iso-time';
 import OpenAI from 'openai';
 import { getError, given, then, useThen, when } from 'test-fns';
 
-import {
-  asChatStreamFake,
-  type ChatReplyFake,
-} from '../../.test/assets/asChatStreamFake';
+import { asChatStreamFake } from '../../.test/assets/asChatStreamFake';
 import { asTimingsMasked } from '../../.test/assets/asTimingsMasked';
+import type { ChatReplyFake } from '../../.test/assets/ChatReplyFake';
 import { genSupplyRecordFake } from '../../.test/assets/genSupplyRecordFake';
 import { STREAM_CLOCKS_OFF } from '../../.test/assets/STREAM_CLOCKS_OFF';
 import type { OpenRouterEndpoint } from '../../domain.objects/OpenRouterEndpoint';
@@ -59,6 +57,7 @@ const CONTENT_BY_BEHAVIOR: Record<string, string> = {
 const genOpenAiFake = (input: {
   behaviorByTag: Record<string, HostBehavior>;
 }) => {
+  // .note = deliberate mutation: `admits` collects each admitted set the fake received, local to one fake
   const admits: { only: string[]; allowFallbacks: boolean }[] = [];
   // .note = two positional args, as the sdk's `create(body, options)` takes them
   const createReply = async (
@@ -282,6 +281,7 @@ const runWalk = async (input: {
   return {
     servedTag: result.admitted.map((endpoint) => endpoint.tag).join(','),
     attempts: result.attempts.map(({ tag, outcome }) => ({ tag, outcome })), // .note = observed timings vary per run; their own cases read them
+    attemptsMasked: asTimingsMasked({ value: result.attempts }), // each attempt whole, its observed timings masked, for the snapshot
     admitted: admits.map((p) => p.only),
     fallbacks: admits.map((p) => p.allowFallbacks),
     dels,
@@ -295,13 +295,14 @@ const runWalk = async (input: {
  * .why = the caller's `supply.attempts` is this trail plus the serve; a snapshot per
  *        variant lets a reviewer read every trail shape, `prose` included
  *
- * .note = every value comes from the fixtures, so none is masked
+ * .note = each attempt's `observed` shows its shape, with its timings masked;
+ *         every other value comes from the fixtures
  */
 const asStableWalk = (input: {
   scene: Awaited<ReturnType<typeof runWalk>>;
 }) => ({
   sends: input.scene.admitted,
-  attempts: input.scene.attempts,
+  attempts: input.scene.attemptsMasked,
   servedTag: input.scene.servedTag,
 });
 
@@ -913,6 +914,7 @@ describe('getOneFloorCompletion', () => {
   }) => {
     const { openai, admits } = genOpenAiFake(input);
     const { sdkOpenRouterEndpoints } = genSdkFake();
+    // .note = deliberate mutation: `linkChecks` and `marks` collect what the fakes saw, local to one walk
     const linkChecks: string[] = [];
     const marks: { tag: string; bad: boolean }[] = [];
     const outcome = await getOneFloorCompletion(
@@ -1011,6 +1013,11 @@ describe('getOneFloorCompletion', () => {
         expect(message).toContain("the caller's own network is down");
         expect(message).toContain('no supplier is blamed');
       });
+
+      then('the message a caller sees matches snapshot', () => {
+        const message = scene.error instanceof Error ? scene.error.message : '';
+        expect(asTimingsMasked({ value: message })).toMatchSnapshot();
+      });
     });
 
     when('[t2] the link check finds openrouter down (F23)', () => {
@@ -1028,6 +1035,11 @@ describe('getOneFloorCompletion', () => {
         const message = scene.error instanceof Error ? scene.error.message : '';
         expect(message).toContain("the fault is openrouter's");
         expect(scene.sends).toEqual(['cheap']);
+      });
+
+      then('the message a caller sees matches snapshot', () => {
+        const message = scene.error instanceof Error ? scene.error.message : '';
+        expect(asTimingsMasked({ value: message })).toMatchSnapshot();
       });
     });
   });

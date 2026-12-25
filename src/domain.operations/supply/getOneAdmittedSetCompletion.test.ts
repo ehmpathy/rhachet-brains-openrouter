@@ -2,7 +2,7 @@ import { MalfunctionError } from 'helpful-errors';
 import OpenAI from 'openai';
 import { getError, given, then, useThen, when } from 'test-fns';
 
-import { asOpenAiStreamable } from '../../.test/assets/asChatStreamFake';
+import { asOpenAiStreamable } from '../../.test/assets/asOpenAiStreamable';
 import { asTimingsMasked } from '../../.test/assets/asTimingsMasked';
 import { genSupplyRecordFake } from '../../.test/assets/genSupplyRecordFake';
 import { STREAM_CLOCKS_OFF } from '../../.test/assets/STREAM_CLOCKS_OFF';
@@ -277,6 +277,7 @@ const runHop = async (input: {
 }) => {
   const { openai, admits } = genOpenAiFake(input);
   const { dels, sdkOpenRouterEndpoints } = genSdkFake();
+  const record = genSupplyRecordFake();
   const result = await getOneAdmittedSetCompletion(
     {
       model: MODEL,
@@ -290,9 +291,14 @@ const runHop = async (input: {
       faultLast: null,
       bound: { milliseconds: 50 },
     },
-    { ...genSupplyRecordFake(), openai, sdkOpenRouterEndpoints },
+    { ...record, openai, sdkOpenRouterEndpoints },
   );
   return {
+    marks: record.marks.map(({ tag, bad, speedTps }) => ({
+      tag,
+      bad,
+      speedTps,
+    })), // .note = `at` is the clock's; the rest is the mark
     servedId: result.response.id, // .note = the fake names each reply `gen-${tag}`
     admittedFinal: result.admitted.map((endpoint) => endpoint.tag),
     attempts: result.attempts,
@@ -374,6 +380,10 @@ describe('getOneAdmittedSetCompletion', () => {
         expect(scene.attempts).toEqual([]);
       });
 
+      then('no host is marked here: the caller marks the serve', () => {
+        expect(scene.marks).toEqual([]);
+      });
+
       then('the sends and the trail match snapshot', () => {
         expect(
           asTimingsMasked({ value: asStableServe({ scene }) }),
@@ -417,6 +427,10 @@ describe('getOneAdmittedSetCompletion', () => {
         expect(scene.dels).toEqual([]);
       });
 
+      then('the throttled host is marked bad in the host record', () => {
+        expect(scene.marks).toEqual([{ tag: 'A', bad: true, speedTps: null }]);
+      });
+
       then('the sends and the trail match snapshot', () => {
         expect(
           asTimingsMasked({ value: asStableServe({ scene }) }),
@@ -447,6 +461,10 @@ describe('getOneAdmittedSetCompletion', () => {
         expect(scene.attempts).toEqual([
           { tag: 'A', outcome: 'failed', observed: null },
         ]);
+      });
+
+      then('a failed reply leaves no mark in the host record', () => {
+        expect(scene.marks).toEqual([]);
       });
 
       then('the sends and the trail match snapshot', () => {
@@ -712,6 +730,13 @@ describe('getOneAdmittedSetCompletion', () => {
 
       then('the reply is served by the other provider', () => {
         expect(scene.servedId).toEqual('gen-B');
+      });
+
+      then('each endpoint dropped is marked bad in the host record', () => {
+        expect(scene.marks).toEqual([
+          { tag: 'A/fp8', bad: true, speedTps: null },
+          { tag: 'A/bf16', bad: true, speedTps: null },
+        ]);
       });
 
       then('the sends and the trail match snapshot', () => {

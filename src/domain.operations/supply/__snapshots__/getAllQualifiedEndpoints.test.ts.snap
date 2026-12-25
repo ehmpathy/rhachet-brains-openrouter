@@ -325,3 +325,41 @@ fix: no endpoint supports(tools). drop that param from the ask, or choose anothe
   }
 }"
 `;
+
+exports[`getAllQualifiedEndpoints given: [case1] a latency word bounds the reported p99 when: [t1] no host reports a p99, and the bound empties the set then: the refusal names the upstream cause, not the bound 1`] = `
+"✋ ConstraintError: no endpoint of deepseek/deepseek-v4.1-flash keeps every promise. no call was sent.
+
+    2 ← all endpoints
+    0 ← latency.p99<=1s (reported)
+
+each endpoint, cheapest input rate first, its reported figures, and the promise it fails:
+  $0.01/M    quiet-a                      p50 80tps · ttft p90 — p99 — · up5m 99.5%        ✗ latency.p99<=1s (reported)
+  $0.01/M    quiet-b                      p50 80tps · ttft p90 — p99 — · up5m 99.5%        ✗ latency.p99<=1s (reported)
+
+fix: openrouter reports no latency.p99 figure for any host of this model; the word cannot be checked. drop the latency word, or retry later
+
+{
+  "model": "deepseek/deepseek-v4.1-flash",
+  "filters": {
+    "floor": true,
+    "speedMinTps": null,
+    "speedTailMinTps": {
+      "p75": null,
+      "p90": null,
+      "p99": null
+    },
+    "latencyMaxSec": {
+      "p50": null,
+      "p75": null,
+      "p90": null,
+      "p99": 1
+    },
+    "uptimeMinPct": null,
+    "region": null,
+    "precision": null,
+    "privacy": null,
+    "priceMaxUsdPerMillion": null,
+    "sort": null
+  }
+}"
+`;

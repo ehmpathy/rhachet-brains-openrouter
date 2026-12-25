@@ -1,10 +1,7 @@
 import type OpenAI from 'openai';
 import { given, then, useThen, when } from 'test-fns';
 
-import {
-  asChatCompletionFromChunks,
-  asChunkOutputChars,
-} from './asChatCompletionFromChunks';
+import { asChatCompletionFromChunks } from './asChatCompletionFromChunks';
 
 type ChunkDelta = OpenAI.ChatCompletionChunk.Choice.Delta & {
   reasoning?: string;
@@ -178,68 +175,4 @@ describe('asChatCompletionFromChunks', () => {
       });
     });
   });
-});
-
-describe('asChunkOutputChars', () => {
-  const TEST_CASES: {
-    description: string;
-    given: { chunk: OpenAI.ChatCompletionChunk };
-    expect: { output: number };
-  }[] = [
-    {
-      description: 'content characters count',
-      given: { chunk: genChunk({ delta: { content: 'hello' } }) },
-      expect: { output: 5 },
-    },
-    {
-      description: 'thought characters count',
-      given: { chunk: genChunk({ delta: { reasoning: 'hmm…' } }) },
-      expect: { output: 4 },
-    },
-    {
-      description: 'tool argument characters count, across calls',
-      given: {
-        chunk: genChunk({
-          delta: {
-            tool_calls: [
-              { index: 0, function: { arguments: '{"a"' } },
-              { index: 1, function: { arguments: ':1}' } },
-              { index: 2, id: 'call_c' },
-            ],
-          },
-        }),
-      },
-      expect: { output: 7 },
-    },
-    {
-      description: 'content, thought, and tool arguments sum',
-      given: {
-        chunk: genChunk({
-          delta: {
-            content: 'ab',
-            reasoning: 'cde',
-            tool_calls: [{ index: 0, function: { arguments: 'fghi' } }],
-          },
-        }),
-      },
-      expect: { output: 9 },
-    },
-    {
-      description: 'an empty delta counts zero',
-      given: { chunk: genChunk({ delta: {} }) },
-      expect: { output: 0 },
-    },
-    {
-      description: 'a chunk with no choices counts zero',
-      given: { chunk: { ...genChunk({ delta: {} }), choices: [] } },
-      expect: { output: 0 },
-    },
-  ];
-  TEST_CASES.map((thisCase) =>
-    test(thisCase.description, () => {
-      expect(asChunkOutputChars(thisCase.given)).toEqual(
-        thisCase.expect.output,
-      );
-    }),
-  );
 });

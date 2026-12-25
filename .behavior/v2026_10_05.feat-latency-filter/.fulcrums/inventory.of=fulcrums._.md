@@ -37,6 +37,9 @@ axis: `case` — one occurrence per best-guessed fork, appended at the moment of
 | [F31](./inventory.of=fulcrums.case=F31-throttle-retry-in-the-admitted-fallback.md) | the throttle retry runs in the admitted set's fallback walk too | clean | open | 70% |
 | [F32](./inventory.of=fulcrums.case=F32-latent-clock-under-a-p90-default.md) | under the p90 default the latent clock fires at 5s plus read time | clean | open, flagged to the director | 70% |
 | [F33](./inventory.of=fulcrums.case=F33-live-guard-on-floor-hops-only.md) | the live guard holds floor hops; a no-floor ask stays one bounded call | dirty | open, flagged to the director | 70% |
+| [F34](./inventory.of=fulcrums.case=F34-attempt-asserts-project-tag-and-outcome.md) | walk asserts compare attempts by tag and outcome; observed figures have their own cases | clean | open | 80% |
+| [F35](./inventory.of=fulcrums.case=F35-composition-root-wires-fetch-and-console.md) | the composition root wires the global fetch and console | clean | open | 80% |
+| [F36](./inventory.of=fulcrums.case=F36-supply-test-names-errors-via-the-atom.md) | a supply test that names its error via the atom stays, for its own change | dirty | open | 85% |
 
 29 cases: 14 ruled in whole or part, 1 verified, 1 superseded, 13 open. one dirty rework (F17); one
 deferral judged dirty (F28).

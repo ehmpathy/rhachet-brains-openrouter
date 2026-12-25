@@ -189,6 +189,13 @@ const TIERS: BrainAtomSlugOpenRouterBare[] = [
  *
  * .note = strict: the charge lives in `metrics.cost.cash.total`, never here
  */
+/**
+ * .what = an iso duration as the supply time record carries it
+ * .why = every duration in `supply.time` is measured in milliseconds; a drift to
+ *        another unit or shape must fail the parse
+ */
+const SCHEMA_DURATION = z.object({ milliseconds: z.number() }).strict();
+
 const SCHEMA_OUTPUT_SUPPLY = z.object({
   supply: z
     .object({
@@ -202,12 +209,45 @@ const SCHEMA_OUTPUT_SUPPLY = z.object({
       attempts: z.array(z.object({ outcome: z.string() })),
       time: z
         .object({
-          estimated: z.object({
-            expected: z.object({ milliseconds: z.number() }).nullable(),
-          }),
-          observed: z.object({
-            total: z.object({ milliseconds: z.number() }),
-          }),
+          reported: z
+            .object({
+              latency: z
+                .object({
+                  p50: SCHEMA_DURATION.nullable(),
+                  p99: SCHEMA_DURATION.nullable(),
+                })
+                .strict(),
+              throughputTps: z.number().nullable(),
+              uptimePct: z
+                .object({
+                  last5m: z.number().nullable(),
+                  last30m: z.number().nullable(),
+                })
+                .strict(),
+            })
+            .strict()
+            .nullable(),
+          estimated: z
+            .object({ expected: SCHEMA_DURATION.nullable() })
+            .strict(),
+          observed: z
+            .object({
+              total: SCHEMA_DURATION,
+              firstToken: SCHEMA_DURATION.nullable(),
+              speedTps: z.number().nullable(),
+              widestGap: SCHEMA_DURATION,
+              walk: SCHEMA_DURATION,
+              tokens: z
+                .object({
+                  input: z.number().nullable(),
+                  output: z.number().nullable(),
+                  reason: z.number().nullable(),
+                })
+                .strict(),
+              linkVerdict: z.literal('host').nullable(),
+              badCallShareAtPick: z.number(),
+            })
+            .strict(),
           cause: z.enum([
             'within',
             'walk',
@@ -217,6 +257,7 @@ const SCHEMA_OUTPUT_SUPPLY = z.object({
             'stalled',
           ]),
         })
+        .strict()
         .nullable(), // null for an ask that took no floor walk
     })
     .strict(),

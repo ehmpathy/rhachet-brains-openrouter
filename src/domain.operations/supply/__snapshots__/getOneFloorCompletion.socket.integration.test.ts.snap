@@ -102,3 +102,51 @@ fix: add 'floor' to the slug's filters, so the walk steps past a slow or dead ho
   "hint": "a slow or dead host is bounded here; a slow answer is bounded by a thought cap (effort on the ask)"
 }"
 `;
+
+exports[`getOneFloorCompletion.socket.integration given: [case7] one streamed hop, held to the live clocks over a real socket when: [t0] the host trickles under half the speed floor then: the message a caller sees matches snapshot 1`] = `
+"💥 HostFaultError: openrouter's host streamed under half the speed floor; the call was cancelled
+
+fix: add 'floor' to the slug's filters, so the walk steps past a slow or dead host; if answers are slow rather than dead, cap thought (effort on the ask)
+
+{
+  "fault": "crawl",
+  "tags": [
+    "trickle"
+  ],
+  "bound": {
+    "seconds": 20
+  },
+  "observed": {
+    "total": "<measured>",
+    "firstToken": "<measured>",
+    "speedTps": "<measured>",
+    "widestGap": "<measured>",
+    "outputTokensEst": "<measured>"
+  },
+  "hint": "a slow or dead host is bounded here; a slow answer is bounded by a thought cap (effort on the ask)"
+}"
+`;
+
+exports[`getOneFloorCompletion.socket.integration given: [case7] one streamed hop, held to the live clocks over a real socket when: [t1] the host sends one chunk, then goes silent then: the message a caller sees matches snapshot 1`] = `
+"💥 HostFaultError: openrouter's host went silent mid-reply, <measured> with no chunk; the call was cancelled
+
+fix: add 'floor' to the slug's filters, so the walk steps past a slow or dead host; if answers are slow rather than dead, cap thought (effort on the ask)
+
+{
+  "fault": "stalled",
+  "tags": [
+    "pause"
+  ],
+  "bound": {
+    "seconds": 20
+  },
+  "observed": {
+    "total": "<measured>",
+    "firstToken": "<measured>",
+    "speedTps": null,
+    "widestGap": "<measured>",
+    "outputTokensEst": "<measured>"
+  },
+  "hint": "a slow or dead host is bounded here; a slow answer is bounded by a thought cap (effort on the ask)"
+}"
+`;

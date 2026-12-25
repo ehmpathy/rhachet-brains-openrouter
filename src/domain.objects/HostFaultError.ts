@@ -54,8 +54,8 @@ export class HostFaultError extends MalfunctionError {
     fault: HostFaultTransport;
     tags: string[];
     bound: IsoDuration;
-    observed?: ObservedCall | null;
-    silentFor?: IsoDuration | null; // a stall's gap mid-stream; null = the bound ran out
+    observed: ObservedCall | null; // null = the call never streamed
+    silentFor: IsoDuration | null; // a stall's gap mid-stream; null = the bound ran out, or no stall
   }) {
     const isSlow = input.fault !== 'body-cut';
     super(
@@ -63,7 +63,7 @@ export class HostFaultError extends MalfunctionError {
         asHeadline({
           fault: input.fault,
           bound: input.bound,
-          silentFor: input.silentFor ?? null,
+          silentFor: input.silentFor,
         }),
         '',
         isSlow
@@ -74,13 +74,13 @@ export class HostFaultError extends MalfunctionError {
         fault: input.fault,
         tags: input.tags,
         bound: input.bound,
-        observed: input.observed ?? null,
+        observed: input.observed,
         hint: isSlow
           ? 'a slow or dead host is bounded here; a slow answer is bounded by a thought cap (effort on the ask)'
           : 'a transport fault on one host; another host may serve',
       },
     );
     this.fault = input.fault;
-    this.observed = input.observed ?? null;
+    this.observed = input.observed;
   }
 }

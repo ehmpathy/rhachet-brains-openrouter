@@ -126,6 +126,102 @@ exports[`getOneSuppliedCompletion a floor ask admits the cheapest qualified endp
 }
 `;
 
+exports[`getOneSuppliedCompletion a floor ask whose cheapest host never answers reports the latent cancel, then the serve 1`] = `
+{
+  "attempts": [
+    {
+      "observed": {
+        "firstToken": null,
+        "outputTokensEst": "<measured>",
+        "speedTps": null,
+        "total": "<measured>",
+        "widestGap": "<measured>",
+      },
+      "outcome": "latent",
+      "tag": "cheap",
+    },
+    {
+      "observed": {
+        "firstToken": "<measured>",
+        "outputTokensEst": "<measured>",
+        "speedTps": null,
+        "total": "<measured>",
+        "widestGap": "<measured>",
+      },
+      "outcome": "served",
+      "tag": "dear",
+    },
+  ],
+  "choice": {
+    "funnel": [
+      {
+        "left": 2,
+        "promise": "all endpoints",
+      },
+      {
+        "left": 2,
+        "promise": "latency.p50<=0.05s (reported)",
+      },
+    ],
+    "ranked": [
+      {
+        "estUsd": 8e-7,
+        "tag": "cheap",
+        "tps": 90,
+        "verdict": "qualified",
+      },
+      {
+        "estUsd": 0.0000072,
+        "tag": "dear",
+        "tps": 90,
+        "verdict": "qualified",
+      },
+    ],
+    "sort": null,
+    "tokensEstimate": {
+      "input": 8,
+    },
+  },
+  "generationId": "gen-dear",
+  "provider": "Dear",
+  "time": {
+    "cause": "within",
+    "estimated": {
+      "expected": "<measured>",
+    },
+    "observed": {
+      "badCallShareAtPick": 0,
+      "firstToken": "<measured>",
+      "linkVerdict": "host",
+      "speedTps": null,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "reason": null,
+      },
+      "total": "<measured>",
+      "walk": "<measured>",
+      "widestGap": "<measured>",
+    },
+    "reported": {
+      "latency": {
+        "p50": {
+          "milliseconds": 10,
+        },
+        "p99": {
+          "milliseconds": 20,
+        },
+      },
+      "throughputTps": 90,
+      "uptimePct": {
+        "last30m": 99.8,
+        "last5m": 99.5,
+      },
+    },
+  },
+}
+`;
+
 exports[`getOneSuppliedCompletion the request body for a budget matches snapshot 1`] = `
 {
   "messages": [

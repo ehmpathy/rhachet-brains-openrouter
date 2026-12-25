@@ -30,11 +30,11 @@ const TIER_PICK_READ = 'tier-pick';
  * .what = the cache read name of a model's endpoints
  * .why = one name, shared by the read and the drop (case=21), so a drop never misses
  *
- * .note = 'endpoints.v3', never 'endpoints' nor 'endpoints.v2': an entry from a prior
- *         release, with no reported latency or uptime, must never deserialize as this shape.
- *         a release that changes the shape bumps the version
+ * .note = 'endpoints.v4': the disk cache is shared by every installed version on a
+ *         machine, so each shape change takes a version key no other shape has claimed;
+ *         the keys before it hold other shapes
  */
-const ENDPOINTS_READ = 'endpoints.v3';
+const ENDPOINTS_READ = 'endpoints.v4';
 const SCHEMA_TIER_PICK = z.object({ model: z.string() });
 
 /**

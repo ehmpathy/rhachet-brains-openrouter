@@ -41,7 +41,8 @@ const asMessageMasked = (input: { message: string }): string =>
     .replace(/\d+\.\ds total/g, '<measured> total')
     .replace(/widest gap \d+\.\ds/g, 'widest gap <measured>')
     .replace(/first token \d+\.\ds/g, 'first token <measured>')
-    .replace(/[\d.]+ tok\/s/g, '<measured> tok/s');
+    .replace(/[\d.]+ tok\/s/g, '<measured> tok/s')
+    .replace(/mid-reply, \d+s with no chunk/g, 'mid-reply, <measured> with no chunk');
 
 /**
  * .what = a value with each measured timing replaced by a fixed mark

@@ -2,7 +2,6 @@ import { ConstraintError } from 'helpful-errors';
 import { getError } from 'test-fns';
 
 import {
-  asSpeedFloorTps,
   asSupplyFilters,
   SUPPLY_FILTERS_DEFAULT_SEGMENT,
 } from './asSupplyFilters';
@@ -206,22 +205,5 @@ describe('asSupplyFilters', () => {
       asSupplyFilters({ segment: 'latency.p95=max10s' }),
     );
     expect(error.message).toContain('p50 · p75 · p90 · p99');
-  });
-});
-
-describe('asSpeedFloorTps', () => {
-  test('reads the slowest speed word', () => {
-    expect(
-      asSpeedFloorTps({
-        filters: asSupplyFilters({
-          segment: 'speed=min50tps&speed.p90=min40tps',
-        }),
-      }),
-    ).toEqual(40);
-  });
-  test('reads null where no speed word is written', () => {
-    expect(
-      asSpeedFloorTps({ filters: asSupplyFilters({ segment: 'floor' }) }),
-    ).toEqual(null);
   });
 });

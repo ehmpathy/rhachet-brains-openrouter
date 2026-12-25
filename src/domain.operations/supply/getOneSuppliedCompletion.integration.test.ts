@@ -3,7 +3,7 @@ import OpenAI from 'openai';
 import { getError, given, then, useBeforeAll, useThen, when } from 'test-fns';
 
 import { createServer } from 'node:http';
-import { asChatSseFromReply } from '../../.test/assets/asChatStreamFake';
+import { asChatSseFromReply } from '../../.test/assets/asChatSseFromReply';
 import { genSupplyRecordFake } from '../../.test/assets/genSupplyRecordFake';
 import type { OpenRouterEndpoint } from '../../domain.objects/OpenRouterEndpoint';
 import { asSupplyFilters } from './asSupplyFilters';

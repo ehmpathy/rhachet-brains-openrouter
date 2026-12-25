@@ -33,6 +33,8 @@ export const getOneCompletionWithinBound = async (
           fault: 'stalled',
           tags: input.tags,
           bound: input.bound,
+          observed: null,
+          silentFor: null,
         }),
       ),
     ),
@@ -55,6 +57,8 @@ export const getOneCompletionWithinBound = async (
         fault: 'body-cut',
         tags: input.tags,
         bound: input.bound,
+        observed: null,
+        silentFor: null,
       });
 
     // a call the bound aborted, or the sdk's own timer ended, surfaces as a stall
@@ -65,6 +69,8 @@ export const getOneCompletionWithinBound = async (
         fault: 'stalled',
         tags: input.tags,
         bound: input.bound,
+        observed: null,
+        silentFor: null,
       });
     throw error;
   } finally {

@@ -141,6 +141,8 @@ describe('getOneAskErrorNamed', () => {
       fault: 'stalled',
       tags: ['alpha'],
       bound: { minutes: 10 },
+      observed: null,
+      silentFor: null,
     });
     when('[t0] the error is named', () => {
       const result = useThen('it resolves', () =>

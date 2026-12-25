@@ -58,7 +58,7 @@ export const daoHostRecord = {
     Object.fromEntries(
       input.tags.map((tag) => [
         tag,
-        marksByHost.get(asHostKey({ model: input.model, tag })) ?? [],
+        [...(marksByHost.get(asHostKey({ model: input.model, tag })) ?? [])], // a copy, so a caller cannot mutate the store
       ]),
     ),
 

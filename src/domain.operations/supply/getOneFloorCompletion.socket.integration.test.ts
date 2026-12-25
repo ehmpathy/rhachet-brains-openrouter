@@ -3,7 +3,7 @@ import OpenAI from 'openai';
 import { getError, given, then, useBeforeAll, useThen, when } from 'test-fns';
 
 import { createServer, type IncomingMessage, type Server } from 'node:http';
-import { asChatSseFromReply } from '../../.test/assets/asChatStreamFake';
+import { asChatSseFromReply } from '../../.test/assets/asChatSseFromReply';
 import { asTimingsMasked } from '../../.test/assets/asTimingsMasked';
 import { genSupplyRecordFake } from '../../.test/assets/genSupplyRecordFake';
 import { STREAM_CLOCKS_OFF } from '../../.test/assets/STREAM_CLOCKS_OFF';
@@ -647,6 +647,12 @@ describe('getOneFloorCompletion.socket.integration', () => {
             expect(observed?.speedTps ?? 0).toBeLessThan(25);
           },
         );
+
+        then('the message a caller sees matches snapshot', () => {
+          expect(
+            asTimingsMasked({ value: scene.error.message }),
+          ).toMatchSnapshot();
+        });
       });
 
       when('[t1] the host sends one chunk, then goes silent', () => {
@@ -667,6 +673,12 @@ describe('getOneFloorCompletion.socket.integration', () => {
             expect(scene.error.message).toContain('went silent mid-reply');
           },
         );
+
+        then('the message a caller sees matches snapshot', () => {
+          expect(
+            asTimingsMasked({ value: scene.error.message }),
+          ).toMatchSnapshot();
+        });
       });
     },
   );

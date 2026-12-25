@@ -1,5 +1,5 @@
 import { ConstraintError, MalfunctionError } from 'helpful-errors';
-import { type IsoDuration, now, sleep } from 'iso-time';
+import { type IsoDuration, now, sleep, toMilliseconds } from 'iso-time';
 import type OpenAI from 'openai';
 
 import type { FloorAttempt } from '../../domain.objects/FloorAttempt';
@@ -7,18 +7,22 @@ import { isHostFaultCancel } from '../../domain.objects/HostFault';
 import { HostFaultError } from '../../domain.objects/HostFaultError';
 import type { ObservedCall } from '../../domain.objects/ObservedCall';
 import type { OpenRouterEndpoint } from '../../domain.objects/OpenRouterEndpoint';
-import { asCallMarkGrade } from './asCallMarkGrade';
+import { asHostCallMark } from './asHostCallMark';
 import { asHostFault } from './asHostFault';
 import { asObservedPhrase } from './asObservedPhrase';
 import { asRetryAfter } from './asRetryAfter';
+import { asSpeedFloorTps } from './asSpeedFloorTps';
 import type { asStreamClocks } from './asStreamClocks';
-import { asSpeedFloorTps, type SupplyFilters } from './asSupplyFilters';
+import type { SupplyFilters } from './asSupplyFilters';
 import type { DaoHostRecord } from './daoHostRecord';
 import { getOneCancelCount } from './getOneCancelCount';
 import { getOneCompletionFromEndpoint } from './getOneCompletionFromEndpoint';
 import { getOneFloorExhaustedError } from './getOneFloorExhaustedError';
+import { getOneThrottleRetryQueue } from './getOneThrottleRetryQueue';
+import { RETRY_AFTER_DEFAULT } from './RETRY_AFTER_DEFAULT';
 import type { SdkOpenRouterEndpoints } from './sdkOpenRouterEndpoints';
 import { setHostFaultNoted } from './setHostFaultNoted';
+import { THROTTLE_ATTEMPTS_MIN } from './THROTTLE_ATTEMPTS_MIN';
 
 type ChatRequest = OpenAI.ChatCompletionCreateParamsNonStreaming; // .note = the openai sdk's own type name
 
@@ -30,13 +34,6 @@ type ChatRequest = OpenAI.ChatCompletionCreateParamsNonStreaming; // .note = the
  *        and names the hosts it left untried (F22)
  */
 const CANCELS_PER_WALK_MAX = 2;
-
-/**
- * .what = how many sends a throttled walk owes before it gives up
- * .why = a 429 never bills, so a generous retry is free; a model with fewer than
- *        3 qualified hosts still gets 3 sends (F22)
- */
-const THROTTLE_ATTEMPTS_MIN = 3;
 
 /**
  * .what = the longest `retry-after` the walk will wait out
@@ -128,6 +125,16 @@ const asLinkLayerError = (input: {
 };
 
 /**
+ * .what = the wait a throttle asks for: its `retry-after`, else the default
+ * .why = openrouter may send a 429 with no `retry-after`; the walk then waits
+ *        RETRY_AFTER_DEFAULT, never a hidden guess
+ */
+const asThrottleWait = (input: { retryAfter: string | null }): IsoDuration =>
+  input.retryAfter === null
+    ? RETRY_AFTER_DEFAULT
+    : { seconds: Number(input.retryAfter) };
+
+/**
  * .what = whether a walk that ran out of hosts may wait out a throttle and send again
  * .why = a 429 never bills; a walk whose every send was throttled, under 3 sends,
  *        waits openrouter's `retry-after` (≤ 30s) and sends again (F22)
@@ -139,12 +146,12 @@ const isThrottleRetryOwed = (input: {
   const allThrottled =
     input.attempts.length > 0 &&
     input.attempts.every((attempt) => attempt.outcome === 'throttled');
-  const retryAfterSec = Number(input.retryAfter ?? 1);
+  const waitMs = toMilliseconds(asThrottleWait(input));
   return (
     allThrottled &&
     input.attempts.length < THROTTLE_ATTEMPTS_MIN &&
-    Number.isFinite(retryAfterSec) &&
-    retryAfterSec <= THROTTLE_WAIT_MAX.seconds
+    Number.isFinite(waitMs) &&
+    waitMs <= toMilliseconds(THROTTLE_WAIT_MAX)
   );
 };
 
@@ -166,7 +173,8 @@ const isThrottleRetryOwed = (input: {
  *         refusal and a cancel the link check blamed on another layer
  * .note = a reply cut at the output limit is no host fault, so it never steps:
  *         another host would spend the same thought again
- * .note = the serve itself is recorded by the caller, once for both supply modes
+ * .note = the walk marks its own serve in the host record; the caller only adds
+ *         the served row to `attempts`
  */
 export const getOneFloorCompletion = async (
   input: {
@@ -200,14 +208,11 @@ export const getOneFloorCompletion = async (
   // every qualified endpoint was tried and none served; a throttled walk may wait and send again
   const [endpoint, ...rest] = input.queue;
   if (!endpoint && isThrottleRetryOwed(input)) {
-    await sleep({ seconds: Number(input.retryAfter ?? 1) });
+    await sleep(asThrottleWait(input));
     return getOneFloorCompletion(
       {
         ...input,
-        queue: input.qualified.slice(
-          0,
-          THROTTLE_ATTEMPTS_MIN - input.attempts.length,
-        ),
+        queue: getOneThrottleRetryQueue(input),
       },
       context,
     );
@@ -233,31 +238,20 @@ export const getOneFloorCompletion = async (
     expectsJson: input.expectsJson,
   });
 
-  // record one hop's mark in this process's host record
-  const setMark = (attempt: FloorAttempt): void => {
-    const grade = asCallMarkGrade({
-      attempt,
-      speedFloorTps: asSpeedFloorTps({ filters: input.filters }),
-    });
-    if (grade === 'none') return;
-    context.daoHostRecord.set({
-      mark: {
-        model: input.model,
-        tag: attempt.tag,
-        at: now({ precision: 'milli.x10^-3' }),
-        bad: grade === 'bad',
-        speedTps:
-          attempt.outcome === 'served'
-            ? (attempt.observed?.speedTps ?? null)
-            : null,
-      },
-    });
-  };
+  // each hop's mark is graded by what was observed, against the slug's speed floor
+  const speedFloorTps = asSpeedFloorTps({ filters: input.filters });
+  const at = now({ precision: 'milli.x10^-3' });
 
   // the host served: mark it, good or bad by what was observed
   const { fault } = hop;
   if (fault === null && hop.response !== null) {
-    setMark({ tag: endpoint.tag, outcome: 'served', observed: hop.observed });
+    const markServed = asHostCallMark({
+      attempt: { tag: endpoint.tag, outcome: 'served', observed: hop.observed },
+      model: input.model,
+      at,
+      speedFloorTps,
+    });
+    if (markServed) context.daoHostRecord.set({ mark: markServed });
     return {
       response: hop.response,
       admitted: [endpoint],
@@ -290,7 +284,13 @@ export const getOneFloorCompletion = async (
     { fault: fault.outcome, model: input.model, tag: endpoint.tag },
     context,
   );
-  setMark(attempt);
+  const markFault = asHostCallMark({
+    attempt,
+    model: input.model,
+    at,
+    speedFloorTps,
+  });
+  if (markFault) context.daoHostRecord.set({ mark: markFault });
   return getOneFloorCompletion(
     {
       ...input,

@@ -12,6 +12,7 @@ import type { HostFigureRead } from './daoHostFigures';
 import { getOneHostSlide } from './getOneHostSlide';
 import type { getOneHostView } from './getOneHostView';
 import { getOneNoQualifiedEndpointError } from './getOneNoQualifiedEndpointError';
+import { getOneQualifiedSet } from './getOneQualifiedSet';
 
 /**
  * .what = what this process's own calls say about one host
@@ -84,8 +85,13 @@ const asObservedSlowEnd = (input: {
   percentile: SupplySpeedTailPercentile;
 }): number => {
   const sorted = [...input.speedsTps].sort((a, b) => a - b);
-  const share = 1 - Number(input.percentile.slice(1)) / 100;
-  const at = Math.min(sorted.length - 1, Math.floor(share * sorted.length));
+  // .note = integer math: `1 - 0.9` reads just under 0.1 in floating point, which
+  //         would pick one call slower than the word promises
+  const sharePct = 100 - Number(input.percentile.slice(1));
+  const at = Math.min(
+    sorted.length - 1,
+    Math.floor((sharePct * sorted.length) / 100),
+  );
   return sorted[at] ?? 0;
 };
 
@@ -93,11 +99,17 @@ const asObservedSlowEnd = (input: {
  * .what = one promise, as a check an endpoint keeps or fails, with the fix where it empties the set
  * .why = the same list drives the filter, the funnel, each exclusion reason, and the
  *        refusal's fix line, so a fix can never drift from the step it names
+ *
+ * .note = `failedAs` names the figure a failed host read, for its verdict; null = the
+ *         promise label alone. the funnel step always shows the promise label
+ * .note = `fix` reads the endpoints that reached the step, so a fix can name an
+ *         upstream cause (a figure no host reports) rather than the caller's bound
  */
 type PromiseCheck = {
   promise: string;
   keep: (endpoint: OpenRouterEndpoint) => boolean;
-  fix: string;
+  failedAs: ((endpoint: OpenRouterEndpoint) => string) | null;
+  fix: (input: { reached: OpenRouterEndpoint[] }) => string;
 };
 
 // the fix where no host survives a filter word of the slug
@@ -108,6 +120,57 @@ const FIX_BOUND_LATENCY =
   'fix: raise the latency bound where the count reaches 0, or drop it';
 const FIX_BOUND_FLOOR =
   'fix: lower the bound where the count reaches 0, or drop it';
+
+/**
+ * .what = the fix where a latency bound empties the set
+ * .why = when no host that reached the step reports a latency figure at this
+ *        percentile, the bound is no fault of the caller's: openrouter stopped the
+ *        report, so the refusal names that upstream cause (case=6)
+ */
+const asLatencyFix = (input: {
+  reached: OpenRouterEndpoint[];
+  percentile: (typeof SUPPLY_PERCENTILES)[number];
+}): string => {
+  const isUnreported = input.reached.every(
+    (endpoint) => endpoint.latency[input.percentile] === null,
+  );
+  if (isUnreported)
+    return `fix: openrouter reports no latency.${input.percentile} figure for any host of this model; the word cannot be checked. drop the latency word, or retry later`;
+  return FIX_BOUND_LATENCY;
+};
+
+/**
+ * .what = the speed a `speed.pN` word reads for one host, and the phrase that names its source
+ * .why = with 10 or more observed calls, the slow end of our own calls; else the
+ *        reported p50 stands in (F24). a failed host's verdict names the figure read (case=19)
+ */
+const asSpeedTailRead = (input: {
+  endpoint: OpenRouterEndpoint;
+  view: HostView;
+  percentile: SupplySpeedTailPercentile;
+}): { tps: number | null; phrase: string } => {
+  const calls = input.view.speedsTps.length;
+  const callsPhrase = `${calls} call${calls === 1 ? '' : 's'}`;
+
+  // enough observed calls: read the slow end of our own calls
+  if (calls >= OBSERVED_CALLS_MIN) {
+    const tps = asObservedSlowEnd({
+      speedsTps: input.view.speedsTps,
+      percentile: input.percentile,
+    });
+    return {
+      tps,
+      phrase: `observed ${Math.round(tps * 10) / 10}tps over ${callsPhrase}`,
+    };
+  }
+
+  // else the reported p50 stands in
+  const tps = input.endpoint.throughputTps;
+  return {
+    tps,
+    phrase: `reported p50 ${tps === null ? '—' : `${tps}tps`}, ${callsPhrase}`,
+  };
+};
 
 /**
  * .what = the fix line where no host lists one param the ask needs
@@ -167,7 +230,8 @@ const getAllPromiseChecks = (input: {
     ...input.paramsRequired.map((param) => ({
       promise: `supports(${param})`,
       keep: (e: OpenRouterEndpoint) => e.supportedParameters.includes(param),
-      fix: asParamFix({ param }),
+      failedAs: null,
+      fix: () => asParamFix({ param }),
     })),
     input.tokensThoughtBudget !== null
       ? {
@@ -176,17 +240,21 @@ const getAllPromiseChecks = (input: {
           keep: (e) =>
             e.maxCompletionTokens === null ||
             (input.tokensThoughtBudget ?? 0) < e.maxCompletionTokens,
-          fix: asThoughtBudgetFix({
-            endpoints: input.endpoints,
-            paramsRequired: input.paramsRequired,
-          }),
+          failedAs: null,
+          fix: () =>
+            asThoughtBudgetFix({
+              endpoints: input.endpoints,
+              paramsRequired: input.paramsRequired,
+            }),
         }
       : null,
     input.tagsJsonIgnored.length
       ? {
           promise: 'honors(json) — no prose or 0-char reply seen, 7d',
           keep: (e) => !input.tagsJsonIgnored.includes(e.tag),
-          fix: 'fix: every json-capable endpoint answered prose or 0 chars on this machine within 7 days. ask for a z.string() reply, or choose another model',
+          failedAs: null,
+          fix: () =>
+            'fix: every json-capable endpoint answered prose or 0 chars on this machine within 7 days. ask for a z.string() reply, or choose another model',
         }
       : null,
     filters.speedMinTps !== null
@@ -195,24 +263,24 @@ const getAllPromiseChecks = (input: {
           keep: (e) =>
             e.throughputTps !== null &&
             e.throughputTps >= (filters.speedMinTps ?? 0),
-          fix: FIX_BOUND_FLOOR,
+          failedAs: null,
+          fix: () => FIX_BOUND_FLOOR,
         }
       : null,
     ...(['p75', 'p90', 'p99'] as const).map((percentile) => {
       const minTps = filters.speedTailMinTps[percentile];
       if (minTps === null) return null;
+      const asRead = (e: OpenRouterEndpoint) =>
+        asSpeedTailRead({ endpoint: e, view: asView(e.tag), percentile });
       return {
         promise: `speed.${percentile}>=${minTps}tps (observed, else reported p50 under ${OBSERVED_CALLS_MIN} calls)`,
         keep: (e: OpenRouterEndpoint) => {
-          const view = asView(e.tag);
-          if (view.speedsTps.length >= OBSERVED_CALLS_MIN)
-            return (
-              asObservedSlowEnd({ speedsTps: view.speedsTps, percentile }) >=
-              minTps
-            );
-          return e.throughputTps !== null && e.throughputTps >= minTps;
+          const read = asRead(e);
+          return read.tps !== null && read.tps >= minTps;
         },
-        fix: FIX_BOUND_FLOOR,
+        failedAs: (e: OpenRouterEndpoint) =>
+          `speed.${percentile}>=${minTps}tps (${asRead(e).phrase})`,
+        fix: () => FIX_BOUND_FLOOR,
       };
     }),
     ...SUPPLY_PERCENTILES.map((percentile) => {
@@ -224,7 +292,9 @@ const getAllPromiseChecks = (input: {
           const latency = e.latency[percentile];
           return latency !== null && toMilliseconds(latency) <= maxSec * 1000;
         },
-        fix: FIX_BOUND_LATENCY,
+        failedAs: null,
+        fix: ({ reached }: { reached: OpenRouterEndpoint[] }) =>
+          asLatencyFix({ reached, percentile }),
       };
     }),
     filters.uptimeMinPct !== null
@@ -235,28 +305,32 @@ const getAllPromiseChecks = (input: {
             e.uptimePct.last30m !== null &&
             e.uptimePct.last5m >= (filters.uptimeMinPct ?? 0) &&
             e.uptimePct.last30m >= (filters.uptimeMinPct ?? 0),
-          fix: FIX_BOUND_FLOOR,
+          failedAs: null,
+          fix: () => FIX_BOUND_FLOOR,
         }
       : null,
     filters.precision !== null
       ? {
           promise: `precision=${filters.precision}`,
           keep: (e) => e.quantization === filters.precision,
-          fix: FIX_FILTER,
+          failedAs: null,
+          fix: () => FIX_FILTER,
         }
       : null,
     filters.privacy === 'full'
       ? {
           promise: 'privacy=full (zdr list)',
           keep: (e) => e.zdr,
-          fix: FIX_FILTER,
+          failedAs: null,
+          fix: () => FIX_FILTER,
         }
       : null,
     filters.region === 'usa'
       ? {
           promise: 'region=usa',
           keep: (e) => isUsaTag({ tag: e.tag }),
-          fix: FIX_FILTER,
+          failedAs: null,
+          fix: () => FIX_FILTER,
         }
       : null,
     filters.priceMaxUsdPerMillion !== null
@@ -267,7 +341,8 @@ const getAllPromiseChecks = (input: {
               (filters.priceMaxUsdPerMillion ?? 0) &&
             e.priceCompletionUsdPerToken * 1e6 <=
               (filters.priceMaxUsdPerMillion ?? 0),
-          fix: FIX_FILTER,
+          failedAs: null,
+          fix: () => FIX_FILTER,
         }
       : null,
   ];
@@ -293,6 +368,20 @@ const asSkipReason = (input: {
   if (slide)
     return `skip: slide (reported p50 ${slide.highTps} → ${slide.nowTps}, −${Math.round(slide.dropFraction * 100)}%)`;
   return null;
+};
+
+/**
+ * .what = the first promise an endpoint fails, as its verdict shows it; null if it keeps all
+ * .why = a check that reads a figure names it for the failed host (`failedAs`); else
+ *        the promise label stands
+ */
+const asFailedVerdict = (input: {
+  endpoint: OpenRouterEndpoint;
+  checks: PromiseCheck[];
+}): string | null => {
+  const checkFailed = input.checks.find((check) => !check.keep(input.endpoint));
+  if (!checkFailed) return null;
+  return checkFailed.failedAs?.(input.endpoint) ?? checkFailed.promise;
 };
 
 /**
@@ -322,8 +411,7 @@ const getAllRankedVerdicts = (input: {
         endpoint,
         tokens: input.tokens,
       });
-      const failed =
-        input.checks.find((check) => !check.keep(endpoint))?.promise ?? null;
+      const failed = asFailedVerdict({ endpoint, checks: input.checks });
       return {
         endpoint,
         estUsd,
@@ -392,15 +480,25 @@ const getAllFunnelSteps = (input: {
 
 /**
  * .what = the fix line for an empty funnel: the fix of the check that emptied it
- * .why = each check carries its own fix, so no label is parsed back into a cause
+ * .why = each check carries its own fix, so no label is parsed back into a cause;
+ *        the fix reads the endpoints that reached the step
  */
 const getOneEmptyFunnelFix = (input: {
+  endpoints: OpenRouterEndpoint[];
   checks: PromiseCheck[];
   funnel: { left: number }[];
 }): string => {
   // funnel row 0 is "all endpoints"; row n+1 is check n
   const rowEmptied = input.funnel.findIndex((f) => f.left === 0);
-  return input.checks[rowEmptied - 1]?.fix ?? FIX_FILTER;
+  const checkAt = rowEmptied - 1;
+  const checkEmptied = input.checks[checkAt];
+  if (!checkEmptied) return FIX_FILTER;
+
+  // the endpoints that kept every promise before the one that emptied the set
+  const reached = input.endpoints.filter((endpoint) =>
+    input.checks.slice(0, checkAt).every((check) => check.keep(endpoint)),
+  );
+  return checkEmptied.fix({ reached });
 };
 
 /**
@@ -448,23 +546,22 @@ export const getAllQualifiedEndpoints = (input: {
     hostReads: input.hostReads,
   });
   const funnel = getAllFunnelSteps({ endpoints: input.endpoints, checks });
-  const keptByWords = verdicts.filter((v) => v.failed === null);
+
+  // keep the hosts that keep every promise; the skips move hosts aside, but never empty the set
+  const { qualified, skipsLifted } = getOneQualifiedSet({ verdicts });
 
   // refuse an empty set, with the step that emptied it
-  if (keptByWords.length === 0)
+  if (qualified.length === 0)
     throw getOneNoQualifiedEndpointError({
       model: input.model,
       filters: input.filters,
       funnel,
       verdicts,
-      fix: getOneEmptyFunnelFix({ checks, funnel }),
+      fix: getOneEmptyFunnelFix({
+        endpoints: input.endpoints,
+        checks,
+        funnel,
+      }),
     });
-
-  // the skips move hosts aside, but never empty the set
-  const keptBySkips = keptByWords.filter((v) => v.skipped === null);
-  const skipsLifted = keptBySkips.length === 0;
-  const qualified = (skipsLifted ? keptByWords : keptBySkips).map(
-    (v) => v.endpoint,
-  );
   return { qualified, funnel, verdicts, skipsLifted };
 };

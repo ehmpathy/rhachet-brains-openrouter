@@ -4,16 +4,21 @@ import type OpenAI from 'openai';
 import type { OpenRouterReasoning } from '../../domain.objects/OpenRouterReasoning';
 import type { SupplyReport } from '../../domain.objects/SupplyReport';
 import { asBadCallShare } from './asBadCallShare';
+import { asHostCallMark } from './asHostCallMark';
+import { asHostFigureReads } from './asHostFigureReads';
 import { asRankedReport } from './asRankedReport';
+import { asSkippedHosts } from './asSkippedHosts';
+import { asSpeedFloorTps } from './asSpeedFloorTps';
 import { asStreamClocks } from './asStreamClocks';
 import { asSupplyFactsFromReply } from './asSupplyFactsFromReply';
-import { asSpeedFloorTps, type SupplyFilters } from './asSupplyFilters';
+import type { SupplyFilters } from './asSupplyFilters';
 import { asSupplyLogLines } from './asSupplyLogLines';
 import { asSupplyTime } from './asSupplyTime';
 import { asThoughtLevel } from './asThoughtLevel';
 import { asTokensThoughtBudget } from './asTokensThoughtBudget';
 import type { DaoHostFigures } from './daoHostFigures';
 import type { DaoHostRecord } from './daoHostRecord';
+import { getAllHostViews } from './getAllHostViews';
 import { getAllQualifiedEndpoints } from './getAllQualifiedEndpoints';
 import { getOneAdmittedSetCompletion } from './getOneAdmittedSetCompletion';
 import { getOneFloorCompletion } from './getOneFloorCompletion';
@@ -23,6 +28,7 @@ import { getOneServedEndpoint } from './getOneServedEndpoint';
 import { getOneTokensEstimate } from './getOneTokensEstimate';
 import { HOP_STALL_BOUND } from './HOP_STALL_BOUND';
 import type { SdkOpenRouterEndpoints } from './sdkOpenRouterEndpoints';
+import { setSupplyLogLines } from './setSupplyLogLines';
 
 type ChatRequest = OpenAI.ChatCompletionCreateParamsNonStreaming; // .note = the openai sdk's own type name
 
@@ -101,20 +107,16 @@ export const getOneSuppliedCompletion = async (
   // read what this process's own calls and prior reads say of each host, then add this read
   const asOf = now({ precision: 'milli.x10^-3' });
   const marksByTag = context.daoHostRecord.getAll({ model: input.model, tags });
-  const hostViews = Object.fromEntries(
-    tags.map((tag) => [
-      tag,
-      getOneHostView({ marks: marksByTag[tag] ?? [], asOf }),
-    ]),
-  );
-  const hostReads = context.daoHostFigures.getAll({ model: input.model, tags });
+  const hostViews = getAllHostViews({ tags, marksByTag, asOf });
+  const hostReads = context.daoHostFigures.getAll({
+    model: input.model,
+    tags,
+    asOf,
+  });
   context.daoHostFigures.setAll({
     model: input.model,
     at: asOf,
-    reads: endpoints.map((endpoint) => ({
-      tag: endpoint.tag,
-      throughputTps: endpoint.throughputTps,
-    })),
+    reads: asHostFigureReads({ endpoints }),
   });
 
   // rank every endpoint by expected cost, and keep only the qualified
@@ -191,6 +193,19 @@ export const getOneSuppliedCompletion = async (
     generationId: facts.generationId,
   });
 
+  // a serve of the whole admitted set streamed naught to observe: mark its host
+  // good here; the floor walk marks its own serve
+  const markServed =
+    observed === null
+      ? asHostCallMark({
+          attempt: { tag: served.tag, outcome: 'served', observed: null },
+          model: input.model,
+          at: now({ precision: 'milli.x10^-3' }),
+          speedFloorTps: asSpeedFloorTps({ filters: input.filters }),
+        })
+      : null;
+  if (markServed) context.daoHostRecord.set({ mark: markServed });
+
   // the ask's time and cause, and a line for each cancel, skip, and slow ask
   const attemptsAll = [
     ...attempts,
@@ -210,15 +225,14 @@ export const getOneSuppliedCompletion = async (
       view: hostViews[served.tag] ?? getOneHostView({ marks: [], asOf }),
     }),
   });
-  asSupplyLogLines({
+  const lines = asSupplyLogLines({
     attempts: attemptsAll,
     endpoints,
-    skipped: verdicts.flatMap((v) =>
-      v.skipped === null ? [] : [{ tag: v.endpoint.tag, why: v.skipped }],
-    ),
+    skipped: asSkippedHosts({ verdicts }),
     skipsLifted,
     time,
-  }).forEach((line) => context.log.warn(line));
+  });
+  setSupplyLogLines({ lines }, context);
 
   // report the choice: each promise's toll, and why each cheaper endpoint lost
   return {
@@ -234,7 +248,11 @@ export const getOneSuppliedCompletion = async (
         tokensEstimate,
         sort: input.filters.sort,
         funnel,
-        ranked: asRankedReport({ verdicts, servedTag: served.tag }),
+        ranked: asRankedReport({
+          verdicts,
+          servedTag: served.tag,
+          skipsLifted,
+        }),
       },
       time,
     },

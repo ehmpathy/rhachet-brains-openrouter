@@ -288,7 +288,8 @@ earlier retry. every other fault is forgotten once the ask ends. no fault bans a
 - no floor: a fault marked as a host's that names no admitted host walks the rest one host per
   send, as `floor` does
 - `retry-after` is reported, and waited on only when every send of a walk was throttled and the walk
-  holds fewer than 3 sends. without `floor` the openai client retries the send twice, up to 60s each
+  holds fewer than 3 sends. a throttle with no `retry-after` waits 1s. without `floor` the openai
+  client retries the send twice, up to 60s each
 - a host stepped past may still bill (an empty reply, an aborted hop). that spend shows in
   openrouter's activity log, not in `cash.total`
 

@@ -171,10 +171,10 @@ describe('asSupplyLogLines', () => {
           endpoints: ENDPOINTS_REPORTED,
           attempts: [ATTEMPT_SERVED],
           skipped: [
-            { tag: 'wafer', why: '2 bad calls in 15 min (observed)' },
+            { tag: 'wafer', why: 'record (observed 2 bad calls in 15 min)' },
             {
               tag: 'phala',
-              why: 'p50 slid 20% under its 30-min high (reported)',
+              why: 'slide (reported p50 100 → 80, −20%)',
             },
           ],
           skipsLifted: false,
@@ -183,8 +183,8 @@ describe('asSupplyLogLines', () => {
       }));
       then('one skip line per host', () => {
         expect(result.lines).toEqual([
-          'host skipped: wafer · 2 bad calls in 15 min (observed)',
-          'host skipped: phala · p50 slid 20% under its 30-min high (reported)',
+          'host skipped: wafer · record (observed 2 bad calls in 15 min)',
+          'host skipped: phala · slide (reported p50 100 → 80, −20%)',
         ]);
       });
       then('the lines match the snapshot', () => {
@@ -197,14 +197,16 @@ describe('asSupplyLogLines', () => {
         lines: asSupplyLogLines({
           endpoints: ENDPOINTS_REPORTED,
           attempts: [ATTEMPT_SERVED],
-          skipped: [{ tag: 'wafer', why: '2 bad calls in 15 min (observed)' }],
+          skipped: [
+            { tag: 'wafer', why: 'record (observed 2 bad calls in 15 min)' },
+          ],
           skipsLifted: true,
           time: TIME_WITHIN,
         }),
       }));
       then('the line says the host was kept, skip lifted', () => {
         expect(result.lines).toEqual([
-          'host kept, skip lifted (every host would sit out): wafer · 2 bad calls in 15 min (observed)',
+          'host kept, skip lifted (every host would sit out): wafer · record (observed 2 bad calls in 15 min)',
         ]);
       });
     });

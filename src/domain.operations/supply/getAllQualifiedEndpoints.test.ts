@@ -770,6 +770,49 @@ describe('getAllQualifiedEndpoints', () => {
         ).toEqual('latency.p99<=21s (reported)');
       });
     });
+    const asLatencyRefusal = async (input: {
+      endpoints: OpenRouterEndpoint[];
+    }): Promise<Error> =>
+      getError(async () =>
+        getAllQualifiedEndpoints({
+          tokensThoughtBudget: null,
+          model: MODEL,
+          hostViews: {},
+          hostReads: {},
+          tagsJsonIgnored: [],
+          endpoints: input.endpoints,
+          filters: {
+            ...FILTERS_BARE,
+            latencyMaxSec: { p50: null, p75: null, p90: null, p99: 1 },
+          },
+          paramsRequired: [],
+          tokens: { input: 1000 },
+        }),
+      );
+    when('[t1] no host reports a p99, and the bound empties the set', () => {
+      then('the refusal names the upstream cause, not the bound', async () => {
+        const error = await asLatencyRefusal({
+          endpoints: [
+            { ...endpoints[2]!, tag: 'quiet-a' },
+            { ...endpoints[2]!, tag: 'quiet-b' },
+          ],
+        });
+        expect(error.message).toContain(
+          'fix: openrouter reports no latency.p99 figure for any host of this model; the word cannot be checked. drop the latency word, or retry later',
+        );
+        expect(error.message).not.toContain('raise the latency bound');
+        expect(error.message).toMatchSnapshot();
+      });
+    });
+    when('[t2] some host reports a p99 over the bound', () => {
+      then('the refusal asks the caller to raise the bound', async () => {
+        const error = await asLatencyRefusal({ endpoints });
+        expect(error.message).toContain(
+          'fix: raise the latency bound where the count reaches 0, or drop it',
+        );
+        expect(error.message).not.toContain('reports no latency');
+      });
+    });
   });
 
   given(
@@ -877,8 +920,54 @@ describe('getAllQualifiedEndpoints', () => {
         then('the observed slow end fails the word', () => {
           expect(
             result.verdicts.find((v) => v.endpoint.tag === 'host')?.failed,
-          ).toEqual(PROMISE);
+          ).toEqual('speed.p90>=50tps (observed 20tps over 10 calls)');
           expect(result.qualified.map((e) => e.tag)).toEqual(['backup']);
+        });
+        then('the funnel step keeps the rule label', () => {
+          expect(result.funnel.map((step) => step.promise)).toEqual([
+            'all endpoints',
+            PROMISE,
+          ]);
+        });
+      });
+      when('[t3] a host with 3 observed calls reports a slow p50', () => {
+        const result = getAllQualifiedEndpoints({
+          tokensThoughtBudget: null,
+          model: MODEL,
+          hostViews: { host: genView({ speedsTps: [70, 70, 70] }) },
+          hostReads: {},
+          tagsJsonIgnored: [],
+          endpoints: [{ ...endpointHost, throughputTps: 42 }, endpointBackup],
+          filters,
+          paramsRequired: [],
+          tokens: { input: 1000 },
+        });
+        then(
+          'its verdict names the reported p50 it read, and the call count',
+          () => {
+            expect(
+              result.verdicts.find((v) => v.endpoint.tag === 'host')?.failed,
+            ).toEqual('speed.p90>=50tps (reported p50 42tps, 3 calls)');
+            expect(result.qualified.map((e) => e.tag)).toEqual(['backup']);
+          },
+        );
+      });
+      when('[t4] a host with no observed calls reports no p50', () => {
+        const result = getAllQualifiedEndpoints({
+          tokensThoughtBudget: null,
+          model: MODEL,
+          hostViews: {},
+          hostReads: {},
+          tagsJsonIgnored: [],
+          endpoints: [{ ...endpointHost, throughputTps: null }, endpointBackup],
+          filters,
+          paramsRequired: [],
+          tokens: { input: 1000 },
+        });
+        then('its verdict names the absent figure', () => {
+          expect(
+            result.verdicts.find((v) => v.endpoint.tag === 'host')?.failed,
+          ).toEqual('speed.p90>=50tps (reported p50 —, 0 calls)');
         });
       });
       when('[t2] the host has 10 calls whose 10th percentile is fast', () => {

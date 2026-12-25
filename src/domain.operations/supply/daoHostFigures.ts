@@ -69,11 +69,21 @@ export const daoHostFigures = {
   getAll: (input: {
     model: string;
     tags: string[];
+    asOf: IsoTimeStamp; // reads older than 30 min as of this moment are left out
   }): Record<string, HostFigureRead[]> =>
     Object.fromEntries(
       input.tags.map((tag) => [
         tag,
-        readsByHost.get(asHostKey({ model: input.model, tag })) ?? [],
+        // .note = aged at read time, as `getOneHostView` ages marks: after a gap between
+        //         asks, a read past the window must never set the slide's high
+        (readsByHost.get(asHostKey({ model: input.model, tag })) ?? []).filter(
+          (read) =>
+            toMilliseconds(
+              getDuration({
+                of: { range: { since: read.at, until: input.asOf } },
+              }),
+            ) < toMilliseconds(READS_KEPT),
+        ), // a new array, so a caller cannot mutate the store
       ]),
     ),
 

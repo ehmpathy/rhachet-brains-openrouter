@@ -112,4 +112,21 @@ describe('daoHostRecord', () => {
       });
     });
   });
+  given('[case6] a record with one mark, read by a caller', () => {
+    when('[t0] the caller mutates the array it was handed', () => {
+      const marks = useThen('it reads', async () => {
+        daoHostRecord.set({ mark: genMark({}) });
+        const handed = daoHostRecord.getAll({
+          model: MODEL_FLASH,
+          tags: ['wafer'],
+        });
+        handed.wafer?.push(genMark({ bad: true })); // .note = deliberate mutation: the hazard under test
+        handed.wafer?.reverse(); // .note = deliberate mutation: the hazard under test
+        return daoHostRecord.getAll({ model: MODEL_FLASH, tags: ['wafer'] });
+      });
+      then('the store is unchanged', () => {
+        expect(marks).toEqual({ wafer: [genMark({})] });
+      });
+    });
+  });
 });
